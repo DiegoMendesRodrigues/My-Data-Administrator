@@ -80,7 +80,6 @@ public sealed record ImportRequest(
 public sealed record ImportErrorDto(string Column, string Code, long Count, IReadOnlyList<long> FirstLines);
 
 /// <summary>Impact summary shown before applying (RN-MDA-009).</summary>
-/// <param name="Target">Destination table.</param>
 /// <param name="Production">Whether the connection is production.</param>
 /// <param name="RowsRead">Rows read.</param>
 /// <param name="RowsValid">Rows that can be inserted.</param>
@@ -90,7 +89,6 @@ public sealed record ImportErrorDto(string Column, string Code, long Count, IRea
 /// <param name="DefaultColumns">Table columns that take their default.</param>
 /// <param name="Errors">Conversion errors by column and code.</param>
 public sealed record ImportAnalysisDto(
-    string Target,
     bool Production,
     long RowsRead,
     long RowsValid,
@@ -109,7 +107,6 @@ public sealed record ImportAnalysisDto(
 /// <param name="ErrorCode">Error code, when not applied.</param>
 /// <param name="Message">Error message, when not applied.</param>
 /// <param name="FailedLine">Line of the file that made the database fail, when known.</param>
-/// <param name="DurationMs">Time spent.</param>
 /// <param name="Analysis">The impact summary.</param>
 /// <param name="Confirmation">Set when nothing ran because the user must confirm first.</param>
 /// <param name="Failures">Rows that did not go in (partial mode).</param>
@@ -124,7 +121,6 @@ public sealed record ImportReportDto(
     string? ErrorCode,
     string? Message,
     long? FailedLine,
-    long DurationMs,
     ImportAnalysisDto? Analysis,
     ConfirmationRequestDto? Confirmation,
     IReadOnlyList<ImportRowFailureDto>? Failures = null,

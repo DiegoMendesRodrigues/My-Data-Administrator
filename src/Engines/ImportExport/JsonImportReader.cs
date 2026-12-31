@@ -45,8 +45,12 @@ internal sealed class JsonImportReader : IImportReader
         JsonImportReader reader;
         if (options.Format == ImportFormat.Json)
         {
+            // The JSON parser only reads UTF-8.
+            var utf8 = options.Encoding == ImportEncoding.Latin1
+                ? Encoding.CreateTranscodingStream(input, Encoding.Latin1, Encoding.UTF8, leaveOpen: true)
+                : input;
             reader = new JsonImportReader(
-                JsonSerializer.DeserializeAsyncEnumerable<JsonElement>(input, Options, cancellationToken).GetAsyncEnumerator(cancellationToken), null);
+                JsonSerializer.DeserializeAsyncEnumerable<JsonElement>(utf8, Options, cancellationToken).GetAsyncEnumerator(cancellationToken), null);
         }
         else
         {
@@ -67,7 +71,17 @@ internal sealed class JsonImportReader : IImportReader
             return Error.Validation("import.file_empty", "The file has no rows.");
         }
 
-        var names = element.EnumerateObject().Select(p => p.Name).ToArray();
+        string[] names;
+        try
+        {
+            names = [.. element.EnumerateObject().Select(p => p.Name)];
+        }
+        catch (InvalidOperationException ex)
+        {
+            await reader.DisposeAsync();
+            return UnreadableText(ex);
+        }
+
         if (names.Length == 0 || names.Length > ImportLimits.MaxColumns || names.Distinct(StringComparer.Ordinal).Count() != names.Length)
         {
             await reader.DisposeAsync();
@@ -105,6 +119,24 @@ internal sealed class JsonImportReader : IImportReader
             element = found;
         }
 
+        try
+        {
+            return Fill(element);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return UnreadableText(ex);
+        }
+    }
+
+    // The parser accepts the bytes of a text without decoding them: what is not UTF-8, or half of a surrogate pair, only shows here.
+    private static Error UnreadableText(InvalidOperationException ex) =>
+        ex.InnerException is DecoderFallbackException
+            ? Error.Validation("import.encoding_invalid", "The file is not valid UTF-8; try the Latin-1 encoding.")
+            : Error.Validation("import.json_invalid", "The file is not valid JSON (or is nested too deep).");
+
+    private ImportReadResult Fill(JsonElement element)
+    {
         _current.Clear();
         CollectionsMarshal.SetCount(_current, _columns.Length);
         CollectionsMarshal.AsSpan(_current).Clear();

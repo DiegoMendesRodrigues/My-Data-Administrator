@@ -22,7 +22,7 @@ internal sealed class FirebirdProvider(string connectorId, string displayName) :
         _ => value,
     };
 
-    /// <summary>SQLSTATE classes and ISC codes (https://firebirdsql.org/file/documentation/html/en/firebirddocs/langref/firebird-50-language-reference.html).</summary>
+    /// <summary>SQLSTATE classes and ISC codes (https://firebirdsql.org/file/documentation/html/en/refdocs/fblangref50/firebird-50-language-reference.html).</summary>
     public override Error MapException(DbException exception)
     {
         ArgumentNullException.ThrowIfNull(exception);

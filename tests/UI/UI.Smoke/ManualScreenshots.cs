@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -23,6 +24,7 @@ using MyDataAdministrator.Presentation.ViewModels.Search;
 using MyDataAdministrator.Presentation.ViewModels.TableDesigner;
 using MyDataAdministrator.Presentation.ViewModels.Transfer;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
+using MyDataAdministrator.TestSupport;
 
 namespace MyDataAdministrator.UI.Smoke;
 
@@ -67,7 +69,7 @@ public sealed class ManualScreenshots
         CultureInfo.CurrentUICulture = culture;
         Strings.Culture = culture;
 
-        var repository = RepositoryRoot();
+        var repository = RepositoryFolder.Find();
         var folder = Path.Combine(Path.GetFullPath(output, repository), name);
         Directory.CreateDirectory(folder);
 
@@ -135,19 +137,6 @@ public sealed class ManualScreenshots
                 TestContext.Current.SendDiagnosticMessage($"Could not delete {work}: {ex.Message}");
             }
         }
-    }
-
-    private static string RepositoryRoot()
-    {
-        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
-        {
-            if (File.Exists(Path.Combine(directory.FullName, "MyDataAdministrator.sln")))
-            {
-                return directory.FullName;
-            }
-        }
-
-        throw new InvalidOperationException("The repository root was not found.");
     }
 
     private sealed class FixedPathPicker(string path) : IPathPickerService
@@ -473,20 +462,17 @@ public sealed class ManualScreenshots
             await SettleAsync();
             Save(_window, "table-data");
 
-            browser.SelectedFilterColumn = browser.FilterColumns.Single(f => f.Value == c.Columns[2]);
-            browser.SelectedOperator = browser.Operators.Single(f => f.Value == "Equals");
-            browser.FilterValue = demo.City;
-            await browser.ApplyCommand.ExecuteAsync(null);
+            await browser.ApplyCriteriaAsync([new(c.Columns[2], Application.Abstractions.Connectors.BrowseOperator.Equals, demo.City)], []);
             await WaitAsync(() => !browser.IsLoading);
             await SettleAsync();
             Assert.NotEmpty(result.Rows);
             Save(_window, "table-filter");
 
-            await browser.ClearCommand.ExecuteAsync(null);
+            await browser.ApplyCriteriaAsync([], []);
             await WaitAsync(() => !browser.IsLoading && result.CanEditRows);
             result.SelectedRow = result.Rows[1];
             Pump();
-            result.Editor!.EditSelectedCommand.Execute(null);
+            result.Editor!.DuplicateSelectedCommand.Execute(null);
             await SettleAsync();
             Assert.True(result.Editor.IsEditing, result.Editor.EditStatus);
             Save(_window, "row-edit");
@@ -716,9 +702,7 @@ public sealed class ManualScreenshots
             window.SetRenderScaling(2);
             Pump();
             using var frame = window.CaptureRenderedFrame();
-#pragma warning disable CS0618 // The encoder-options overload adds nothing for a PNG snapshot.
-            frame!.Save(Path.Combine(folder, id + ".png"));
-#pragma warning restore CS0618
+            frame!.Save(Path.Combine(folder, id + ".png"), new PngBitmapEncoderOptions());
         }
 
         private static T Find<T>(Window window, string name)

@@ -1,6 +1,4 @@
 using System.Globalization;
-using System.Security.Cryptography;
-using System.Text;
 using MyDataAdministrator.Application.Contracts.Git;
 
 namespace MyDataAdministrator.Infrastructure.Git;
@@ -59,8 +57,8 @@ internal static class GitParsers
     public static IReadOnlyList<GitCommitDto> Log(string output) =>
         [.. output.Split('\0', StringSplitOptions.RemoveEmptyEntries)
             .Select(r => r.TrimStart('\n').Split('\u001f'))
-            .Where(f => f.Length >= 5)
-            .Select(f => new GitCommitDto(f[0], f[1], Date(f[2]), f[4], f[3].Contains(' ', StringComparison.Ordinal)))];
+            .Where(f => f.Length >= 4)
+            .Select(f => new GitCommitDto(f[0], f[1], Date(f[2]), f[3]))];
 
     // Whoever made the commit chose its date and time zone, and Git keeps what .NET cannot represent.
     private static DateTimeOffset Date(string text) =>
@@ -86,53 +84,5 @@ internal static class GitParsers
         }
 
         return files;
-    }
-
-    /// <summary>The added lines of a unified diff with no context.</summary>
-    public static GitOutgoingDto Added(string diff, bool truncated)
-    {
-        var lines = new List<GitAddedLine>();
-        var files = new HashSet<string>(StringComparer.Ordinal);
-        var notRead = new HashSet<string>(StringComparer.Ordinal);
-        var (path, number, commits, header) = (string.Empty, 0, 0, true);
-        foreach (var raw in diff.Split('\n'))
-        {
-            var line = raw.TrimEnd('\r');
-            if (line.StartsWith("commit:", StringComparison.Ordinal))
-            {
-                commits++;
-            }
-            else if (line.StartsWith("diff --git ", StringComparison.Ordinal))
-            {
-                var at = line.LastIndexOf(" b/", StringComparison.Ordinal);
-                path = at < 0 ? line : line[(at + 3)..].TrimEnd('"');
-                files.Add(path);
-                header = true;
-            }
-            else if (line.StartsWith("Binary files ", StringComparison.Ordinal))
-            {
-                notRead.Add(path);
-            }
-            else if (line.StartsWith("@@ ", StringComparison.Ordinal))
-            {
-                var plus = line.IndexOf('+', StringComparison.Ordinal);
-                var end = line.AsSpan(plus + 1).IndexOfAny(',', ' ');
-                number = int.Parse(line.AsSpan(plus + 1, end), CultureInfo.InvariantCulture);
-                header = false;
-            }
-            else if (!header && line.StartsWith('+'))
-            {
-                lines.Add(new GitAddedLine(path, number++, line[1..]));
-            }
-        }
-
-        if (truncated)
-        {
-            notRead.Add(string.Empty);
-        }
-
-        // The full object names of the diff stand for every content, binary files included.
-        var digest = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(diff)));
-        return new GitOutgoingDto(lines, [.. files], [.. notRead], commits, digest);
     }
 }

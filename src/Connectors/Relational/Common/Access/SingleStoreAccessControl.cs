@@ -29,7 +29,7 @@ public sealed class SingleStoreAccessControl : IAccessControlProvider
         AdminOption: false);
 
     /// <inheritdoc />
-    public DatabaseCommand BuildPrincipalsCommand() => Read("""
+    public DatabaseCommand BuildPrincipalsCommand() => DatabaseCommand.Read("""
         SELECT CONCAT(USER, '@', HOST) AS name, 1 AS can_login, 0 AS superuser, 0 AS create_db, 0 AS create_role, 0 AS `replication`,
                1 AS `inherit`, NULL AS connection_limit, NULL AS valid_until,
                IF(CONCAT(USER, '@', HOST) = CURRENT_USER(), 1, 0) AS is_current, 0 AS is_system, 0 AS is_role
@@ -38,7 +38,7 @@ public sealed class SingleStoreAccessControl : IAccessControlProvider
 
     /// <inheritdoc />
     public DatabaseCommand BuildMembershipsCommand() =>
-        Read("SELECT '' AS role_name, '' AS member_name, 0 AS admin_option FROM information_schema.USERS WHERE 1 = 0");
+        DatabaseCommand.Read("SELECT '' AS role_name, '' AS member_name, 0 AS admin_option FROM information_schema.USERS WHERE 1 = 0");
 
     /// <inheritdoc />
     public DatabaseCommand BuildPrivilegesCommand(string principal, string? scope)
@@ -117,7 +117,7 @@ public sealed class SingleStoreAccessControl : IAccessControlProvider
 
     private static AccessStep Step(string text, string? masked = null) => new(text, masked ?? text, transactional: false);
 
-    private static string Quote(string name) => "`" + name.Replace("`", "``", StringComparison.Ordinal) + "`";
+    private static string Quote(string name) => SqlIdentifier.Backticked(name);
 
     private static string? On(AccessChange change) => change.ObjectType switch
     {
@@ -127,6 +127,4 @@ public sealed class SingleStoreAccessControl : IAccessControlProvider
         _ when !AccessScript.IsName(change.Schema) => null,
         _ => $"{Quote(change.Schema!)}.{Quote(change.Object!)}",
     };
-
-    private static DatabaseCommand Read(string text) => new(text, new Dictionary<string, object?>(), null, true);
 }

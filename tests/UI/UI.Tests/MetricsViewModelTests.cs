@@ -49,7 +49,7 @@ public sealed class MetricsViewModelTests
     public async Task NoSamples_ExplainsTheCollectionInterval_AndCollectNowAsksTheUseCase()
     {
         var (backend, page) = await OpenAsync();
-        backend.MetricsReport = new MetricsReportDto([], "server", "no_samples", 30);
+        backend.MetricsReport = new MetricsReportDto([], "server", "no_samples");
 
         await page.CollectNowCommand.ExecuteAsync(null);
 

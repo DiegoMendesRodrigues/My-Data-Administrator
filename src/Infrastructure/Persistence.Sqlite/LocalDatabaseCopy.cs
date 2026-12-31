@@ -9,8 +9,35 @@ public static class LocalDatabaseCopy
     public static void Copy(string sourcePath, string targetPath)
     {
         using var source = Open(sourcePath, SqliteOpenMode.ReadOnly);
+        KeepToTheUser(targetPath);
         using var destination = Open(targetPath, SqliteOpenMode.ReadWriteCreate);
         source.BackupDatabase(destination);
+    }
+
+    /// <summary>
+    /// On Linux, creates the file or takes it back to its owner alone: a data folder chosen by the user may be open to others, and
+    /// the file has the history of SQL. SQLite gives its journals the same permission. On Windows the folder decides.
+    /// </summary>
+    internal static void KeepToTheUser(string path)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        const UnixFileMode onlyUser = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        try
+        {
+            using (new FileStream(path, new FileStreamOptions { Mode = FileMode.OpenOrCreate, Access = FileAccess.ReadWrite, Share = FileShare.ReadWrite, UnixCreateMode = onlyUser }))
+            {
+            }
+
+            File.SetUnixFileMode(path, onlyUser);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // A file of another user, or a disk without permissions: opening the database says whether it can be used.
+        }
     }
 
     private static SqliteConnection Open(string path, SqliteOpenMode mode)

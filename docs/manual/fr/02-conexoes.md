@@ -30,7 +30,7 @@ Dans l'onglet **Principal** :
 - **Nom d'hôte (FQDN)** et **Port**, pour les bases sur serveur. Un port vide utilise le port par défaut, affiché en indication.
 - **Fichier**, pour SQLite et DuckDB, avec le bouton **Parcourir...**.
 - **Base de données (facultatif)** : la base initiale. Pour Redis et Valkey, c'est le **Numéro de base (facultatif)**, de 0 à 255.
-- **Nom d'utilisateur** et **Mot de passe**. Lors d'une modification, laissez le mot de passe vide pour conserver celui qui est enregistré, ou cochez **Supprimer le mot de passe enregistré**.
+- **Nom d'utilisateur** et **Mot de passe**. Lors d'une modification, laissez le mot de passe vide pour conserver celui qui est enregistré, ou cochez **Supprimer le mot de passe enregistré**. Si vous changez le serveur, l'utilisateur ou le chemin vers celui-ci (tunnel, proxy ou options du pilote), le mot de passe enregistré n'est pas utilisé, même pour tester : saisissez-le à nouveau.
 
 L'onglet **Avancé** contient l'**Environnement**, le **Groupe (facultatif)**, l'option **Lecture seule** et **Exiger TLS**. L'environnement peut être **Local**, **Développement**, **Test**, **Préproduction**, **Production**, **Cloud** ou **Autre**. En **Production**, l'application demande davantage de confirmations (voir [Sécurité](#seguranca)).
 
@@ -51,7 +51,7 @@ SELECT * FROM 'ventes.csv';
 
 ## Certificats (SSL) {#ssl}
 
-L'onglet **SSL**, lorsqu'il existe, contient le **Mode SSL** et, selon la base, **Certificat CA**, **Certificat du serveur**, **Certificat client** et **Clé privée du client**. Les fichiers sont au format PEM, facultatifs, et la clé ne peut pas être protégée par un mot de passe. L'application ne conserve que le chemin. Si vous choisissez un mode qui ne valide pas complètement le serveur, un avertissement apparaît.
+L'onglet **SSL**, lorsqu'il existe, contient le **Mode SSL** et, selon la base, **Certificat CA**, **Certificat du serveur**, **Certificat client** et **Clé privée du client**. Les fichiers sont au format PEM, facultatifs, et la clé ne peut pas être protégée par un mot de passe. L'application ne conserve que le chemin. Si vous choisissez un mode qui ne valide pas complètement le serveur, un avertissement apparaît. Avec DuckDB sur un serveur, la connexion à un autre ordinateur utilise toujours TLS ; **Exiger TLS** vérifie aussi le certificat.
 
 ## Tunnel SSH et proxy {#tunel-ssh}
 
@@ -65,7 +65,7 @@ Pour le tunnel SSH, indiquez le **Serveur SSH**, le **Port**, l'**Utilisateur** 
 
 ## Identité du cloud {#identidade-nuvem}
 
-Certains services acceptent l'**Identité externe** : AWS IAM, Microsoft Entra ID ou Google IAM. L'application demande un jeton de courte durée à chaque ouverture, à l'aide des informations d'identification déjà présentes sur l'ordinateur (par exemple, `aws sso login` ou `az login`). Aucun jeton n'est enregistré. Activez **Exiger TLS**.
+Certains services acceptent l'**Identité externe** : AWS IAM, Microsoft Entra ID ou Google IAM. L'application demande un jeton de courte durée à chaque ouverture, à l'aide des informations d'identification déjà présentes sur l'ordinateur (par exemple, `aws sso login` ou `az login`). Aucun jeton n'est enregistré. Activez **Exiger TLS**. Avec Entra ID et Google, le jeton n'est envoyé qu'aux adresses officielles du service : utilisez le nom DNS que le fournisseur donne au serveur, et non une adresse IP ou un nom personnalisé.
 
 ## ODBC et Db2 {#odbc-db2}
 

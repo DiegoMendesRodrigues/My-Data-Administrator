@@ -170,7 +170,7 @@ internal sealed class ProjectFileStore(string dataDirectory, string homeDirector
                     var link = item.LinkTarget is not null;
                     var folder = item is DirectoryInfo;
                     var path = next.Prefix + item.Name;
-                    entries.Add(new ProjectEntry(path, folder, link, !folder && !link && item is FileInfo file ? file.Length : 0));
+                    entries.Add(new ProjectEntry(path, folder, link));
                     if (folder && !link)
                     {
                         if (next.Depth < MaxDepth)

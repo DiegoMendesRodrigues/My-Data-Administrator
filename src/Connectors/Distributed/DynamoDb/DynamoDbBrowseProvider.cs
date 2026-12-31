@@ -26,8 +26,7 @@ internal sealed class DynamoDbBrowseProvider : IDataBrowseProvider
             return Error.Unsupported("browse.sort_unsupported", "DynamoDB only orders by the sort key of a query; sorting is not supported.");
         }
 
-        var known = query.Columns.Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
-        if (query.Filters.Any(f => !known.Contains(f.Column)))
+        if (query.NamesUnknownColumn())
         {
             return Error.Validation("browse.column_unknown", "A filter names an attribute the table does not have.");
         }

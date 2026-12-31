@@ -2,10 +2,8 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Schema;
 using MyDataAdministrator.Application.Abstractions.UseCases;
-using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.Application.Contracts.Transfer;
 using MyDataAdministrator.BuildingBlocks;
@@ -17,148 +15,6 @@ using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Compare;
 
-/// <summary>A structure that can be compared: an open connection (read when comparing) or a model file already loaded.</summary>
-public sealed class CompareSource
-{
-    /// <summary>Creates a source taken from an open connection.</summary>
-    /// <param name="workspace">The workspace of the connection.</param>
-    public CompareSource(SessionWorkspaceViewModel workspace)
-    {
-        ArgumentNullException.ThrowIfNull(workspace);
-        Label = workspace.Title;
-        Attach(workspace);
-    }
-
-    /// <summary>Creates a source taken from a model file.</summary>
-    /// <param name="fileName">Name of the file.</param>
-    /// <param name="snapshot">The structure in the file.</param>
-    public CompareSource(string fileName, SchemaSnapshot snapshot)
-    {
-        Snapshot = snapshot;
-        Label = fileName;
-    }
-
-    /// <summary>Text shown in the list.</summary>
-    public string Label { get; }
-
-    /// <summary>The open session of the connection; null for a model file and while the session is closed.</summary>
-    public SessionWorkspaceViewModel? Workspace { get; private set; }
-
-    /// <summary>The connection, when the source is one: it outlives its sessions.</summary>
-    public ConnectionProfileDto? Profile { get; private set; }
-
-    /// <summary>Whether the source is a connection, even with its session closed.</summary>
-    public bool IsConnection => Profile is not null;
-
-    /// <summary>The database opened besides the connection's own, to open it again (ADR-MDA-072).</summary>
-    internal string? OpenedDatabase { get; private set; }
-
-    /// <summary>Which database the last session reached.</summary>
-    internal string Database { get; private set; } = string.Empty;
-
-    /// <summary>The session, or an ID that no session has.</summary>
-    internal Guid SessionId => Workspace?.Session.SessionId.Value ?? Guid.Empty;
-
-    internal void Attach(SessionWorkspaceViewModel workspace)
-    {
-        Workspace = workspace;
-        Profile = workspace.Profile;
-        OpenedDatabase = workspace.OpenedDatabase;
-        Database = string.Join('|', Profile.ConnectorId, Profile.Endpoint, Profile.DatabaseOrCatalog, workspace.Session.ServerIdentity);
-    }
-
-    // The workspace of a closed session must not be kept alive by the list.
-    internal void Detach() => Workspace = null;
-
-    /// <summary>The structure, when the source is a model file.</summary>
-    public SchemaSnapshot? Snapshot { get; }
-}
-
-/// <summary>One result of the comparison and how much attention it asks for.</summary>
-public sealed class CompareLineViewModel(string text, CompareSeverity severity) : ViewModelBase
-{
-    /// <summary>What was found.</summary>
-    public string Text { get; } = text;
-
-    /// <summary>Red, orange or green.</summary>
-    public CompareSeverity Severity { get; } = severity;
-
-    /// <summary>Name of the severity, for the tooltip, screen readers and the exported files.</summary>
-    public string SeverityText => Severity switch
-    {
-        CompareSeverity.Severe => Strings.CompareSeveritySevere,
-        CompareSeverity.Medium => Strings.CompareSeverityMedium,
-        _ => Strings.CompareSeverityNotice,
-    };
-
-    /// <summary>Whether the red icon shows.</summary>
-    public bool IsSevere => Severity == CompareSeverity.Severe;
-
-    /// <summary>Whether the orange icon shows.</summary>
-    public bool IsMedium => Severity == CompareSeverity.Medium;
-
-    /// <summary>Whether the green icon shows.</summary>
-    public bool IsNotice => Severity == CompareSeverity.Notice;
-}
-
-/// <summary>How far the copy of a table went.</summary>
-public enum CopyStage
-{
-    /// <summary>Analysed, still to be copied.</summary>
-    Planned,
-
-    /// <summary>The rows are in the target.</summary>
-    Copied,
-
-    /// <summary>The copy ended without this table: nothing of it was written or kept.</summary>
-    NotCopied,
-
-    /// <summary>The table that made the copy fail.</summary>
-    Failed,
-
-    /// <summary>The connection dropped during the commit: the rows may or may not be there.</summary>
-    Unknown,
-}
-
-/// <summary>One line of the summary of the copy.</summary>
-public sealed class CopySummaryRow(CopyTableSummary table, CopyStage stage, bool replace) : ViewModelBase
-{
-    /// <summary>Table name.</summary>
-    public string Table { get; } = table.Table;
-
-    /// <summary>Rows in the source.</summary>
-    public long SourceRows { get; } = table.SourceRows;
-
-    /// <summary>Rows the target had before the copy.</summary>
-    public long TargetRows { get; } = table.TargetRows;
-
-    /// <summary>Rows written by the copy.</summary>
-    public long RowsCopied { get; } = table.RowsCopied;
-
-    /// <summary>What happened, or will happen.</summary>
-    public string State { get; } = (stage, replace && table.TargetRows > 0) switch
-    {
-        _ when table.Skipped => Strings.CompareSummarySkipped,
-        (CopyStage.Copied, true) => Strings.CompareSummaryReplaced,
-        (CopyStage.Copied, false) => Strings.CompareSummaryCopied,
-        (CopyStage.NotCopied, _) => Strings.CompareSummaryNotCopied,
-        (CopyStage.Failed, _) => Strings.CompareSummaryFailed,
-        (CopyStage.Unknown, _) => Strings.CompareSummaryUnknown,
-        (_, true) => Strings.CompareSummaryToReplace,
-        _ => Strings.CompareSummaryToCopy,
-    };
-}
-
-/// <summary>One group of results: its title and the lines under it.</summary>
-public sealed class CompareGroupViewModel(string title, IEnumerable<CompareLineViewModel> lines) : ViewModelBase
-{
-    /// <summary>Title with the count.</summary>
-    public string Title { get; } = title;
-
-    /// <summary>The lines.</summary>
-    public ObservableCollection<CompareLineViewModel> Lines { get; } = [.. lines];
-}
-
 /// <summary>
 /// The Compare page (RF-MDA-042, ADR-MDA-026): compares the structure wanted (a model file or another connection) with the one now
 /// and shows the differences, what is incompatible, what cannot be verified and the proposed script. It never changes a database.
@@ -168,7 +24,7 @@ public sealed partial class CompareViewModel(
     WorkspaceHost workspaces,
     ISchemaModelSerializer serializer,
     IModelFileService files,
-    Files.IScriptFileService? reports = null) : PageViewModel
+    Files.IScriptFileService? reports = null) : StatusPageViewModel
 {
     private DataCompareViewModel? _data;
 
@@ -356,146 +212,6 @@ public sealed partial class CompareViewModel(
     /// <summary>The confirmation of the synchronization, for its frame.</summary>
     public IReadOnlyList<string> PendingLines => HasPendingConfirmation ? [PendingText] : [];
 
-    private void ForgetCopy()
-    {
-        PendingCopy = null;
-        Summary.Clear();
-        OnPropertyChanged(nameof(HasSummary));
-        OnPropertyChanged(nameof(ShowReplaceOption));
-        CopyDataCommand.NotifyCanExecuteChanged();
-    }
-
-    private bool CanCopyData() => !IsBusy && PendingCopy is null && ShowReplaceOption;
-
-    /// <summary>Analyses the copy of the rows of the desired connection into the current one and asks to confirm it.</summary>
-    [RelayCommand(CanExecute = nameof(CanCopyData))]
-    private Task CopyDataAsync() => OfferCopyAsync(afterApply: false);
-
-    // One copy: the two sides stay the ones it was asked for, whatever session each of them has at the moment.
-    private sealed record CopyJob(CompareSource Source, CompareSource Target, bool Replace, string Databases)
-    {
-        public CompareSource[] Sides => [Source, Target];
-
-        public CopyDatabaseRequest Request(string? token) => new(Source.SessionId, Target.SessionId, token, Replace);
-    }
-
-    private CopyJob? NewJob(CompareSource? source, CompareSource? target, string? databases = null) =>
-        source is { IsConnection: true } && target is { IsConnection: true } && source != target
-            ? new CopyJob(source, target, ReplaceTarget, databases ?? DatabasesOf(source, target))
-            : null;
-
-    // Analyses the copy and, when nothing has to be asked, runs it. Every way out leaves a result in the status line.
-    private async Task OfferCopyAsync(bool afterApply, string? databases = null)
-    {
-        // The page may change while the servers answer: the copy is the one that was asked for.
-        if (NewJob(Desired, Current, databases) is not { } job)
-        {
-            return;
-        }
-
-        var applied = afterApply ? Status : null;
-        if (await AnalyseCopyAsync(job, applied) is { } agreed)
-        {
-            await RunCopyAsync(job, agreed, applied);
-        }
-    }
-
-    // Returns the analysis when the copy can go on without another question; otherwise the status already says what happened.
-    private async Task<CopyDatabaseReportDto?> AnalyseCopyAsync(CopyJob job, string? applied)
-    {
-        // The analysis asks both servers about every table: it says where it is, can be stopped and never runs forever.
-        IsBusy = true;
-        using var run = Operation.Begin(Strings.CompareCopyAnalysing);
-        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(run.Token);
-        cancellation.CancelAfter(AnalysisLimit);
-        var bar = run.Progress(Describe(Strings.CompareCopyAnalysing));
-        var lead = LeadOf(applied);
-        ShowStatus(Strings.CompareCopyAnalysing, error: false);
-        // A report queued before the answer may only arrive after it: it must not write over the result.
-        var finished = false;
-        var progress = new Progress<OperationProgress>(p =>
-        {
-            if (!finished)
-            {
-                ShowAnalysis(p);
-                bar.Report(p);
-            }
-        });
-        try
-        {
-            var analysis = await ReadAsync(
-                () =>
-                {
-                    var request = job.Request(null);
-                    return useCases.RunAsync<ICopyDatabaseUseCase, Result<CopyDatabaseReportDto>>(uc => uc.ExecuteAsync(request, progress, cancellation.Token));
-                },
-                job.Sides,
-                cancellation.Token);
-            finished = true;
-            if (analysis.IsCancelled)
-            {
-                ShowStatus(
-                    lead + (run.Token.IsCancellationRequested ? Strings.CompareCopyAnalysisStopped : Strings.Format(Strings.CompareCopyAnalysisTimeout, (int)AnalysisLimit.TotalMinutes)),
-                    error: true);
-                return null;
-            }
-
-            if (analysis.IsFailure)
-            {
-                ShowStatus(lead + Strings.Format(Strings.CompareCopyNotDone, Messages.Translate(analysis.Error!.Message)), error: true);
-                return null;
-            }
-
-            var report = analysis.Value;
-            ShowSummary(report, CopyStage.Planned, job.Replace);
-            if (report.Confirmation is null)
-            {
-                ShowStatus(lead + Strings.CompareCopyAllHaveRows, error: true);
-                return null;
-            }
-
-            var deletes = Emptied(report).Count > 0;
-            if (report.SourceRows == 0 && !deletes)
-            {
-                ShowSuccess(lead + Strings.CompareCopyNoRows, applied);
-                return null;
-            }
-
-            if (applied is not null && !deletes && SameDatabases(job))
-            {
-                // The user already agreed to bring the rows when the synchronization was confirmed.
-                return report;
-            }
-
-            // Nothing is deleted before the user has seen which rows go away.
-            AskCopy(job, report);
-            ShowStatus(lead + Strings.CompareCopyAsk, error: false);
-            return null;
-        }
-        finally
-        {
-            finished = true;
-            IsBusy = false;
-        }
-    }
-
-    private static Func<OperationProgress, (string Stage, string? Detail)> Describe(string stage) =>
-        p => (stage, p.Total is > 0 ? $"{p.Completed} / {p.Total}" : null);
-
-    // The databases the copy that waits for an answer was analysed on.
-    private string _pendingCopyDatabases = string.Empty;
-
-    private void AskCopy(CopyJob job, CopyDatabaseReportDto report)
-    {
-        _pendingCopyDatabases = DatabasesOf(job.Source, job.Target);
-        PendingCopy = report;
-    }
-
-    // A connection may be edited while its session is closed: what was confirmed is only good for the same databases.
-    private static string DatabasesOf(CompareSource source, CompareSource target) => source.Database + "\n" + target.Database;
-
-    private static bool SameDatabases(CopyJob job) => DatabasesOf(job.Source, job.Target) == job.Databases;
-
     /// <summary>
     /// Gives an open session to each side that lost its own: another one already open for the connection, or a new one.
     /// <paramref name="renew"/> replaces the session even when its workspace is still here.
@@ -558,165 +274,6 @@ public sealed partial class CompareViewModel(
         return await OpenSidesAsync(sides, renew: AllOpen(sides)) is { } failed ? failed : await read();
     }
 
-    private static string LeadOf(string? applied) => applied is null ? string.Empty : applied + " ";
-
-    private void ShowAnalysis(OperationProgress p)
-    {
-        if (p.Message is not null && p.Total > 0)
-        {
-            ShowStatus(Strings.Format(Strings.CompareCopyAnalysingTable, p.Stage, p.Completed ?? 0, p.Total ?? 0), error: false);
-        }
-    }
-
-    // After a synchronization its own handler announces the whole result, once.
-    private void ShowSuccess(string message, string? applied)
-    {
-        ShowStatus(message, error: false);
-        if (applied is null)
-        {
-            UserNotices.Post(false, message);
-        }
-    }
-
-    private bool CanAnswerCopy() => !IsBusy && PendingCopy is not null;
-
-    /// <summary>Drops the copy; no row is written.</summary>
-    [RelayCommand(CanExecute = nameof(CanAnswerCopy))]
-    private void CancelCopy()
-    {
-        if (PendingCopy is { } pending)
-        {
-            ShowSummary(pending, CopyStage.NotCopied, ReplaceTarget);
-        }
-
-        PendingCopy = null;
-        ShowStatus(Strings.CompareCopyCancelled, error: false);
-    }
-
-    /// <summary>Copies the rows the user confirmed.</summary>
-    [RelayCommand(CanExecute = nameof(CanAnswerCopy))]
-    private Task ConfirmCopyAsync() =>
-        PendingCopy is { } pending && NewJob(Desired, Current, _pendingCopyDatabases) is { } job
-            ? RunCopyAsync(job, pending, null)
-            : Task.CompletedTask;
-
-    // Copies what was analysed; after a synchronization, "applied" is its result, kept in front of the one of the copy.
-    private async Task RunCopyAsync(CopyJob job, CopyDatabaseReportDto analysis, string? applied)
-    {
-        var lead = LeadOf(applied);
-        PendingCopy = null;
-        IsBusy = true;
-        using var run = Operation.Begin(Strings.CompareCopying);
-        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(run.Token);
-        var bar = run.Progress(Describe(Strings.CompareCopying));
-        ShowStatus(Strings.CompareCopying, error: false);
-        var finished = false;
-        var progress = new Progress<OperationProgress>(p =>
-        {
-            if (finished)
-            {
-                return;
-            }
-
-            // The tables are counted again before anything is written, which takes as long as the analysis did.
-            ShowAnalysis(p);
-            bar.Report(p);
-            if (p.Message is null && p.Total is { } total && p.Stage != "transfer")
-            {
-                ShowStatus(Strings.Format(Strings.CompareCopyProgress, p.Stage, p.Completed ?? 0, total), error: false);
-            }
-        });
-
-        Task<Result<CopyDatabaseReportDto>> CallAsync(string? token)
-        {
-            var request = job.Request(token);
-            return useCases.RunAsync<ICopyDatabaseUseCase, Result<CopyDatabaseReportDto>>(uc => uc.ExecuteAsync(request, progress, cancellation.Token));
-        }
-
-        try
-        {
-            var reopen = !AllOpen(job.Sides);
-            var result = reopen ? Result<CopyDatabaseReportDto>.Cancelled() : await CallAsync(analysis.Confirmation?.Token);
-            if (reopen || (!cancellation.IsCancellationRequested && SessionWasClosed(result, job.Sides)))
-            {
-                // The copy that lost its session was undone (a doubtful commit is a report, not a failure). The confirmation died
-                // with the session: the tables are analysed again, and only the same rows in the same databases go on unasked.
-                var again = await OpenSidesAsync(job.Sides, renew: AllOpen(job.Sides)) is { } error ? error : await CallAsync(null);
-                if (again.IsSuccess && (!SameDatabases(job) || !again.Value.Details.SequenceEqual(analysis.Details)))
-                {
-                    finished = true;
-                    ShowSummary(again.Value, CopyStage.Planned, job.Replace);
-                    if (again.Value.Confirmation is null)
-                    {
-                        ShowStatus(lead + Strings.CompareCopyAllHaveRows, error: true);
-                        return;
-                    }
-
-                    AskCopy(job, again.Value);
-                    ShowStatus(lead + Strings.CompareReopenAsk, error: true);
-                    return;
-                }
-
-                result = again.IsSuccess ? await CallAsync(again.Value.Confirmation?.Token) : again;
-            }
-
-            finished = true;
-            if (result.IsFailure)
-            {
-                ShowSummary(analysis, CopyStage.NotCopied, job.Replace);
-                ShowStatus(
-                    lead + (result.IsCancelled ? Strings.CompareCopyCancelled : Strings.Format(Strings.CompareCopyNotDone, Messages.Translate(result.Error!.Message))),
-                    error: true);
-                return;
-            }
-
-            var report = result.Value;
-            var unknown = report.ErrorCode == "copy.commit_unknown";
-            ShowSummary(
-                report.Details.Count > 0 ? report : analysis,
-                report.Applied ? CopyStage.Copied : unknown ? CopyStage.Unknown : CopyStage.NotCopied, job.Replace, report.FailedTable);
-            if (report.Applied)
-            {
-                ShowSuccess(
-                    lead + Strings.Format(Strings.CompareCopyDone, report.RowsCopied, report.Tables)
-                    + (report.ZeroDates > 0 ? " " + Strings.Format(Strings.CompareCopyZeroDates, report.ZeroDates) : string.Empty)
-                    + (report.SkippedTables.Count > 0 ? " " + Strings.Format(Strings.CompareCopySkipped, string.Join(", ", report.SkippedTables)) : string.Empty),
-                    applied);
-            }
-            else if (unknown)
-            {
-                ShowStatus(lead + Strings.CompareCopyUnknown, error: true);
-            }
-            else if (report.Confirmation is not null)
-            {
-                ShowStatus(lead + Strings.CompareCopyChanged, error: true);
-            }
-            else
-            {
-                var reason = Messages.Translate(report.Message) ?? report.ErrorCode ?? string.Empty;
-                ShowStatus(
-                    lead + (report.FailedTable is { } failed
-                        ? Strings.Format(Strings.CompareCopyFailed, failed, reason)
-                        : Strings.Format(Strings.CompareCopyNotDone, reason)),
-                    error: true);
-            }
-        }
-        finally
-        {
-            finished = true;
-            IsBusy = false;
-        }
-    }
-
-    /// <summary>Message of the last action.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasStatus))]
-    private string? _status;
-
-    /// <summary>Whether the last message is an error.</summary>
-    [ObservableProperty]
-    private bool _statusIsError;
-
     /// <summary>Differences, incompatibilities and what cannot be verified, each as a group.</summary>
     public ObservableCollection<CompareGroupViewModel> Groups { get; } = [];
 
@@ -770,9 +327,6 @@ public sealed partial class CompareViewModel(
 
     /// <summary>Title of the history.</summary>
     public string HistoryText => Strings.CompareHistory;
-
-    /// <summary>Whether a message is showing.</summary>
-    public bool HasStatus => !string.IsNullOrEmpty(Status);
 
     /// <summary>Whether a script is showing.</summary>
     public bool HasScript => ScriptText.Length > 0;
@@ -1279,16 +833,6 @@ public sealed partial class CompareViewModel(
         if (written.IsSuccess)
         {
             UserNotices.Post(false, Status);
-        }
-    }
-
-    private void ShowStatus(string message, bool error)
-    {
-        Status = message;
-        StatusIsError = error;
-        if (error)
-        {
-            UserNotices.Post(true, message);
         }
     }
 }

@@ -36,8 +36,7 @@ public sealed record ExportOptions(bool Header = true, bool Bom = true, bool Pro
 /// <param name="Column">Column name.</param>
 /// <param name="Kind">What happened, for example <c>formula_protected</c> or <c>unsupported_type</c>.</param>
 /// <param name="Count">How many values.</param>
-/// <param name="FirstRow">Number of the first row (from 1) where it happened.</param>
-public sealed record ExportWarningDto(string Column, string Kind, long Count, long FirstRow);
+public sealed record ExportWarningDto(string Column, string Kind, long Count);
 
 /// <summary>Request to export a table, a view or the result of a query to a file (RF-MDA-031).</summary>
 /// <param name="SessionId">Open session.</param>
@@ -68,11 +67,9 @@ public sealed record ExportRequest(
 /// <param name="RowsWritten">Rows in the file.</param>
 /// <param name="Truncated">Whether the row limit stopped the export.</param>
 /// <param name="Bytes">Size of the file.</param>
-/// <param name="DurationMilliseconds">Time spent.</param>
 /// <param name="Warnings">Conversions made, aggregated.</param>
 public sealed record ExportReportDto(
     long RowsWritten,
     bool Truncated,
     long Bytes,
-    long DurationMilliseconds,
     IReadOnlyList<ExportWarningDto> Warnings);

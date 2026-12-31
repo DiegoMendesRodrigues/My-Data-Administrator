@@ -30,7 +30,7 @@ No separador **Principal**:
 - **Hostname (FQDN)** e **Porta**, para bases de dados em servidor. A porta em branco utiliza a predefinida, apresentada como dica.
 - **Ficheiro**, para SQLite e DuckDB, com o botão **Procurar...**.
 - **Base de dados (opcional)**: a base de dados inicial. No Redis e no Valkey é o **Número da base de dados (opcional)**, de 0 a 255.
-- **Utilizador** e **Palavra-passe**. Ao editar, deixe a palavra-passe em branco para manter a guardada, ou marque **Remover a palavra-passe guardada**.
+- **Utilizador** e **Palavra-passe**. Ao editar, deixe a palavra-passe em branco para manter a guardada, ou marque **Remover a palavra-passe guardada**. Se mudar o servidor, o utilizador ou o caminho até ele (túnel, proxy ou opções do controlador), a palavra-passe guardada não é usada, nem para testar: escreva-a de novo.
 
 No separador **Avançado** ficam o **Ambiente**, o **Grupo (opcional)**, a opção **Só de leitura** e **Exigir TLS**. O ambiente pode ser **Local**, **Desenvolvimento**, **Teste**, **Pré-produção**, **Produção**, **Nuvem** ou **Outro**. Em **Produção**, a aplicação pede mais confirmações (consulte [Segurança](#seguranca)).
 
@@ -51,7 +51,7 @@ SELECT * FROM 'vendas.csv';
 
 ## Certificados (SSL) {#ssl}
 
-O separador **SSL**, quando existe, tem o **Modo SSL** e, consoante a base de dados, **Certificado CA**, **Certificado do servidor**, **Certificado de cliente** e **Chave privada de cliente**. Os ficheiros são PEM, opcionais, e a chave não pode ter palavra-passe. A aplicação guarda apenas o caminho. Se escolher um modo que não valide o servidor por completo, aparece um aviso.
+O separador **SSL**, quando existe, tem o **Modo SSL** e, consoante a base de dados, **Certificado CA**, **Certificado do servidor**, **Certificado de cliente** e **Chave privada de cliente**. Os ficheiros são PEM, opcionais, e a chave não pode ter palavra-passe. A aplicação guarda apenas o caminho. Se escolher um modo que não valide o servidor por completo, aparece um aviso. No DuckDB em servidor, a ligação a outro computador usa sempre TLS; **Exigir TLS** também confere o certificado.
 
 ## Túnel SSH e proxy {#tunel-ssh}
 
@@ -65,7 +65,7 @@ Na primeira ligação, a aplicação mostra a impressão digital da chave do ser
 
 ## Identidade da nuvem {#identidade-nuvem}
 
-Alguns serviços aceitam **Identidade externa**: AWS IAM, Microsoft Entra ID ou Google IAM. A aplicação pede um token de curta duração a cada abertura, utilizando as credenciais que o computador já tem (por exemplo, `aws sso login` ou `az login`). Nenhum token é gravado. Ative **Exigir TLS**.
+Alguns serviços aceitam **Identidade externa**: AWS IAM, Microsoft Entra ID ou Google IAM. A aplicação pede um token de curta duração a cada abertura, utilizando as credenciais que o computador já tem (por exemplo, `aws sso login` ou `az login`). Nenhum token é gravado. Ative **Exigir TLS**. No Entra ID e no Google, o token só é enviado para os endereços oficiais do serviço: use o nome DNS que o fornecedor dá ao servidor, e não um IP ou um nome próprio.
 
 ## ODBC e Db2 {#odbc-db2}
 

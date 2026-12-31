@@ -213,16 +213,6 @@ internal sealed class PostgreSqlMetadataProvider(PostgreSqlProvider provider) : 
     protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadFolderAsync(
         DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, DatabaseObjectKind kind, CancellationToken cancellationToken)
     {
-        if (kind == DatabaseObjectKind.Index)
-        {
-            return await LoadIndexesAsync(connection, transaction, container, cancellationToken).ConfigureAwait(false);
-        }
-
-        if (kind == DatabaseObjectKind.Trigger)
-        {
-            return await LoadTriggersAsync(connection, transaction, container, cancellationToken).ConfigureAwait(false);
-        }
-
         var schema = container!.Parts[0];
         var names = await QueryAsync(
             connection, transaction, kind == DatabaseObjectKind.DataType ? TypesSql : AggregatesSql, r => r.GetString(0),
@@ -348,13 +338,9 @@ internal sealed class PostgreSqlMetadataProvider(PostgreSqlProvider provider) : 
             return items;
         }
 
-        var indexes = await QueryAsync(connection, transaction, IndexesSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
-        items.AddRange(indexes.Select(n => IndexNode(parent, n, schema)));
-        var constraints = await QueryAsync(connection, transaction, ConstraintsSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
-        items.AddRange(constraints.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Constraint, schema, table, n), n, parent, schema)));
-        MarkForeignKeys(items, await QueryAsync(connection, transaction, ForeignKeysSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false));
-        var triggers = await QueryAsync(connection, transaction, TriggersSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
-        items.AddRange(triggers.Select(n => TriggerNode(parent, n, schema)));
+        items.AddRange(await LoadTablePartsAsync(
+            connection, transaction, parent, schema, new TablePartQueries(IndexesSql, ConstraintsSql, ForeignKeysSql, TriggersSql),
+            r => r.GetString(0), cancellationToken, args).ConfigureAwait(false));
         return items;
     }
 

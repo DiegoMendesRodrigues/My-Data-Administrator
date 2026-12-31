@@ -6,7 +6,6 @@ using MyDataAdministrator.Application.DataBrowsing;
 using MyDataAdministrator.Application.QueryExecution;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Capabilities;
-using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.UnitTests.Application.Fakes;
 
 namespace MyDataAdministrator.UnitTests.Application;
@@ -28,9 +27,6 @@ public sealed class BrowseTableDataTests
     private Guid Open(params CapabilityDescriptor[] capabilities) =>
         _sessions.Add(_connector, false, capabilities.Length == 0 ? [Browse] : capabilities).Session.Descriptor.SessionId.Value;
 
-    private static DatabaseObject Column(string name, string type, bool key = false) =>
-        new($"column/main/t/{name}", name, DatabaseObjectKind.Column, "table/main/t", null, type, null, key, type, new Dictionary<string, string?>());
-
     private static BrowseTableRequest Request(
         Guid session, IReadOnlyList<BrowseFilterDto>? filters = null, IReadOnlyList<BrowseSort>? sort = null, int pageSize = 2,
         IReadOnlyList<BrowseColumnDto>? columns = null) =>
@@ -49,7 +45,7 @@ public sealed class BrowseTableDataTests
         }
     }
 
-    private void GivenColumns() => _connector.Objects = [Column("id", "INTEGER", key: true), Column("name", "VARCHAR(20)")];
+    private void GivenColumns() => _connector.Objects = [TestColumns.Column("id", "INTEGER", key: true), TestColumns.Column("name", "VARCHAR(20)")];
 
     [Fact]
     public async Task FirstPage_LoadsTheColumns_AndReportsMoreRowsAndTheNextKey()
@@ -100,7 +96,7 @@ public sealed class BrowseTableDataTests
     [Fact]
     public async Task WithoutKeyOrSort_TheOrderIsReportedAsNotDeterministic()
     {
-        _connector.Objects = [Column("name", "TEXT")];
+        _connector.Objects = [TestColumns.Column("name", "TEXT")];
         GivenRows(1);
 
         var page = (await UseCase().ExecuteAsync(Request(Open()), Ct)).Value;
@@ -122,8 +118,19 @@ public sealed class BrowseTableDataTests
     [InlineData("int", BrowseValueKind.Integer)]
     [InlineData("bigint", BrowseValueKind.Integer)]
     [InlineData("varchar(20)", BrowseValueKind.Text)]
-    public void SpatialTypes_AreNotReadAsNumbersOrText(string type, BrowseValueKind expected) =>
-        Assert.Equal(expected, BrowseTableDataUseCase.KindOf(Column("c", type)));
+    [InlineData("enum('interno','externo')", BrowseValueKind.Text)]
+    [InlineData("set('date','boolean')", BrowseValueKind.Text)]
+    [InlineData("BINARY_DOUBLE", BrowseValueKind.Decimal)]
+    [InlineData("BINARY_FLOAT", BrowseValueKind.Decimal)]
+    [InlineData("varbinary(16)", BrowseValueKind.Binary)]
+    [InlineData("NUMBER(10,2)", BrowseValueKind.Decimal)]
+    [InlineData("NUMBER", BrowseValueKind.Decimal)]
+    [InlineData("interval day to second", BrowseValueKind.Other)]
+    [InlineData("tinyint(1)", BrowseValueKind.Boolean)]
+    [InlineData("tinyint(4)", BrowseValueKind.Integer)]
+    [InlineData("", BrowseValueKind.Other)]
+    public void TheKindOfAColumn_ComesFromItsType(string type, BrowseValueKind expected) =>
+        Assert.Equal(expected, BrowseTableDataUseCase.KindOf(TestColumns.Column("c", type)));
 
     [Fact]
     public async Task FilterValues_AreConvertedToTheKindOfTheColumn_OrRefused()
@@ -214,7 +221,7 @@ public sealed class BrowseTableDataTests
     [Fact]
     public async Task ADateFilterWithAnOffset_KeepsTheMoment_WhateverTheTimeZoneOfTheComputer()
     {
-        _connector.Objects = [Column("id", "INTEGER", key: true), Column("at", "TIMESTAMP")];
+        _connector.Objects = [TestColumns.Column("id", "INTEGER", key: true), TestColumns.Column("at", "TIMESTAMP")];
         GivenRows(1);
         var session = Open();
 

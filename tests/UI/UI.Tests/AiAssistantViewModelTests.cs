@@ -10,7 +10,7 @@ public sealed class AiAssistantViewModelTests
     {
         var backend = new FakeBackend { AiSettings = new AiSettingsDto(true, false, 24000) };
         backend.Connections.Add(ShellAndPagesTests.Dto("Vendas"));
-        backend.AiProviders.Add(new AiProviderDto(Guid.NewGuid(), AiProviderKinds.Ollama, "Local", "http://localhost:11434/", "m", false, false));
+        backend.AiProviders.Add(new AiProviderDto(Guid.NewGuid(), AiProviderKinds.Ollama, "Local", "http://localhost:11434/", "m", false));
         var (shell, connections, _) = ShellAndPagesTests.Build(backend);
         shell.CurrentPage = connections;
         await shell.LastNavigation;

@@ -58,15 +58,15 @@ public sealed class CredentialSourceTests
     }
 
     [Theory]
-    [InlineData("aurora-dsql", "dsql", AccessTokenKinds.AwsIam)]
-    [InlineData("alloydb", "cloudsql", AccessTokenKinds.GoogleIam)]
-    [InlineData("azure-sql", "sql", AccessTokenKinds.AzureEntra)]
-    public async Task EachCloudConnector_UsesItsOwnProviderAndService(string connector, string service, string kind)
+    [InlineData("aurora-dsql", "dsql", AccessTokenKinds.AwsIam, "host")]
+    [InlineData("alloydb", "cloudsql", AccessTokenKinds.GoogleIam, "a.b.us-central1.alloydb-psc.goog")]
+    [InlineData("azure-sql", "sql", AccessTokenKinds.AzureEntra, "srv.database.windows.net")]
+    public async Task EachCloudConnector_UsesItsOwnProviderAndService(string connector, string service, string kind, string host)
     {
         var providers = new[] { AccessTokenKinds.AwsIam, AccessTokenKinds.GoogleIam, AccessTokenKinds.AzureEntra }.Select(k => new FakeTokenProvider(k)).ToArray();
         var source = new CredentialSource(_secrets, providers);
 
-        await source.AcquireAsync(Profile(connector, AuthenticationKind.ExternalIdentity, "host"), Ct);
+        await source.AcquireAsync(Profile(connector, AuthenticationKind.ExternalIdentity, host), Ct);
 
         var used = Assert.Single(providers, p => p.Requests.Count == 1);
         Assert.Equal(kind, used.Kind);
@@ -120,5 +120,32 @@ public sealed class CredentialSourceTests
             Requests.Add(request);
             return Task.FromResult<Result<SecretLease>>(new SecretLease("token-1".ToCharArray()));
         }
+    }
+
+    // Whoever receives a token of Microsoft or Google can use it: it only goes to their domains.
+    [Theory]
+    [InlineData("azure-sql", "srv.database.windows.net:1433", true)]
+    [InlineData("azure-sql", "SRV.privatelink.Database.Windows.Net.", true)]
+    [InlineData("azure-sql-mi", "mi.public.abc123.database.windows.net:3342", true)]
+    [InlineData("azure-sql", "srv.database.usgovcloudapi.net", true)]
+    [InlineData("azure-sql", "srv.usgovcloudapi.net", false)]
+    [InlineData("azure-sql", "srv.database.windows.net.evil.example", false)]
+    [InlineData("azure-sql", "evildatabase.windows.net", false)]
+    [InlineData("azure-sql", ".database.windows.net", false)]
+    [InlineData("azure-sql", "evil.example\\x.database.windows.net", false)]
+    [InlineData("azure-sql", "evil.example,1433;x.database.windows.net", false)]
+    [InlineData("azure-sql", "10.0.0.5", false)]
+    [InlineData("cloudsql-postgresql", "a.b.us-central1.sql.goog", true)]
+    [InlineData("cloudsql-mysql", "db.example.com", false)]
+    [InlineData("alloydb", "10.0.0.5", false)]
+    [InlineData("aurora-mysql", "db.example.com", true)]
+    public async Task ATokenThatIsNotTiedToAServer_GoesOnlyToTheDomainsOfTheService(string connector, string endpoint, bool issued)
+    {
+        var providers = new[] { AccessTokenKinds.AwsIam, AccessTokenKinds.GoogleIam, AccessTokenKinds.AzureEntra }.Select(k => new FakeTokenProvider(k)).ToArray();
+
+        var result = await new CredentialSource(_secrets, providers).AcquireAsync(Profile(connector, AuthenticationKind.ExternalIdentity, endpoint), Ct);
+
+        Assert.Equal(issued ? null : "connection.identity_host_refused", result.Error?.Code);
+        Assert.Equal(issued ? 1 : 0, providers.Sum(p => p.Requests.Count));
     }
 }

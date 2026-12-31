@@ -117,10 +117,9 @@ public sealed record DataFindingDto(SearchTableDto Table, string Column, string 
 /// <summary>What a search of data found.</summary>
 /// <param name="Findings">Findings.</param>
 /// <param name="NotSearched">Tables that could not be searched, or were cut.</param>
-/// <param name="TablesSearched">Tables read.</param>
 /// <param name="Cancelled">Whether the user stopped it.</param>
 public sealed record DataSearchDto(
-    IReadOnlyList<DataFindingDto> Findings, IReadOnlyList<NotSearchedDto> NotSearched, int TablesSearched, bool Cancelled)
+    IReadOnlyList<DataFindingDto> Findings, IReadOnlyList<NotSearchedDto> NotSearched, bool Cancelled)
 {
     /// <summary>Whether everything was searched.</summary>
     public bool IsComplete => !Cancelled && NotSearched.Count == 0;

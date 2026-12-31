@@ -79,11 +79,13 @@ public abstract class AdoNetSchemaReader(AdoNetProvider provider) : ISchemaReade
     /// <param name="reader">Reader.</param>
     /// <param name="ordinal">Column.</param>
     /// <returns>The text, or <c>null</c>.</returns>
-    protected static string? Text(DbDataReader reader, int ordinal)
-    {
-        ArgumentNullException.ThrowIfNull(reader);
-        return reader.IsDBNull(ordinal) ? null : Convert.ToString(reader.GetValue(ordinal), System.Globalization.CultureInfo.InvariantCulture);
-    }
+    protected static string? Text(DbDataReader reader, int ordinal) => CatalogValue.Text(reader, ordinal);
+
+    /// <summary>Reads a nullable integer column of any numeric width.</summary>
+    /// <param name="reader">Reader.</param>
+    /// <param name="ordinal">Column.</param>
+    /// <returns>The value, or <c>null</c>.</returns>
+    protected static int? Number(DbDataReader reader, int ordinal) => CatalogValue.Number(reader, ordinal);
 
     /// <summary>Reads an integer column of any numeric width.</summary>
     /// <param name="reader">Reader.</param>

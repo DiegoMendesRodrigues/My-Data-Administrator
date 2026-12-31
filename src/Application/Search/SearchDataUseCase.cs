@@ -113,7 +113,6 @@ internal sealed class SearchDataUseCase(
     {
         var findings = new List<DataFindingDto>();
         var notSearched = new List<NotSearchedDto>();
-        var searched = 0;
         var cancelled = false;
         for (var i = 0; i < request.Tables.Count; i++)
         {
@@ -161,7 +160,6 @@ internal sealed class SearchDataUseCase(
                 continue;
             }
 
-            searched++;
             if (result.Value.Cut)
             {
                 notSearched.Add(new NotSearchedDto(table.Display, NotSearchedReason.Cut));
@@ -180,7 +178,7 @@ internal sealed class SearchDataUseCase(
         }
 
         progress?.Report(new OperationProgress(string.Empty, request.Tables.Count, request.Tables.Count, null));
-        return new DataSearchDto(findings, notSearched, searched, cancelled);
+        return new DataSearchDto(findings, notSearched, cancelled);
     }
 
     private sealed record TableFindings(IReadOnlyList<DataFindingDto> Findings, bool Cut, bool ColumnsLeftOut);
@@ -244,6 +242,11 @@ internal sealed class SearchDataUseCase(
         }
 
         var names = set.Columns.Select(c => c.Name).ToList();
+        var shownKeys = keys.Select(k => (Name: k, Index: names.IndexOf(k))).Where(k => k.Index >= 0).ToList();
+        var searched = chosen
+            .Select((c, i) => (Name: c, Index: names.IndexOf(c), Flag: names.IndexOf(FlagPrefix + i.ToString(CultureInfo.InvariantCulture))))
+            .Where(c => c.Index >= 0)
+            .ToList();
         var findings = new List<DataFindingDto>();
         var rows = 0;
         var cut = false;
@@ -255,13 +258,10 @@ internal sealed class SearchDataUseCase(
                 break;
             }
 
-            var key = string.Join(", ", keys.Select(k => (Name: k, Index: names.IndexOf(k)))
-                .Where(k => k.Index >= 0)
-                .Select(k => k.Name + "=" + Shorten(Text(row[k.Index]), KeyValueLength)));
-            for (var i = 0; i < chosen.Count; i++)
+            var key = string.Join(", ", shownKeys.Select(k => k.Name + "=" + Shorten(Text(row[k.Index]), KeyValueLength)));
+            foreach (var (name, index, flag) in searched)
             {
-                var index = names.IndexOf(chosen[i]);
-                if (index < 0 || !Matches(row, names, i, index, request.Term))
+                if (!Matches(row, flag, index, request.Term))
                 {
                     continue;
                 }
@@ -273,20 +273,17 @@ internal sealed class SearchDataUseCase(
                 }
 
                 var value = Text(row[index]);
-                findings.Add(new DataFindingDto(table, chosen[i], key, Snippet(value, request.Term), AsWritten(value, request.Term)));
+                findings.Add(new DataFindingDto(table, name, key, Snippet(value, request.Term), AsWritten(value, request.Term)));
             }
         }
 
         return new TableFindings(findings, cut, leftOut);
     }
 
-    private static bool Matches(IReadOnlyList<object?> row, List<string> names, int searched, int index, string term)
-    {
-        var flag = names.IndexOf(FlagPrefix + searched.ToString(CultureInfo.InvariantCulture));
-        return flag >= 0
+    private static bool Matches(IReadOnlyList<object?> row, int flag, int index, string term) =>
+        flag >= 0
             ? row[flag] is not (null or DBNull) && Convert.ToInt32(row[flag], CultureInfo.InvariantCulture) != 0
             : Text(row[index]).Contains(term, StringComparison.OrdinalIgnoreCase);
-    }
 
     /// <summary>Text columns always; numbers, dates and UUIDs only when asked, and binary never.</summary>
     internal static bool IsSearched(BrowseColumnDto column, DataSearchRequest request)

@@ -1,4 +1,3 @@
-using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using MyDataAdministrator.Application.Abstractions.Connectors;
@@ -35,10 +34,8 @@ internal sealed class MongoDbBrowseProvider : IDataBrowseProvider
         }
 
         var pattern = Regex.Escape(query.Term);
-        using var stream = new MemoryStream();
-        using (var json = new Utf8JsonWriter(stream))
+        return DatabaseCommand.Read(JsonText.WriteObject(json =>
         {
-            json.WriteStartObject();
             json.WriteString("find", collection);
             json.WriteString("database", database);
             json.WritePropertyName("filter");
@@ -56,10 +53,7 @@ internal sealed class MongoDbBrowseProvider : IDataBrowseProvider
             json.WriteEndArray();
             json.WriteEndObject();
             json.WriteNumber("limit", query.Limit + 1);
-            json.WriteEndObject();
-        }
-
-        return new DatabaseCommand(Encoding.UTF8.GetString(stream.ToArray()), new Dictionary<string, object?>(), null, true);
+        }));
     }
 
     private static Result<DatabaseCommand> Build(DataPageQuery query, int skip, int limit)
@@ -69,16 +63,13 @@ internal sealed class MongoDbBrowseProvider : IDataBrowseProvider
             return Error.Validation("browse.object_invalid", "Only collections can be browsed.");
         }
 
-        var known = query.Columns.Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
-        if (query.Filters.Any(f => !known.Contains(f.Column)) || query.Sort.Any(s => !known.Contains(s.Column)))
+        if (query.NamesUnknownColumn())
         {
             return Error.Validation("browse.column_unknown", "A filter or sort names a field the collection does not have.");
         }
 
-        using var stream = new MemoryStream();
-        using (var json = new Utf8JsonWriter(stream))
+        return DatabaseCommand.Read(JsonText.WriteObject(json =>
         {
-            json.WriteStartObject();
             json.WriteString("find", collection);
             json.WriteString("database", database);
             Filters.Write(json, query.Filters);
@@ -98,10 +89,7 @@ internal sealed class MongoDbBrowseProvider : IDataBrowseProvider
             json.WriteEndObject();
             json.WriteNumber("skip", skip);
             json.WriteNumber("limit", limit);
-            json.WriteEndObject();
-        }
-
-        return new DatabaseCommand(Encoding.UTF8.GetString(stream.ToArray()), new Dictionary<string, object?>(), null, true);
+        }));
     }
 
     private static void WriteRegex(Utf8JsonWriter json, string pattern)

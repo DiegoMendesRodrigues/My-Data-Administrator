@@ -80,14 +80,26 @@ internal sealed partial class UpdateConnectionUseCase(
         }
 
         var oldSecret = profile.Secret;
-        var oldRouteSecret = profile.Route?.Secret;
-        var oldProxySecret = profile.Route?.Proxy?.Secret;
+        var oldRoute = profile.Route;
+        var oldRouteSecret = oldRoute?.Secret;
+        var oldProxySecret = oldRoute?.Proxy?.Secret;
+        var oldDestination = SecretDestination.Of(profile);
         var updated = profile.Update(
             request.Name, environment, authentication, request.Endpoint, request.DatabaseOrCatalog, request.UserName,
             request.ReadOnly, request.RequireTls, request.ConnectTimeoutSeconds, request.Group, timeProvider.GetUtcNow(), request.ProviderOptions, route);
         if (updated.IsFailure)
         {
             return updated.Error;
+        }
+
+        // Keeping a password saved for another server or user would send it there at the next connection.
+        if ((request.Secret == SecretUpdate.Keep && oldSecret is not null && SecretDestination.Of(profile) != oldDestination)
+            || (request.RouteSecret == SecretUpdate.Keep && oldRouteSecret is not null && profile.Route is not null
+                && !SecretDestination.SameRoute(oldRoute, profile.Route))
+            || (request.ProxySecret == SecretUpdate.Keep && oldProxySecret is not null && profile.Route?.Proxy is not null
+                && !SecretDestination.SameProxy(oldRoute!.Proxy, profile.Route.Proxy)))
+        {
+            return ApplicationErrors.SecretForOtherServer;
         }
 
         SecretReference? newSecret = null;
@@ -180,15 +192,8 @@ internal sealed partial class UpdateConnectionUseCase(
         return profile.ToDto();
     }
 
-    private async Task DeleteSecretAsync(SecretReference secret, ConnectionId id)
-    {
-        // Cleanup runs even if the caller cancelled.
-        var deleted = await secrets.DeleteAsync(secret, CancellationToken.None).ConfigureAwait(false);
-        if (deleted.IsFailure)
-        {
-            LogOrphanSecret(logger, id, deleted.Error.Code);
-        }
-    }
+    private Task DeleteSecretAsync(SecretReference secret, ConnectionId id) =>
+        secrets.DeleteUnusedAsync([secret], code => LogOrphanSecret(logger, id, code));
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Connection profile {ConnectionId} updated (secret: {SecretUpdate})")]
     private static partial void LogUpdated(ILogger logger, ConnectionId connectionId, SecretUpdate secretUpdate);

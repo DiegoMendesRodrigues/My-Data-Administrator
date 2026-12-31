@@ -86,6 +86,18 @@ internal sealed class BrowseTableDataUseCase(
             return BrowseValueKind.Other;
         }
 
+        // The values are part of the type, and "enum('interno','externo')" contains "INT".
+        if (type.StartsWith("ENUM(", StringComparison.Ordinal) || type.StartsWith("SET(", StringComparison.Ordinal))
+        {
+            return BrowseValueKind.Text;
+        }
+
+        // Oracle: every number, and the two floating point types whose name contains "BINARY".
+        if (type.StartsWith("NUMBER", StringComparison.Ordinal) || type is "BINARY_DOUBLE" or "BINARY_FLOAT")
+        {
+            return BrowseValueKind.Decimal;
+        }
+
         // MySQL and MariaDB keep BOOLEAN as TINYINT(1), and their driver reads it as true or false.
         if (type.Contains("BOOL", StringComparison.Ordinal) || type == "BIT" || type.StartsWith("TINYINT(1)", StringComparison.Ordinal))
         {
@@ -124,7 +136,7 @@ internal sealed class BrowseTableDataUseCase(
         return BrowseValueKind.Other;
     }
 
-    private static Result<object?> Convert(BrowseValueKind kind, string text)
+    private static Result<object?> Convert(BrowseValueKind kind, string? dataType, string text)
     {
         var invalid = Error.Validation("browse.filter_value_invalid", "The filter value does not fit the type of the column.");
         switch (kind)
@@ -132,7 +144,7 @@ internal sealed class BrowseTableDataUseCase(
             case BrowseValueKind.Integer:
                 return long.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var l) ? l : invalid;
             case BrowseValueKind.Decimal:
-                return decimal.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : invalid;
+                return EditValueParser.Parse(kind, text, dataType) is { IsSuccess: true } number ? number : invalid;
             case BrowseValueKind.Boolean:
                 return text.Trim().ToUpperInvariant() switch
                 {
@@ -210,7 +222,7 @@ internal sealed class BrowseTableDataUseCase(
                 continue;
             }
 
-            var converted = Convert(column.Kind, filter.Value);
+            var converted = Convert(column.Kind, column.DataType, filter.Value);
             if (converted.IsFailure)
             {
                 return converted.Error!;

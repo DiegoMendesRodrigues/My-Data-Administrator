@@ -1,6 +1,4 @@
 using System.Diagnostics;
-using System.Net.Http.Headers;
-using System.Text;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Networking;
 using MyDataAdministrator.BuildingBlocks;
@@ -86,32 +84,7 @@ internal sealed class CouchDbConnectionFactory(TimeProvider timeProvider) : ICon
             return tls.Error!;
         }
 
-        // A redirect would send a write a second time, or somewhere else.
-        var handler = new SocketsHttpHandler { AllowAutoRedirect = false };
-        if (SocksRoute.Proxy(options) is { } proxy)
-        {
-            handler.Proxy = proxy;
-        }
-
-        handler.SslOptions.RemoteCertificateValidationCallback = tls.Value.ValidationCallback;
-        if (tls.Value.ClientCertificate is { } certificate)
-        {
-            handler.SslOptions.ClientCertificates = [certificate];
-        }
-
-        var client = new HttpClient(handler)
-        {
-            BaseAddress = address.Value,
-            Timeout = TimeSpan.FromMinutes(5),
-        };
-        client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-        var hasCredentials = !string.IsNullOrWhiteSpace(options.UserName) && options.Secret is not null;
-        if (hasCredentials)
-        {
-            var token = Convert.ToBase64String(Encoding.UTF8.GetBytes(options.UserName!.Trim() + ":" + new string(options.Secret!.Value.Span)));
-            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", token);
-        }
-
+        var client = ServerHttpClient.Create(options, tls.Value, address.Value, TimeSpan.FromMinutes(5));
         try
         {
             using var connectTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -133,7 +106,7 @@ internal sealed class CouchDbConnectionFactory(TimeProvider timeProvider) : ICon
                 }
 
                 // "/" answers without credentials, so the user is checked with the session document, which names the user it recognized.
-                if (hasCredentials)
+                if (ServerHttpClient.HasCredentials(options))
                 {
                     var session = await CouchDbHttp.GetAsync(client, "/_session", connectTimeout.Token).ConfigureAwait(false);
                     if (session.IsFailure)

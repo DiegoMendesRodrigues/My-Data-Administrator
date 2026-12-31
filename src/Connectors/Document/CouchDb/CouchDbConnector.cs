@@ -102,8 +102,8 @@ public sealed class CouchDbConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.DocumentEdit, CapabilityState.Partial, "One document at a time, confirmed, refused when its _rev changed; attachments are not edited."),
                 new(CapabilityKeys.ContainerAdmin, CapabilityState.Partial, "Databases and design documents; _security is not edited."),
                 new(CapabilityKeys.IndexAdmin, CapabilityState.Partial, "Mango JSON indexes are created and removed."),
-                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote).Where(c =>
-                    c.Key is not (CapabilityKeys.DocumentEdit or CapabilityKeys.ContainerAdmin or CapabilityKeys.IndexAdmin)),
+                .. ReadOnlyCapabilities.Unsupported(
+                    ReadOnlyNote, CapabilityKeys.DocumentEdit, CapabilityKeys.ContainerAdmin, CapabilityKeys.IndexAdmin),
             ]);
     }
 }

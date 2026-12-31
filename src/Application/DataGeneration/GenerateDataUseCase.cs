@@ -62,9 +62,7 @@ internal sealed class GenerateDataUseCase(
             StatementIntent.Write, new SqlRiskFacts(StatementRisk.None, database), handle.Context.Environment, handle.Context.ReadOnly));
         if (assessment.Decision == RiskDecision.Block || handle.Context.ReadOnly)
         {
-            await auditRecorder.RecordAsync(new AuditEntry(
-                handle.Context, Guid.NewGuid(), StatementIntent.Write, assessment, false, string.Empty, 0,
-                AuditOutcome.Blocked, ApplicationErrors.ReadOnlyViolation.Code, Operation));
+            await auditRecorder.RecordBlockedAsync(handle.Context, StatementIntent.Write, assessment, string.Empty, 0, Operation);
             return ApplicationErrors.ReadOnlyViolation;
         }
 
@@ -122,7 +120,7 @@ internal sealed class GenerateDataUseCase(
                 var results = await ApplyAsync(handle, context, prepared, transactional, assessment, hash, progress, linked.Token);
                 return new GenerationReportDto(plan, results, transactional, null, production);
             }
-            catch (OperationCanceledException) when (linked.IsCancellationRequested)
+            catch (OperationCanceledException)
             {
                 return Result<GenerationReportDto>.Cancelled();
             }
@@ -133,7 +131,7 @@ internal sealed class GenerateDataUseCase(
     internal static string HashOf(GenerationRequest request, GenerationPlan plan)
     {
         var text = new StringBuilder("generate|");
-        void Add(string? value) => text.Append(value is null ? "~" : value.Length.ToString(CultureInfo.InvariantCulture) + ":" + value).Append('|');
+        void Add(string? value) => text.AppendField(value);
         Add(request.SessionId.ToString("N"));
         Add(request.Seed.ToString(CultureInfo.InvariantCulture));
         foreach (var table in plan.Tables)
@@ -201,7 +199,7 @@ internal sealed class GenerateDataUseCase(
                     }
                 }, cancellationToken);
             }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            catch (OperationCanceledException)
             {
                 outcome = new GroupOutcome(GenerationStatus.Failed, Error.Cancelled, null);
             }
@@ -287,7 +285,7 @@ internal sealed class GenerateDataUseCase(
                     generator.SetEmpty(i, step.EmptyReferences.Contains(i));
                     if (self)
                     {
-                        var referenced = foreignKey.ReferencedColumns.Select(c => table.Written.ToList().IndexOf(c)).ToList();
+                        var referenced = foreignKey.ReferencedColumns.Select(c => table.Written.IndexOf(c)).ToList();
                         if (referenced.Any(c => c < 0))
                         {
                             return new GroupOutcome(GenerationStatus.Failed, Error.Validation(

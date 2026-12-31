@@ -138,7 +138,7 @@ internal static class ComparisonSides
             var comparable = !excluded.Contains(m.Source.Name) && comparer.IsComparable(
                 new RowColumnRule(m.Source.Kind, m.Target.Kind, m.Source.DataType, m.Target.DataType, isKey),
                 source.Context.ConnectorId.Value, target.Context.ConnectorId.Value);
-            return new ComparedColumn(m.Source.Name, m.Target.Name, isKey, comparable, m.Source.DataType, m.Target.DataType);
+            return new ComparedColumn(m.Source.Name, m.Target.Name, isKey, comparable);
         }).ToList();
 
         var problem = !hasKey || columns.Any(c => c.IsKey && !c.IsComparable)
@@ -223,7 +223,7 @@ internal static class ComparisonSides
             }
 
             var command = built.Value with { TimeoutSeconds = limits.DefaultCommandTimeoutSeconds };
-            if (classifier.Classify(side.Connector, command.Text) != StatementIntent.Read)
+            if (classifier.Classify(side.Handle.Context.DialectKey, command.Text) != StatementIntent.Read)
             {
                 return new Error("compare.generated_not_read", "The generated command is not a read and was not run.", ErrorCategory.Provider);
             }

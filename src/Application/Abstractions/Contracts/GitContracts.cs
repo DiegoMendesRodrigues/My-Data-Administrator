@@ -92,7 +92,7 @@ public sealed record GitDiffRequest(string Path, bool Staged, string? Commit = n
 public sealed record GitDiffDto(string Text, bool Truncated);
 
 /// <summary>A commit of the history.</summary>
-public sealed record GitCommitDto(string Hash, string Author, DateTimeOffset When, string Subject, bool IsMerge);
+public sealed record GitCommitDto(string Hash, string Author, DateTimeOffset When, string Subject);
 
 /// <summary>A file of a commit.</summary>
 public sealed record GitCommitFileDto(char Status, string Path, string? OldPath);
@@ -113,10 +113,14 @@ public sealed record GitCloneDto(
     IReadOnlyList<string> InvalidNames);
 
 /// <summary>A line added by what is about to be committed or pushed.</summary>
-public sealed record GitAddedLine(string Path, int Line, string Text);
+public sealed record GitAddedLine(string Path, int Line, string Text)
+{
+    /// <summary>The path of the lines that come from the message of a commit; no file has a name with a line break in this list.</summary>
+    public const string Message = "\n";
+}
 
-/// <summary>What is about to leave: the added lines, what could not be read and a digest of the whole difference.</summary>
-public sealed record GitOutgoingDto(IReadOnlyList<GitAddedLine> Lines, IReadOnlyList<string> Files, IReadOnlyList<string> NotRead, int Commits, string Digest);
+/// <summary>What is about to leave: the files, what could not be read and a digest of the whole difference. The added lines are handed over as they are read.</summary>
+public sealed record GitOutgoingDto(IReadOnlyList<string> Files, IReadOnlyList<string> NotRead, int Commits, string Digest);
 
 /// <summary>How serious a finding of the publication check is.</summary>
 public enum PublicationRisk

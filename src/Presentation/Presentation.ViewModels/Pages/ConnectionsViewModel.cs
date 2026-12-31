@@ -417,9 +417,6 @@ public sealed partial class ConnectionItemViewModel : ViewModelBase
     /// <summary>Connector and endpoint, e.g. <c>sqlite · C:/data/app.db</c>.</summary>
     public string Details => $"{Profile.ConnectorId} · {Profile.Endpoint}";
 
-    /// <summary>Environment name.</summary>
-    public string Environment => Profile.Environment;
-
     /// <summary>Localized environment name (RF-MDA-002).</summary>
     public string EnvironmentLabel => EnvironmentLabels.Label(Profile.Environment);
 

@@ -163,11 +163,6 @@ internal sealed class DuckDbMetadataProvider(DuckDbProvider provider) : Relation
     protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadFolderAsync(
         DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, DatabaseObjectKind kind, CancellationToken cancellationToken)
     {
-        if (kind == DatabaseObjectKind.Index)
-        {
-            return await LoadIndexesAsync(connection, transaction, container, cancellationToken).ConfigureAwait(false);
-        }
-
         var (database, schema) = (container!.Parts[0], container.Parts[1]);
         var names = await QueryAsync(
             connection, transaction, TypesSql, r => r.GetString(0), cancellationToken, ("db", database), ("schema", schema)).ConfigureAwait(false);

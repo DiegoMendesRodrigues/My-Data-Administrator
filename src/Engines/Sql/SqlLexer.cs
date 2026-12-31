@@ -46,6 +46,9 @@ internal sealed class SqlLexer(string sql, SqlLexerProfile profile, bool backsla
         set => _position = value;
     }
 
+    /// <summary>Whether the last token read is inside an executable comment.</summary>
+    public bool InExecutableComment => _executableCommentDepth > 0;
+
     /// <summary>Reads the next token.</summary>
     public LexToken Next()
     {
@@ -83,7 +86,7 @@ internal sealed class SqlLexer(string sql, SqlLexerProfile profile, bool backsla
 
             if (c == '[' && profile.Brackets)
             {
-                ReadBracketed();
+                ReadQuoted(']', backslash: false);
                 return new LexToken(SqlTokenKind.Opaque, start, _position);
             }
 
@@ -146,16 +149,11 @@ internal sealed class SqlLexer(string sql, SqlLexerProfile profile, bool backsla
         }
 
         var closing = delimiter switch { '[' => ']', '{' => '}', '(' => ')', '<' => '>', _ => delimiter };
-        var i = _position + 2;
-        while (i + 1 < sql.Length)
+        var end = sql.AsSpan(_position + 2).IndexOf([closing, '\'']);
+        if (end >= 0)
         {
-            if (sql[i] == closing && sql[i + 1] == '\'')
-            {
-                _position = i + 2;
-                return true;
-            }
-
-            i++;
+            _position += end + 4;
+            return true;
         }
 
         _position = sql.Length;
@@ -274,49 +272,28 @@ internal sealed class SqlLexer(string sql, SqlLexerProfile profile, bool backsla
         return false;
     }
 
+    /// <summary>Reads up to the closing <paramref name="quote"/>; a doubled one is part of the text (<c>''</c>, <c>]]</c>).</summary>
     private void ReadQuoted(char quote, bool backslash)
     {
         _position++;
         while (_position < sql.Length)
         {
-            var c = sql[_position];
-            if (c == quote)
+            var rest = sql.AsSpan(_position);
+            var found = backslash ? rest.IndexOfAny(quote, '\\') : rest.IndexOf(quote);
+            if (found < 0)
             {
-                if (Peek(_position + 1) == quote)
-                {
-                    _position += 2;
-                    continue;
-                }
+                break;
+            }
 
+            _position += found;
+            if (sql[_position] == quote && Peek(_position + 1) != quote)
+            {
                 _position++;
                 return;
             }
 
-            _position += backslash && c == '\\' ? 2 : 1;
-        }
-
-        _position = sql.Length;
-        Unterminated = true;
-    }
-
-    private void ReadBracketed()
-    {
-        _position++;
-        while (_position < sql.Length)
-        {
-            if (sql[_position] == ']')
-            {
-                if (Peek(_position + 1) == ']')
-                {
-                    _position += 2;
-                    continue;
-                }
-
-                _position++;
-                return;
-            }
-
-            _position++;
+            // A doubled quote or an escaped character.
+            _position += 2;
         }
 
         _position = sql.Length;

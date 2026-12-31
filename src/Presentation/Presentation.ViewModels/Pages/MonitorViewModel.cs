@@ -16,7 +16,7 @@ namespace MyDataAdministrator.Presentation.ViewModels.Pages;
 /// numbers come from and when they were read. Ending a session asks first (the confirmation comes from the use case) and
 /// never offers to end the session the application itself uses.
 /// </summary>
-public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceHost workspaces) : PageViewModel
+public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceHost workspaces) : StatusPageViewModel
 {
     private KillSessionRequest? _pendingRequest;
 
@@ -128,15 +128,6 @@ public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceH
     [NotifyCanExecuteChangedFor(nameof(RefreshCommand), nameof(EndCommand))]
     private bool _isBusy;
 
-    /// <summary>The message of the last action.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasStatus))]
-    private string? _status;
-
-    /// <summary>Whether the last message is an error.</summary>
-    [ObservableProperty]
-    private bool _statusIsError;
-
     /// <summary>Where the numbers come from and when they were read.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(NoLocks))]
@@ -154,9 +145,6 @@ public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceH
 
     /// <summary>Whether there is a note about the locks.</summary>
     public bool HasLocksNote => LocksNote is not null;
-
-    /// <summary>Whether a message is showing.</summary>
-    public bool HasStatus => !string.IsNullOrEmpty(Status);
 
     /// <summary>Whether an end waits for the answer.</summary>
     public bool HasPendingEnd => PendingEndText is not null;
@@ -368,16 +356,6 @@ public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceH
         foreach (var item in items)
         {
             target.Add(item);
-        }
-    }
-
-    private void ShowStatus(string message, bool error)
-    {
-        Status = message;
-        StatusIsError = error;
-        if (error)
-        {
-            UserNotices.Post(true, message);
         }
     }
 }

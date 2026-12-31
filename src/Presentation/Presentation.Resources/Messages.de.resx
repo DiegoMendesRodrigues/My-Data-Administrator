@@ -331,6 +331,9 @@ Zieldialekt: {0}.</value>
   <data name="A value does not fit the type of its column." xml:space="preserve">
     <value>Ein Wert passt nicht zum Typ seiner Spalte.</value>
   </data>
+  <data name="A value of the source could not be read by the driver and was not copied." xml:space="preserve">
+    <value>Ein Wert der Quelle konnte vom Treiber nicht gelesen werden und wurde nicht kopiert.</value>
+  </data>
   <data name="A value does not fit the type of its target column; nothing was kept." xml:space="preserve">
     <value>Ein Wert passt nicht zum Typ seiner Zielspalte; nichts wurde übernommen.</value>
   </data>
@@ -795,6 +798,9 @@ Zieldialekt: {0}.</value>
   </data>
   <data name="GitHub refused the values, for example a name already in use." xml:space="preserve">
     <value>GitHub hat die Werte abgelehnt, zum Beispiel einen bereits verwendeten Namen.</value>
+  </data>
+  <data name="GitHub did not confirm the change; it may have been made. Check it on GitHub before trying again." xml:space="preserve">
+    <value>GitHub hat die Änderung nicht bestätigt; sie wurde möglicherweise ausgeführt. Prüfen Sie es auf GitHub, bevor Sie es wiederholen.</value>
   </data>
   <data name="GitHub took too long to answer." xml:space="preserve">
     <value>GitHub hat zu lange für die Antwort gebraucht.</value>
@@ -3342,5 +3348,11 @@ Zieldialekt: {0}.</value>
   </data>
   <data name="{0}.dll was not found in the client folder." xml:space="preserve">
     <value>{0}.dll wurde im Clientordner nicht gefunden.</value>
+  </data>
+  <data name="The server, the user or the way to the server changed, and the saved password was not used: type the password again, or remove the saved one." xml:space="preserve">
+    <value>Der Server, der Benutzer oder der Weg zum Server hat sich geändert, und das gespeicherte Passwort wurde nicht verwendet: Geben Sie das Passwort erneut ein oder entfernen Sie das gespeicherte.</value>
+  </data>
+  <data name="The access token is sent only to the official addresses of the cloud service: use the DNS name the provider gives to the server, not an IP address or a name of your own." xml:space="preserve">
+    <value>Das Zugriffstoken wird nur an die offiziellen Adressen des Cloud-Dienstes gesendet: Verwenden Sie den DNS-Namen, den der Anbieter dem Server gibt, keine IP-Adresse und keinen eigenen Namen.</value>
   </data>
 </root>

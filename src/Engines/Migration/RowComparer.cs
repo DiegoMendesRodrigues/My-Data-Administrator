@@ -11,6 +11,7 @@ using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Schema;
 using MyDataAdministrator.Application.Abstractions.Spatial;
 using MyDataAdministrator.Application.Contracts.Comparison;
+using MyDataAdministrator.BuildingBlocks;
 
 namespace MyDataAdministrator.Engines.Migration;
 
@@ -314,7 +315,7 @@ internal sealed partial class RowComparer : IRowComparer
                     return text is not null;
                 default:
                     var raw = value is byte[] blob ? Convert.ToHexString(blob) : Invariant(value);
-                    if (column.Category == Category.Guid && System.Guid.TryParse(raw, out var id))
+                    if (column.Category == Category.Guid && value is not System.Guid && System.Guid.TryParse(raw, out var id))
                     {
                         raw = id.ToString("D");
                     }
@@ -353,10 +354,21 @@ internal sealed partial class RowComparer : IRowComparer
                 return flag ? "1" : "0";
             }
 
-            var raw = Invariant(value);
-            if (value is BigInteger || !decimal.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
+            // Whole numbers are already in the canonical form.
+            if (value is int or long or short or byte or sbyte or ushort or uint or ulong or BigInteger)
             {
-                return raw;
+                return Invariant(value);
+            }
+
+            if (value is not decimal number)
+            {
+                // What a decimal would round (or not take) is compared by its digits: two different numbers are never the same.
+                var raw = Invariant(value);
+                if (!decimal.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out number)
+                    || (decimals is null && !NumberText.IsExact(raw, number)))
+                {
+                    return NumberText.Normalize(raw);
+                }
             }
 
             if (decimals is { } places)

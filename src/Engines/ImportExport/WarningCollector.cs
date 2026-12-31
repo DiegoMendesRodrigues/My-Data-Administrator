@@ -15,5 +15,5 @@ internal sealed class WarningCollector
 
     public IReadOnlyList<ExportWarningDto> ToList() =>
         [.. _items.OrderBy(i => i.Value.FirstRow).ThenBy(i => i.Key.Column, StringComparer.Ordinal)
-            .Select(i => new ExportWarningDto(i.Key.Column, i.Key.Kind, i.Value.Count, i.Value.FirstRow))];
+            .Select(i => new ExportWarningDto(i.Key.Column, i.Key.Kind, i.Value.Count))];
 }

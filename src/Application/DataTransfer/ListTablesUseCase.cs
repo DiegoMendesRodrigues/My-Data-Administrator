@@ -41,8 +41,8 @@ internal static class TableWalk
     /// <summary>Most tables listed; a list of exactly this size may have been cut.</summary>
     public const int MaxTables = Contracts.Search.DataSearchPlanDto.MaxTables;
 
-    // The largest page a connector gives: each page makes the server list the level again.
-    private const int PageSize = 1_000;
+    // The largest page the relational connectors give: each page makes the server list the whole level again.
+    private const int PageSize = Metadata.ListMetadataUseCase.MaxPageSize;
 
     public static async Task<Result<IReadOnlyList<TableRefDto>>> ListAsync(SessionHandle handle, CancellationToken cancellationToken)
     {

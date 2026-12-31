@@ -15,7 +15,7 @@ public static partial class Messages
 {
     private static readonly ResourceManager Catalog = new("MyDataAdministrator.Presentation.Resources.Messages", typeof(Messages).Assembly);
 
-    private static readonly Lazy<IReadOnlyList<(string Key, Regex Pattern, int[] Holes)>> Templates = new(Compile);
+    private static readonly Lazy<IReadOnlyList<Template>> Templates = new(ReadTemplates);
 
     /// <summary>The text in the interface language, or the same text when the catalog does not have it.</summary>
     [return: NotNullIfNotNull(nameof(text))]
@@ -33,14 +33,20 @@ public static partial class Messages
             return exact;
         }
 
-        foreach (var (key, pattern, holes) in Templates.Value)
+        foreach (var template in Templates.Value)
         {
-            var match = pattern.Match(text);
-            if (!match.Success || Catalog.GetString(key, culture) is not { } translated)
+            if (!template.MayMatch(text))
             {
                 continue;
             }
 
+            var match = template.Pattern.Match(text);
+            if (!match.Success || Catalog.GetString(template.Key, culture) is not { } translated)
+            {
+                continue;
+            }
+
+            var holes = template.Holes;
             var values = new object[holes.Max() + 1];
             Array.Fill(values, string.Empty);
             for (var i = 0; i < holes.Length; i++)
@@ -57,7 +63,7 @@ public static partial class Messages
         return text;
     }
 
-    private static List<(string, Regex, int[])> Compile()
+    private static List<Template> ReadTemplates()
     {
         var keys = new List<string>();
         foreach (DictionaryEntry entry in Catalog.GetResourceSet(CultureInfo.InvariantCulture, createIfNotExists: true, tryParents: false)!)
@@ -70,27 +76,38 @@ public static partial class Messages
         }
 
         // The most specific first: the one with more fixed text.
-        return [.. keys.OrderByDescending(k => Hole().Replace(k, string.Empty).Length).ThenBy(k => k, StringComparer.Ordinal).Select(k =>
-        {
-            var parts = Hole().Split(k);
-            var pattern = new System.Text.StringBuilder("^");
-            var holes = new List<int>();
-            for (var i = 0; i < parts.Length; i++)
-            {
-                if (i % 2 == 0)
-                {
-                    pattern.Append(Regex.Escape(parts[i]));
-                }
-                else
-                {
-                    holes.Add(int.Parse(parts[i], CultureInfo.InvariantCulture));
-                    pattern.Append("(.*?)");
-                }
-            }
+        return [.. keys.OrderByDescending(k => Hole().Replace(k, string.Empty).Length).ThenBy(k => k, StringComparer.Ordinal).Select(k => new Template(k))];
+    }
 
-            pattern.Append('$');
-            return (k, new Regex(pattern.ToString(), RegexOptions.Singleline | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1)), holes.ToArray());
-        })];
+    /// <summary>A key with something interpolated. Its expression is only built for a text that begins and ends like it.</summary>
+    private sealed class Template
+    {
+        private readonly string[] _parts;
+        private readonly Lazy<Regex> _pattern;
+
+        public Template(string key)
+        {
+            Key = key;
+
+            // The fixed texts are in the even places, the numbers of the holes in the odd ones.
+            _parts = Hole().Split(key);
+            Holes = [.. _parts.Where((_, i) => i % 2 == 1).Select(n => int.Parse(n, CultureInfo.InvariantCulture))];
+            _pattern = new Lazy<Regex>(() => new Regex(
+                "^" + string.Concat(_parts.Select((p, i) => i % 2 == 0 ? Regex.Escape(p) : "(.*?)")) + "$",
+                RegexOptions.Singleline | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1)));
+        }
+
+        public string Key { get; }
+
+        public int[] Holes { get; }
+
+        public Regex Pattern => _pattern.Value;
+
+        // "$" also accepts a line break after the end.
+        public bool MayMatch(string text) =>
+            text.StartsWith(_parts[0], StringComparison.Ordinal)
+            && (text.EndsWith(_parts[^1], StringComparison.Ordinal)
+                || (text.EndsWith('\n') && text.AsSpan(0, text.Length - 1).EndsWith(_parts[^1], StringComparison.Ordinal)));
     }
 
     [GeneratedRegex(@"\{(\d+)\}")]

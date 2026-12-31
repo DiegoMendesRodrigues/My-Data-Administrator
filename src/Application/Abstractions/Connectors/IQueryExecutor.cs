@@ -42,6 +42,10 @@ public sealed record DatabaseCommand(
     int? TimeoutSeconds,
     bool IsReadOnlyIntent)
 {
+    /// <summary>A command that only reads, without parameters and with the timeout of the connector.</summary>
+    /// <param name="text">Command text.</param>
+    public static DatabaseCommand Read(string text) => new(text, new Dictionary<string, object?>(), null, true);
+
     /// <summary>
     /// Reads the answer to its end even after a result set is cut at the row limit, because something that matters comes
     /// after it (the plan of a measured statement).

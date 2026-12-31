@@ -1,7 +1,11 @@
 namespace MyDataAdministrator.Engines.Sql;
 
-/// <summary>A word (upper-cased keyword or identifier) or a single symbol; opaque literals become <c>?</c>.</summary>
-internal readonly record struct SqlToken(string Text, bool IsWord);
+/// <summary>
+/// A word (upper-cased keyword or identifier) or a single symbol; opaque literals become <c>?</c>. <see cref="QuotedName"/> is the
+/// upper-cased text of a <c>"name"</c>, only in the dialects where a quoted name can call a function of the server.
+/// <see cref="MayBeSkipped"/> marks what is inside <c>/*!99999 ... */</c>: only some versions of the server run it.
+/// </summary>
+internal readonly record struct SqlToken(string Text, bool IsWord, string? QuotedName = null, bool MayBeSkipped = false);
 
 /// <summary>A statement found by <see cref="StatementScanner"/>; <see cref="Tokens"/> is filled only when asked for.</summary>
 internal sealed record ScannedStatement(int Start, int Length, int ExtentEnd, IReadOnlyList<SqlToken> Tokens);
@@ -105,7 +109,10 @@ internal static class StatementScanner
             {
                 if (collectTokens)
                 {
-                    tokens.Add(new SqlToken(token.Kind == SqlTokenKind.Opaque ? "?" : SymbolText(sql[token.Start]), IsWord: false));
+                    tokens.Add(token.Kind == SqlTokenKind.Opaque
+                        ? new SqlToken(
+                            "?", IsWord: false, profile.QuotedFunctionNames && sql[token.Start] == '"' ? QuotedName(sql, token) : null, lexer.InExecutableComment)
+                        : new SqlToken(SymbolText(sql[token.Start]), IsWord: false, MayBeSkipped: lexer.InExecutableComment));
                 }
 
                 continue;
@@ -114,7 +121,7 @@ internal static class StatementScanner
             var upper = Upper(sql, token);
             if (collectTokens)
             {
-                tokens.Add(new SqlToken(upper, IsWord: true));
+                tokens.Add(new SqlToken(upper, IsWord: true, MayBeSkipped: lexer.InExecutableComment));
             }
 
             if (firstWords.Count < 6)
@@ -199,6 +206,9 @@ internal static class StatementScanner
     private static string Upper(string sql, LexToken token) =>
         string.Create(token.End - token.Start, (sql, token.Start), static (span, source) =>
             source.sql.AsSpan(source.Start, span.Length).ToUpperInvariant(span));
+
+    private static string QuotedName(string sql, LexToken token) =>
+        sql[(token.Start + 1)..Math.Max(token.Start + 1, token.End - 1)].Replace("\"\"", "\"", StringComparison.Ordinal).ToUpperInvariant();
 
     private enum LineCommand
     {

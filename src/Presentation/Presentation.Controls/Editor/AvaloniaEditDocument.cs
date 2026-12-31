@@ -48,6 +48,13 @@ public sealed class AvaloniaEditDocument : IBookmarkableDocument
     /// <inheritdoc />
     public string GetText(int offset, int length) => Document.GetText(offset, length);
 
+    /// <summary>Asked of the lines the document already keeps: the status bar wants it after every key, and the text is not copied.</summary>
+    public (int Line, int Column) PlaceOf(int offset)
+    {
+        var line = Document.GetLineByOffset(offset);
+        return (line.LineNumber, offset - line.Offset + 1);
+    }
+
     /// <inheritdoc />
     public void Replace(int offset, int length, string text) => Document.Replace(offset, length, text);
 

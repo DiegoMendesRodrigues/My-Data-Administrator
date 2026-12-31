@@ -213,17 +213,7 @@ internal sealed class CouchbaseDocumentEditor : IDocumentEditProvider
 
         original?.Remove(Key);
         edited?.Remove(Key);
-        var names = (original?.Select(p => p.Key) ?? []).Union(edited?.Select(p => p.Key) ?? [], StringComparer.Ordinal);
-        var fields = new List<DocumentFieldChange>();
-        foreach (var name in names)
-        {
-            var before = original is not null && original.TryGetPropertyValue(name, out var b) ? b?.ToJsonString() ?? "null" : null;
-            var after = edited is not null && edited.TryGetPropertyValue(name, out var a) ? a?.ToJsonString() ?? "null" : null;
-            if (before != after)
-            {
-                fields.Add(new DocumentFieldChange(name, before, after));
-            }
-        }
+        var fields = JsonText.Changes(original, edited);
 
         if (change.Kind == DocumentChangeKind.Update && fields.Count == 0)
         {

@@ -49,9 +49,11 @@ public sealed class ConnectionManagementUseCaseTests
         var oldSecret = profile.Secret!;
         _time.Advance(TimeSpan.FromHours(1));
 
-        var dto = (await UpdateUseCase().ExecuteAsync(Edit(profile), Ct)).Value;
+        // The password stays only with the server and user it was saved for.
+        var edit = Edit(profile) with { Endpoint = profile.Endpoint, UserName = profile.UserName };
+        var dto = (await UpdateUseCase().ExecuteAsync(edit, Ct)).Value;
 
-        Assert.Equal(("Sales EU", "Staging", "db-eu:5432", "bia", "Europa", 30, false), (dto.Name, dto.Environment, dto.Endpoint, dto.UserName, dto.Group, dto.ConnectTimeoutSeconds, dto.ReadOnly));
+        Assert.Equal(("Sales EU", "Staging", profile.Endpoint, profile.UserName, "Europa", 30, false), (dto.Name, dto.Environment, dto.Endpoint, dto.UserName, dto.Group, dto.ConnectTimeoutSeconds, dto.ReadOnly));
         Assert.Equal("pg", dto.ConnectorId);
         Assert.Equal(oldSecret, _profiles.Items[profile.Id].Secret);
         Assert.Equal("old-pass", _secrets.Secrets[oldSecret]);

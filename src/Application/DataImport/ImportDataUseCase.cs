@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using MyDataAdministrator.Application.Abstractions.Connectors;
@@ -66,9 +65,7 @@ internal sealed class ImportDataUseCase(
             StatementIntent.Write, new SqlRiskFacts(StatementRisk.None, ObjectNames.Of(request.ObjectId)), handle.Context.Environment, handle.Context.ReadOnly));
         if (assessment.Decision == RiskDecision.Block || handle.Context.ReadOnly)
         {
-            await auditRecorder.RecordAsync(new AuditEntry(
-                handle.Context, Guid.NewGuid(), StatementIntent.Write, assessment, false, string.Empty, 0,
-                AuditOutcome.Blocked, ApplicationErrors.ReadOnlyViolation.Code, "data.import"));
+            await auditRecorder.RecordBlockedAsync(handle.Context, StatementIntent.Write, assessment, string.Empty, 0, "data.import");
             return ApplicationErrors.ReadOnlyViolation;
         }
 
@@ -88,7 +85,6 @@ internal sealed class ImportDataUseCase(
         var fileHash = await ImportSupport.HashAsync(file, cancellationToken);
         var hash = HashOf(request, file.Length, fileHash);
 
-        var stopwatch = Stopwatch.StartNew();
         var confirmed = request.ConfirmationToken is not null && confirmationTokens.TryConsume(request.ConfirmationToken, request.SessionId, hash);
 
         // The token proves that this same file passed the analysis. Without a transaction the check still runs first, as nothing can be undone.
@@ -103,7 +99,7 @@ internal sealed class ImportDataUseCase(
             var summary = analysis.Value.Summary;
             if (analysis.Value.Fatal is { } fatal)
             {
-                return Report(false, summary, 0, transactional, fatal.Code, fatal.Message, null, stopwatch, null);
+                return Report(false, summary, 0, transactional, fatal.Code, fatal.Message, null, null);
             }
 
             if (!confirmed)
@@ -112,7 +108,7 @@ internal sealed class ImportDataUseCase(
                 var prompt = new ConfirmationRequestDto(
                     ticket.Token, assessment.Target, StatementIntent.Write.ToString(), false,
                     handle.Context.Environment == EnvironmentKind.Production, ticket.ExpiresAtUtc);
-                return Report(false, summary, 0, transactional, ApplicationErrors.ConfirmationRequired.Code, ApplicationErrors.ConfirmationRequired.Message, null, stopwatch, prompt);
+                return Report(false, summary, 0, transactional, ApplicationErrors.ConfirmationRequired.Code, ApplicationErrors.ConfirmationRequired.Message, null, prompt);
             }
         }
 
@@ -133,9 +129,9 @@ internal sealed class ImportDataUseCase(
             try
             {
                 file.Position = 0;
-                outcome = await ApplyAsync(handle, request, columns.Value, file, transactional, progress, stopwatch, linked.Token);
+                outcome = await ApplyAsync(handle, request, columns.Value, file, transactional, progress, linked.Token);
             }
-            catch (OperationCanceledException) when (linked.IsCancellationRequested)
+            catch (OperationCanceledException)
             {
                 outcome = Result<ImportReportDto>.Cancelled();
             }
@@ -161,7 +157,7 @@ internal sealed class ImportDataUseCase(
     internal static string HashOf(ImportRequest request, long fileLength, string fileHash)
     {
         var text = new StringBuilder();
-        void Add(string? value) => text.Append(value is null ? "~" : value.Length.ToString(CultureInfo.InvariantCulture) + ":" + value).Append('|');
+        void Add(string? value) => text.AppendField(value);
         Add(request.ObjectId);
         Add(request.Options.Format.ToString());
         Add(request.Options.HasHeader.ToString());
@@ -185,18 +181,18 @@ internal sealed class ImportDataUseCase(
 
     private static Result<ImportReportDto> Report(
         bool applied, ImportAnalysisDto analysis, long inserted, bool transactional, string? code, string? message, long? failedLine,
-        Stopwatch stopwatch, ConfirmationRequestDto? confirmation) =>
+        ConfirmationRequestDto? confirmation) =>
         new ImportReportDto(
             applied, analysis.RowsRead, inserted, analysis.RowsInvalid, transactional, code, message, failedLine,
-            stopwatch.ElapsedMilliseconds, analysis, confirmation);
+            analysis, confirmation);
 
     private async Task<Result<ImportReportDto>> ApplyAsync(
         SessionHandle handle, ImportRequest request, IReadOnlyList<BrowseColumnDto> columns, FileStream file, bool transactional,
-        IProgress<OperationProgress>? progress, Stopwatch stopwatch, CancellationToken cancellationToken)
+        IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
     {
         if (request.Policy == ImportErrorPolicy.Partial)
         {
-            return await ApplyPartialAsync(handle, request, columns, file, transactional, progress, stopwatch, cancellationToken);
+            return await ApplyPartialAsync(handle, request, columns, file, transactional, progress, cancellationToken);
         }
 
         if (transactional)
@@ -250,7 +246,7 @@ internal sealed class ImportDataUseCase(
                     inserted = 0;
                 }
 
-                return Report(false, pass.Value.Summary, inserted, transactional, fatal.Code, fatal.Message, fatal.Line, stopwatch, null);
+                return Report(false, pass.Value.Summary, inserted, transactional, fatal.Code, fatal.Message, fatal.Line, null);
             }
 
             if (transactional)
@@ -259,11 +255,11 @@ internal sealed class ImportDataUseCase(
                 {
                     return refused.Code == SessionTransactions.CommitUnknown
                         ? refused
-                        : Report(false, pass.Value.Summary, 0, true, refused.Code, refused.Message, null, stopwatch, null);
+                        : Report(false, pass.Value.Summary, 0, true, refused.Code, refused.Message, null, null);
                 }
             }
 
-            return Report(true, pass.Value.Summary, inserted, transactional, null, null, null, stopwatch, null);
+            return Report(true, pass.Value.Summary, inserted, transactional, null, null, null, null);
         }
         catch
         {
@@ -280,17 +276,17 @@ internal sealed class ImportDataUseCase(
     // Each batch is its own transaction: what went in stays, and the report says which rows did not.
     private async Task<Result<ImportReportDto>> ApplyPartialAsync(
         SessionHandle handle, ImportRequest request, IReadOnlyList<BrowseColumnDto> columns, FileStream file, bool transactional,
-        IProgress<OperationProgress>? progress, Stopwatch stopwatch, CancellationToken cancellationToken)
+        IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
     {
         var rows = new RowOutcomes();
 
         ImportReportDto Partial(ImportAnalysisDto analysis, bool applied, string? code, string? message, long? failedLine) =>
-            Report(applied, analysis, rows.Inserted.Count, transactional, code, message, failedLine, stopwatch, null).Value
+            Report(applied, analysis, rows.Inserted.Count, transactional, code, message, failedLine, null).Value
                 with
             { Failures = rows.Failures, InsertedLines = rows.Inserted };
 
         ImportAnalysisDto Unfinished() => new(
-            ObjectNames.Of(request.ObjectId), handle.Context.Environment == EnvironmentKind.Production,
+            handle.Context.Environment == EnvironmentKind.Production,
             rows.Inserted.Count + rows.Failures.Count, rows.Inserted.Count, rows.Failures.Count, false, transactional, [], []);
 
         try
@@ -342,7 +338,7 @@ internal sealed class ImportDataUseCase(
                 ? Partial(pass.Value.Summary, false, fatal.Code, fatal.Message, fatal.Line)
                 : Partial(pass.Value.Summary, true, null, null, null);
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException)
         {
             // Given up between the rows of a batch and its commit, the transaction of the batch is still open.
             if (transactional)
@@ -388,11 +384,122 @@ internal sealed class ImportDataUseCase(
 
     private sealed record PassResult(ImportAnalysisDto Summary, PassFatal? Fatal);
 
-    private sealed class ErrorAggregate
+    /// <summary>The rows that cannot be converted, by column and reason, with their first lines.</summary>
+    private sealed class RowErrors
     {
-        public long Count { get; set; }
+        private readonly Dictionary<(string Column, string Code), (long Count, List<long> Lines)> _errors = [];
 
-        public List<long> Lines { get; } = [];
+        public long FirstLine => _errors.Values.First().Lines[0];
+
+        public void Note(string column, string code, long line)
+        {
+            var (count, lines) = _errors.TryGetValue((column, code), out var known) ? known : (0, []);
+            if (lines.Count < MaxLinesPerError)
+            {
+                lines.Add(line);
+            }
+
+            _errors[(column, code)] = (count + 1, lines);
+        }
+
+        public IReadOnlyList<ImportErrorDto> ToList() =>
+            [.. _errors.Select(e => new ImportErrorDto(e.Key.Column, e.Key.Code, e.Value.Count, e.Value.Lines))];
+    }
+
+    /// <summary>
+    /// Gathers rows and sends them as one multi-row INSERT (ADR-MDA-022); a failure carries the line of the first row of the batch.
+    /// In partial mode (<paramref name="outcomes"/>) a refused batch goes again row by row, to find which rows the database does not accept.
+    /// </summary>
+    private sealed class InsertBatch(
+        int size, Func<IReadOnlyList<IReadOnlyList<object?>>, Result<DatabaseCommand>> build,
+        Func<DatabaseCommand, long, int, Task<PassFatal?>> insert, int? timeoutSeconds, RowOutcomes? outcomes)
+    {
+        private readonly List<long> _lines = new(size);
+        private readonly List<IReadOnlyList<object?>> _rows = new(size);
+
+        /// <summary>What ended the pass; null while it can go on.</summary>
+        public PassFatal? Fatal { get; private set; }
+
+        public async Task<Result<Unit>> AddAsync(IReadOnlyList<object?> values, long line)
+        {
+            _rows.Add(values);
+            _lines.Add(line);
+            return _rows.Count >= size ? await FlushAsync() : Result.Success();
+        }
+
+        public async Task<Result<Unit>> FlushAsync()
+        {
+            if (_rows.Count == 0)
+            {
+                return Result.Success();
+            }
+
+            var rows = _rows.ToArray();
+            var lines = _lines.ToArray();
+            _rows.Clear();
+            _lines.Clear();
+
+            var (error, refused) = await SendAsync(rows, lines[0]);
+            if (error is not null)
+            {
+                return error;
+            }
+
+            if (outcomes is null)
+            {
+                Fatal = refused;
+            }
+            else if (refused is null)
+            {
+                outcomes.Inserted.AddRange(lines);
+            }
+            else if (rows.Length == 1 || StopsEverything(refused.Code))
+            {
+                Refuse(refused, lines[0]);
+            }
+            else
+            {
+                for (var i = 0; i < rows.Length && Fatal is null; i++)
+                {
+                    (error, refused) = await SendAsync([rows[i]], lines[i]);
+                    if (error is not null)
+                    {
+                        return error;
+                    }
+
+                    if (refused is null)
+                    {
+                        outcomes.Inserted.Add(lines[i]);
+                    }
+                    else
+                    {
+                        Refuse(refused, lines[i]);
+                    }
+                }
+            }
+
+            return Result.Success();
+        }
+
+        private void Refuse(PassFatal refused, long line)
+        {
+            if (StopsEverything(refused.Code))
+            {
+                Fatal = refused;
+            }
+            else
+            {
+                outcomes!.Fail(line, string.Empty, refused.Message);
+            }
+        }
+
+        private async Task<(Error? Built, PassFatal? Refused)> SendAsync(IReadOnlyList<IReadOnlyList<object?>> rows, long line)
+        {
+            var built = build(rows);
+            return built.IsFailure
+                ? (built.Error, null)
+                : (null, await insert(built.Value with { TimeoutSeconds = timeoutSeconds }, line, rows.Count));
+        }
     }
 
     /// <summary>
@@ -420,104 +527,16 @@ internal sealed class ImportDataUseCase(
         var mapped = request.Mapping.Select(m => (m.SourceIndex, Column: columns.First(c => c.Name == m.TargetColumn))).ToArray();
         var target = new DataEditTarget(request.ObjectId, [.. columns.Select(c => c.Name)], []);
         var maxRows = request.MaxRows ?? ImportSupport.DefaultMaxRows;
-        PassFatal? fatal = null;
         var columnNames = mapped.Select(m => m.Column.Name).ToArray();
         // Without transactions a refused batch could have gone in partly, so partial mode sends one row at a time.
         var rowsPerInsert = insert is null || (outcomes is not null && !transactional) ? 1 : handle.Connector.DataEditor.MaxRowsPerInsert(columnNames.Length);
-        var batchLines = new List<long>(rowsPerInsert);
-        var batch = new List<IReadOnlyList<object?>>(rowsPerInsert);
-        long batchFirstLine = 0;
+        var batch = insert is null ? null : new InsertBatch(
+            rowsPerInsert, rows => handle.Connector.DataEditor.BuildInsertBatch(target, columnNames, rows), insert, limits.DefaultCommandTimeoutSeconds, outcomes);
 
-        // Sends the rows gathered so far as one multi-row INSERT (ADR-MDA-022); a failure carries the line of the first row of the batch.
-        // In partial mode a refused batch goes again row by row, to find which rows the database does not accept.
-        async Task<Result<Unit>> FlushAsync()
-        {
-            if (batch.Count == 0)
-            {
-                return Result.Success();
-            }
-
-            var rows = batch.ToArray();
-            var lines = batchLines.ToArray();
-            batch.Clear();
-            batchLines.Clear();
-
-            async Task<(Error? Built, PassFatal? Refused)> SendAsync(IReadOnlyList<IReadOnlyList<object?>> send, long line)
-            {
-                var built = handle.Connector.DataEditor.BuildInsertBatch(target, columnNames, send);
-                return built.IsFailure
-                    ? (built.Error, null)
-                    : (null, await insert!(built.Value with { TimeoutSeconds = limits.DefaultCommandTimeoutSeconds }, line, send.Count));
-            }
-
-            var (error, refused) = await SendAsync(rows, lines[0]);
-            if (error is not null)
-            {
-                return error;
-            }
-
-            if (outcomes is null)
-            {
-                fatal = refused;
-            }
-            else if (refused is null)
-            {
-                outcomes.Inserted.AddRange(lines);
-            }
-            else if (StopsEverything(refused.Code))
-            {
-                fatal = refused;
-            }
-            else if (rows.Length == 1)
-            {
-                outcomes.Fail(lines[0], string.Empty, refused.Message);
-            }
-            else
-            {
-                for (var i = 0; i < rows.Length && fatal is null; i++)
-                {
-                    var (oneError, oneRefused) = await SendAsync([rows[i]], lines[i]);
-                    if (oneError is not null)
-                    {
-                        return oneError;
-                    }
-
-                    if (oneRefused is null)
-                    {
-                        outcomes.Inserted.Add(lines[i]);
-                    }
-                    else if (StopsEverything(oneRefused.Code))
-                    {
-                        fatal = oneRefused;
-                    }
-                    else
-                    {
-                        outcomes.Fail(lines[i], string.Empty, oneRefused.Message);
-                    }
-                }
-            }
-
-            return Result.Success();
-        }
-
-        var errors = new Dictionary<(string Column, string Code), ErrorAggregate>();
+        var errors = new RowErrors();
         long read = 0, valid = 0, invalidRows = 0;
         var truncated = false;
-        void NoteError(string column, string code, long line)
-        {
-            if (!errors.TryGetValue((column, code), out var aggregate))
-            {
-                errors[(column, code)] = aggregate = new ErrorAggregate();
-            }
-
-            aggregate.Count++;
-            if (aggregate.Lines.Count < MaxLinesPerError)
-            {
-                aggregate.Lines.Add(line);
-            }
-        }
-
-        while (fatal is null)
+        while (batch?.Fatal is null)
         {
             var status = await reader.ReadAsync(cancellationToken);
             if (status.IsFailure)
@@ -541,20 +560,20 @@ internal sealed class ImportDataUseCase(
             if (status.Value.Status == ImportReadStatus.RowError)
             {
                 invalidRows++;
-                NoteError("(row)", status.Value.ErrorCode!, line);
+                errors.Note("(row)", status.Value.ErrorCode!, line);
                 outcomes?.Fail(line, string.Empty, status.Value.ErrorCode!);
             }
             else
             {
-                var values = insert is null ? null : new object?[mapped.Length];
+                var values = batch is null ? null : new object?[mapped.Length];
                 var rowOk = true;
                 for (var i = 0; i < mapped.Length; i++)
                 {
                     var (source, column) = mapped[i];
-                    var (value, code) = ImportSupport.ConvertValue(column.Kind, reader.Current[source], request.Options.EmptyTextIsNull);
+                    var (value, code) = ImportSupport.ConvertValue(column.Kind, column.DataType, reader.Current[source], request.Options.EmptyTextIsNull);
                     if (code is not null)
                     {
-                        NoteError(column.Name, code, line);
+                        errors.Note(column.Name, code, line);
                         if (rowOk)
                         {
                             outcomes?.Fail(line, column.Name, code);
@@ -571,19 +590,9 @@ internal sealed class ImportDataUseCase(
                 if (rowOk)
                 {
                     valid++;
-                    if (values is not null)
+                    if (batch is not null && await batch.AddAsync(values!, line) is { IsFailure: true } failed)
                     {
-                        if (batch.Count == 0)
-                        {
-                            batchFirstLine = line;
-                        }
-
-                        batch.Add(values);
-                        batchLines.Add(line);
-                        if (batch.Count >= rowsPerInsert && await FlushAsync() is { IsFailure: true } failed)
-                        {
-                            return failed.Error!;
-                        }
+                        return failed.Error!;
                     }
                 }
                 else
@@ -605,19 +614,20 @@ internal sealed class ImportDataUseCase(
             }
         }
 
-        if (insert is not null && fatal is null && await FlushAsync() is { IsFailure: true } last)
+        if (batch is { Fatal: null } && await batch.FlushAsync() is { IsFailure: true } last)
         {
             return last.Error!;
         }
 
         var summary = new ImportAnalysisDto(
-            ObjectNames.Of(request.ObjectId), handle.Context.Environment == EnvironmentKind.Production, read, valid, invalidRows, truncated, transactional,
+            handle.Context.Environment == EnvironmentKind.Production, read, valid, invalidRows, truncated, transactional,
             [.. columns.Where(c => request.Mapping.All(m => m.TargetColumn != c.Name)).Select(c => c.Name)],
-            [.. errors.Select(e => new ImportErrorDto(e.Key.Column, e.Key.Code, e.Value.Count, e.Value.Lines))]);
+            errors.ToList());
+        var fatal = batch?.Fatal;
         if (fatal is null && invalidRows > 0 && request.Policy != ImportErrorPolicy.Partial)
         {
             fatal = request.Policy == ImportErrorPolicy.Stop
-                ? new PassFatal("import.rows_invalid", "Some rows cannot be converted; fix the file or choose to skip them.", errors.Values.First().Lines[0])
+                ? new PassFatal("import.rows_invalid", "Some rows cannot be converted; fix the file or choose to skip them.", errors.FirstLine)
                 : invalidRows > request.MaxErrors
                     ? new PassFatal("import.too_many_errors", "More rows than allowed cannot be converted.", null)
                     : null;

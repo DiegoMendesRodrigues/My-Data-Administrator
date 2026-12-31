@@ -293,7 +293,6 @@ public sealed record CatalogActionRequest(
 
 /// <summary>What the user sees before confirming.</summary>
 /// <param name="Script">The statement, with secrets masked.</param>
-/// <param name="Target">Readable target.</param>
 /// <param name="Destructive">Whether it destroys data or structure.</param>
 /// <param name="Production">Whether the connection is production.</param>
 /// <param name="Blocked">Whether the connection is read-only.</param>
@@ -301,7 +300,6 @@ public sealed record CatalogActionRequest(
 /// <param name="CopyOnly">Whether the text is only to be copied.</param>
 public sealed record CatalogPreviewDto(
     string Script,
-    string Target,
     bool Destructive,
     bool Production,
     bool Blocked,
@@ -312,6 +310,5 @@ public sealed record CatalogPreviewDto(
 /// <param name="Applied">Whether it ran.</param>
 /// <param name="ErrorCode">Error code, when not.</param>
 /// <param name="Message">Error message, when not.</param>
-/// <param name="ErrorKind">Why it failed, as in the administrative actions.</param>
 /// <param name="Confirmation">Set when nothing ran because the user must confirm first.</param>
-public sealed record CatalogResultDto(bool Applied, string? ErrorCode, string? Message, string? ErrorKind, ConfirmationRequestDto? Confirmation);
+public sealed record CatalogResultDto(bool Applied, string? ErrorCode, string? Message, ConfirmationRequestDto? Confirmation);

@@ -12,12 +12,10 @@ namespace MyDataAdministrator.UI.Smoke;
 public sealed class MeasuredPlanTests
 {
     [Fact]
-    [Obsolete]
     public Task MeasureAsksFirst_AndShowsTheMeasuredPlan() => HeadlessSession.Current.Dispatch(
         async Task<bool> () => await ExerciseAsync(),
         TestContext.Current.CancellationToken);
 
-    [Obsolete]
     private static async Task<bool> ExerciseAsync()
     {
         var runs = new List<string?>();
@@ -48,7 +46,7 @@ public sealed class MeasuredPlanTests
         {
             using var frame = Avalonia.Headless.HeadlessWindowExtensions.CaptureRenderedFrame(window)!;
             Directory.CreateDirectory(folder);
-            frame.Save(Path.Combine(folder, "05-plan-measure.png"));
+            frame.Save(Path.Combine(folder, "05-plan-measure.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
         }
 
         await model.MeasureCommand.ExecuteAsync(null);

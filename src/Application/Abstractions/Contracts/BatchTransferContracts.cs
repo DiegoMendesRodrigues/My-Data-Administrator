@@ -34,8 +34,7 @@ public enum BatchRuleKind
 /// <param name="Table">Source table.</param>
 /// <param name="Kind">Kind of rule.</param>
 /// <param name="Columns">Source columns of the rule.</param>
-/// <param name="Count">Rows, or groups of rows, that break it.</param>
-public sealed record BatchDroppedRule(string? Schema, string Table, BatchRuleKind Kind, IReadOnlyList<string> Columns, long Count = 0);
+public sealed record BatchDroppedRule(string? Schema, string Table, BatchRuleKind Kind, IReadOnlyList<string> Columns);
 
 /// <summary>A table the user picked, or left out.</summary>
 /// <param name="Schema">Schema of the source table; null when the dialect has none.</param>

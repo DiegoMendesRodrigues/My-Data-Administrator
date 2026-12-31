@@ -198,6 +198,12 @@ public sealed partial class ResultGridViewModel : ViewModelBase
             _ => value.ToString() ?? string.Empty,
         };
 
+        // A line ending takes two characters at most: what comes after this never shows.
+        if (text.Length > (MaxCellLength + 1) * 2)
+        {
+            text = text[..((MaxCellLength + 1) * 2)];
+        }
+
         text = text.ReplaceLineEndings(" ");
         return text.Length > MaxCellLength ? text[..MaxCellLength] + "…" : text;
     }
@@ -207,7 +213,7 @@ public sealed partial class ResultGridViewModel : ViewModelBase
     {
         ArgumentNullException.ThrowIfNull(page);
         var names = page.Columns.Select(c => c.Name).ToArray();
-        var rows = page.Rows.Select(r => new ResultRowViewModel([.. r.Select(Format)], r)).ToArray();
+        var rows = page.Rows.Select(r => new ResultRowViewModel(r)).ToArray();
         ColumnIcons = [.. page.Columns.Select(c => MetadataNodeViewModel.ColumnIcon(c.DataType))];
         _allRows = rows;
         SelectedRow = null;
@@ -234,10 +240,18 @@ public sealed partial class ResultGridViewModel : ViewModelBase
     }
 }
 
-/// <summary>One row of formatted cells.</summary>
-/// <param name="Cells">Cell texts, in column order.</param>
-/// <param name="Raw">The values as read, for editing, filtering and the value panel.</param>
-public sealed record ResultRowViewModel(IReadOnlyList<string> Cells, IReadOnlyList<object?>? Raw = null);
+/// <summary>One row of a result.</summary>
+/// <param name="raw">The values as read.</param>
+public sealed class ResultRowViewModel(IReadOnlyList<object?> raw)
+{
+    private IReadOnlyList<string>? _cells;
+
+    /// <summary>Cell texts, in column order; written the first time they are asked for, as the grid only draws the rows on screen.</summary>
+    public IReadOnlyList<string> Cells => _cells ??= [.. raw.Select(ResultGridViewModel.Format)];
+
+    /// <summary>The values as read, for editing, filtering and the value panel.</summary>
+    public IReadOnlyList<object?> Raw => raw;
+}
 
 /// <summary>A field of the record view.</summary>
 /// <param name="Name">Column name.</param>

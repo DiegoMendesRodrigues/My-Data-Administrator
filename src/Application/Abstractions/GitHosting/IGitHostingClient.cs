@@ -15,9 +15,6 @@ public interface IGitHostingClient
     /// <summary>The repositories the account reaches.</summary>
     Task<Result<HostedRepositoryListDto>> ListAsync(ReadOnlyMemory<char> token, CancellationToken cancellationToken);
 
-    /// <summary>One repository.</summary>
-    Task<Result<HostedRepositoryDto>> GetAsync(ReadOnlyMemory<char> token, string fullName, CancellationToken cancellationToken);
-
     /// <summary>Creates an empty repository for the account, or for an organization.</summary>
     Task<Result<HostedRepositoryDto>> CreateAsync(
         ReadOnlyMemory<char> token, string? organization, string name, string description, bool isPrivate, CancellationToken cancellationToken);

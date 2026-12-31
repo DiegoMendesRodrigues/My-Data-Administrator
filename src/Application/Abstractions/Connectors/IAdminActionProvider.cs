@@ -16,9 +16,6 @@ public interface IAdminActionProvider
     /// <summary>Builds the script; fails with a validation error for a bad name or type, or an unsupported action.</summary>
     Result<AdminScript> Build(AdminActionRequest request);
 
-    /// <summary>Whether the database has schemas that can be created and dropped (ADR-MDA-093).</summary>
-    bool SupportsSchemas => false;
-
     /// <summary>Whether an object of this kind (routine, trigger, sequence, type, synonym) can be dropped.</summary>
     bool CanDropObject(DatabaseObjectKind kind) => false;
 

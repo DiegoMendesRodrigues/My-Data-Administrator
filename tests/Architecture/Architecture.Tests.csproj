@@ -43,4 +43,7 @@
   <ItemGroup>
     <PackageReference Include="NetArchTest.Rules" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)../Shared/RepositoryFolder.cs" Link="Shared/RepositoryFolder.cs" />
+  </ItemGroup>
 </Project>

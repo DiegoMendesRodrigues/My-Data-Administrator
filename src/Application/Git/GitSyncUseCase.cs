@@ -118,13 +118,14 @@ internal sealed class GitSyncUseCase(
             return head.Error!;
         }
 
-        var outgoing = await git.GetUnpushedAsync(location, target.Value.Remote.Name, cancellationToken).ConfigureAwait(false);
+        var scanner = new PublicationScanner(credentials);
+        var outgoing = await git.GetUnpushedAsync(location, target.Value.Remote.Name, scanner.Add, cancellationToken).ConfigureAwait(false);
         if (outgoing.IsFailure)
         {
             return outgoing.Error!;
         }
 
-        var findings = PublicationScanner.Scan(outgoing.Value, credentials);
+        var findings = scanner.Finish(outgoing.Value);
         var hash = GitProject.HashOf(
             [destination.Remote.Name, destination.Remote.Url, destination.Branch, head.Value], GitProject.Lines(outgoing.Value, findings));
         return (destination, outgoing.Value, findings, hash);

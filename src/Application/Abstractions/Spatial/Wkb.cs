@@ -6,9 +6,8 @@ namespace MyDataAdministrator.Application.Abstractions.Spatial;
 
 /// <summary>What the reader found besides the shape.</summary>
 /// <param name="Geometry">The shape.</param>
-/// <param name="Srid">The reference system written in the value (EWKB), or <c>null</c>.</param>
 /// <param name="HasExtraDimensions">Whether Z or M values were there and were ignored.</param>
-public sealed record WkbShape(Geometry Geometry, int? Srid, bool HasExtraDimensions);
+public sealed record WkbShape(Geometry Geometry, bool HasExtraDimensions);
 
 /// <summary>
 /// Well-known binary: the OGC form, the ISO form with Z and M, and the EWKB of PostGIS. The bytes are not trusted: every count is
@@ -30,7 +29,7 @@ public static class Wkb
     {
         var reader = new Reader(data);
         var geometry = reader.Read(0);
-        return geometry is null || reader.Remaining != 0 ? null : new WkbShape(geometry, reader.Srid, reader.HasExtra);
+        return geometry is null || reader.Remaining != 0 ? null : new WkbShape(geometry, reader.HasExtra);
     }
 
     /// <summary>Writes the shape as little-endian OGC binary, without reference system.</summary>
@@ -92,8 +91,6 @@ public static class Wkb
         private int _position;
         private int _vertices;
 
-        public int? Srid { get; private set; }
-
         public bool HasExtra { get; private set; }
 
         public readonly int Remaining => _data.Length - _position;
@@ -121,8 +118,7 @@ public static class Wkb
                     return null;
                 }
 
-                var srid = (int)UInt32(little);
-                Srid ??= srid;
+                _position += 4; // The caller reads the reference system from the start of the value.
             }
 
             dimensions += ((type & ZFlag) != 0 ? 1 : 0) + ((type & MFlag) != 0 ? 1 : 0);

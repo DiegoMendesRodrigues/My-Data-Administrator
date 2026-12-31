@@ -50,16 +50,16 @@ internal sealed class SchemaComparer
     private SchemaComparison Run()
     {
         ReportReadWarnings();
-        var desired = _desired.Tables.GroupBy(t => SchemaNormalizer.TableKey(t.Schema, t.Name)).ToDictionary(g => g.Key, g => g.First());
-        var current = _current.Tables.GroupBy(t => SchemaNormalizer.TableKey(t.Schema, t.Name)).ToDictionary(g => g.Key, g => g.First());
+        var desired = _desired.Tables.GroupBy(t => SchemaNormalizer.TableKey(_desired.Dialect, t.Schema, t.Name)).ToDictionary(g => g.Key, g => g.First());
+        var current = _current.Tables.GroupBy(t => SchemaNormalizer.TableKey(_current.Dialect, t.Schema, t.Name)).ToDictionary(g => g.Key, g => g.First());
 
         var dropped = current.Where(p => !_keepExtraTables && !desired.ContainsKey(p.Key)).Select(p => p.Value).OrderBy(Name, StringComparer.Ordinal).ToList();
-        var droppedKeys = dropped.Select(t => SchemaNormalizer.TableKey(t.Schema, t.Name)).ToHashSet(StringComparer.Ordinal);
+        var droppedKeys = dropped.Select(t => SchemaNormalizer.TableKey(_current.Dialect, t.Schema, t.Name)).ToHashSet(StringComparer.Ordinal);
         foreach (var table in dropped)
         {
             Add(SchemaDifferenceClass.Difference, "table.drop", Name(table), $"The table {Name(table)} is not in the desired structure and will be dropped.", destructive: true);
             foreach (var foreignKey in table.ForeignKeys.Where(f => f.ReferencedTable != table.Name
-                && droppedKeys.Contains(SchemaNormalizer.TableKey(f.ReferencedSchema, f.ReferencedTable))))
+                && droppedKeys.Contains(SchemaNormalizer.TableKey(_current.Dialect, f.ReferencedSchema, f.ReferencedTable))))
             {
                 _dropForeignKeys.Add(new DropForeignKeyChange(table, foreignKey));
             }
@@ -275,21 +275,21 @@ internal sealed class SchemaComparer
         }
     }
 
-    private static string ForeignKeyKey(SchemaForeignKey f) =>
-        string.Join("|", Same(f.Columns), SchemaNormalizer.TableKey(f.ReferencedSchema, f.ReferencedTable), Same(f.ReferencedColumns),
+    private static string ForeignKeyKey(string dialect, SchemaForeignKey f) =>
+        string.Join("|", Same(f.Columns), SchemaNormalizer.TableKey(dialect, f.ReferencedSchema, f.ReferencedTable), Same(f.ReferencedColumns),
             SchemaNormalizer.Action(f.OnDelete), SchemaNormalizer.Action(f.OnUpdate));
 
     private void CompareForeignKeys(SchemaTable desired, SchemaTable current, string table)
     {
-        var wanted = desired.ForeignKeys.Select(ForeignKeyKey).ToHashSet(StringComparer.Ordinal);
-        var now = current.ForeignKeys.Select(ForeignKeyKey).ToHashSet(StringComparer.Ordinal);
-        foreach (var foreignKey in current.ForeignKeys.Where(f => !wanted.Contains(ForeignKeyKey(f))))
+        var wanted = desired.ForeignKeys.Select(f => ForeignKeyKey(_desired.Dialect, f)).ToHashSet(StringComparer.Ordinal);
+        var now = current.ForeignKeys.Select(f => ForeignKeyKey(_current.Dialect, f)).ToHashSet(StringComparer.Ordinal);
+        foreach (var foreignKey in current.ForeignKeys.Where(f => !wanted.Contains(ForeignKeyKey(_current.Dialect, f))))
         {
             Add(SchemaDifferenceClass.Difference, "foreign_key.drop", $"{table}.{foreignKey.Name}", $"The foreign key {foreignKey.Name} ({string.Join(", ", foreignKey.Columns)} to {foreignKey.ReferencedTable}) will be dropped.", destructive: true);
             _dropForeignKeys.Add(new DropForeignKeyChange(current, foreignKey));
         }
 
-        foreach (var foreignKey in desired.ForeignKeys.Where(f => !now.Contains(ForeignKeyKey(f))))
+        foreach (var foreignKey in desired.ForeignKeys.Where(f => !now.Contains(ForeignKeyKey(_desired.Dialect, f))))
         {
             Add(SchemaDifferenceClass.Difference, "foreign_key.add", $"{table}.{foreignKey.Name}", $"The foreign key {foreignKey.Name} ({string.Join(", ", foreignKey.Columns)} to {foreignKey.ReferencedTable}) will be added.");
             _addForeignKeys.Add(new AddForeignKeyChange(desired, foreignKey));

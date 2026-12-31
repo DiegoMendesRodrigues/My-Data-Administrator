@@ -6,7 +6,6 @@ using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Admin;
 using MyDataAdministrator.Application.Audit;
 using MyDataAdministrator.Application.Common;
-using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.Application.Contracts.Catalog;
 using MyDataAdministrator.Application.Contracts.Queries;
 using MyDataAdministrator.Application.QueryExecution;
@@ -31,9 +30,6 @@ internal sealed class CatalogUseCases(
     QueryExecutionLimits limits) : ICatalogUseCases
 {
     private static readonly Error Unsupported = Error.Unsupported("catalog.unsupported", "This connector does not have this folder.");
-
-    public IReadOnlyList<CatalogFolder> Folders(Guid sessionId) =>
-        sessions.TryGet(new SessionId(sessionId), out var handle) && handle.Connector.Catalog is { } catalog ? catalog.Folders : [];
 
     public Task<Result<CatalogListing>> ListAsync(Guid sessionId, CatalogFolderKind folder, CancellationToken cancellationToken) =>
         WithSessionAsync(sessionId, folder, cancellationToken, (handle, catalog, token) => catalog.ListAsync(handle.Session, folder, token));
@@ -62,7 +58,7 @@ internal sealed class CatalogUseCases(
         var (handle, script, assessment) = prepared.Value;
         if (IsCopyOnly(handle, request))
         {
-            return new CatalogPreviewDto(script.DisplayText, script.Target, false, false, false, null, CopyOnly: true);
+            return new CatalogPreviewDto(script.DisplayText, false, false, false, null, CopyOnly: true);
         }
 
         var blocked = assessment.Decision == RiskDecision.Block || handle.Context.ReadOnly;
@@ -75,7 +71,7 @@ internal sealed class CatalogUseCases(
                 ticket.Token, script.Target, StatementIntent.Administrative.ToString(), script.Destructive, production, ticket.ExpiresAtUtc);
         }
 
-        return new CatalogPreviewDto(script.DisplayText, script.Target, script.Destructive, production, blocked, confirmation);
+        return new CatalogPreviewDto(script.DisplayText, script.Destructive, production, blocked, confirmation);
     }
 
     public async Task<Result<CatalogResultDto>> ExecuteAsync(CatalogActionRequest request, CancellationToken cancellationToken)
@@ -102,9 +98,7 @@ internal sealed class CatalogUseCases(
 
         if (assessment.Decision == RiskDecision.Block || handle.Context.ReadOnly)
         {
-            await auditRecorder.RecordAsync(new AuditEntry(
-                handle.Context, Guid.NewGuid(), StatementIntent.Administrative, assessment, false, hash, 1,
-                AuditOutcome.Blocked, ApplicationErrors.ReadOnlyViolation.Code, operation));
+            await auditRecorder.RecordBlockedAsync(handle.Context, StatementIntent.Administrative, assessment, hash, 1, operation);
             return ApplicationErrors.ReadOnlyViolation;
         }
 
@@ -114,7 +108,7 @@ internal sealed class CatalogUseCases(
             var prompt = new ConfirmationRequestDto(
                 ticket.Token, script.Target, StatementIntent.Administrative.ToString(), script.Destructive,
                 handle.Context.Environment == EnvironmentKind.Production, ticket.ExpiresAtUtc);
-            return new CatalogResultDto(false, ApplicationErrors.ConfirmationRequired.Code, ApplicationErrors.ConfirmationRequired.Message, null, prompt);
+            return new CatalogResultDto(false, ApplicationErrors.ConfirmationRequired.Code, ApplicationErrors.ConfirmationRequired.Message, prompt);
         }
 
         if (!handle.Lifetime.TryBeginOperation(out var lifetime))
@@ -130,10 +124,10 @@ internal sealed class CatalogUseCases(
             {
                 var run = await ApplyAsync(handle, request, script, linked.Token);
                 outcome = run.IsSuccess
-                    ? new CatalogResultDto(true, null, null, null, null)
+                    ? new CatalogResultDto(true, null, null, null)
                     : run.IsCancelled
                         ? Result<CatalogResultDto>.Cancelled()
-                        : new CatalogResultDto(false, run.Error!.Code, Scrub(run.Error.Message, request, handle), AdminErrorKind.Of(run.Error), null);
+                        : new CatalogResultDto(false, run.Error!.Code, Scrub(run.Error.Message, request, handle), null);
             }
             catch (OperationCanceledException) when (linked.IsCancellationRequested)
             {

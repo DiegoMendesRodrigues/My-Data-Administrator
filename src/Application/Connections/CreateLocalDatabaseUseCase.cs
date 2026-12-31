@@ -66,10 +66,10 @@ internal sealed class CreateLocalDatabaseUseCase(IConnectorRegistry connectors, 
         }
         finally
         {
-            Discard(temporary);
+            AtomicFile.TryDelete(temporary);
             if (!created)
             {
-                Discard(path);
+                AtomicFile.TryDelete(path);
             }
         }
     }
@@ -78,18 +78,6 @@ internal sealed class CreateLocalDatabaseUseCase(IConnectorRegistry connectors, 
     {
         await audit.RecordRemoteAsync(Operation, AuditOutcome.Failed, error.Code, "local");
         return error;
-    }
-
-    private static void Discard(string path)
-    {
-        try
-        {
-            File.Delete(path);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // A leftover of a failure; the failure itself is what gets reported.
-        }
     }
 
     private ILocalDatabaseCreator? Creator(string connectorId) =>

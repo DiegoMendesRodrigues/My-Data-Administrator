@@ -35,7 +35,7 @@ internal sealed class Db2QueryExecutor(Db2Provider provider) : AdoNetQueryExecut
         }
         finally
         {
-            await RollbackAsync(guard).ConfigureAwait(false);
+            await RollbackGuardAsync(guard).ConfigureAwait(false);
         }
     }
 
@@ -60,19 +60,7 @@ internal sealed class Db2QueryExecutor(Db2Provider provider) : AdoNetQueryExecut
         }
         finally
         {
-            await RollbackAsync(guard).ConfigureAwait(false);
-        }
-    }
-
-    private static async Task RollbackAsync(DbTransaction guard)
-    {
-        try
-        {
-            await guard.RollbackAsync(CancellationToken.None).ConfigureAwait(false);
-        }
-        catch (Exception ex) when (ex is DbException or InvalidOperationException)
-        {
-            // The transaction already ended (a broken connection).
+            await RollbackGuardAsync(guard).ConfigureAwait(false);
         }
     }
 }

@@ -113,18 +113,8 @@ public sealed class ImportReaderTests
     {
         using var stream = new MemoryStream(Encoding.Latin1.GetBytes("a,b\nação,x\n"));
         var reader = await new ImportReaderFactory().OpenAsync(stream, new ImportFileOptions(ImportFormat.Csv), Ct);
-        var failed = reader.IsFailure;
-        if (!failed)
-        {
-            await using var r = reader.Value;
-            var read = await r.ReadAsync(Ct);
-            Assert.True(read.IsFailure);
-            Assert.Equal("import.encoding_invalid", read.Error!.Code);
-        }
-        else
-        {
-            Assert.Equal("import.encoding_invalid", reader.Error!.Code);
-        }
+
+        Assert.Equal("import.encoding_invalid", reader.Error?.Code);
     }
 
     [Fact]
@@ -353,4 +343,154 @@ public sealed class ImportReaderTests
         Assert.Equal(4, rows.Count);
         Assert.Equal(["a", "b"], [rows[0][0], rows[3][0]]);
     }
+
+    private static async Task<string?> FailureAsync(byte[] bytes, ImportFileOptions options)
+    {
+        using var stream = new MemoryStream(bytes);
+        var opened = await new ImportReaderFactory().OpenAsync(stream, options, Ct);
+        if (opened.IsFailure)
+        {
+            return opened.Error!.Code;
+        }
+
+        await using var reader = opened.Value;
+        while (true)
+        {
+            var read = await reader.ReadAsync(Ct);
+            if (read.IsFailure || read.Value.Status == ImportReadStatus.End)
+            {
+                return read.Error?.Code;
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(ImportFormat.Json, "[{\"a\":\"x\"},{\"a\":\"ação\"}]", "import.encoding_invalid")]
+    [InlineData(ImportFormat.Json, "[{\"ação\":1}]", "import.encoding_invalid")]
+    [InlineData(ImportFormat.JsonLines, "{\"a\":\"ação\"}\n", "import.encoding_invalid")]
+    public async Task Json_TextThatIsNotUtf8_IsAnError_NeverAnException(ImportFormat format, string text, string code) =>
+        Assert.Equal(code, await FailureAsync(Encoding.Latin1.GetBytes(text), new ImportFileOptions(format)));
+
+    [Fact]
+    public async Task Json_Latin1CanBeChosen()
+    {
+        var (columns, rows, _) = await ReadAsync(
+            Encoding.Latin1.GetBytes("[{\"ação\":\"é\"}]"), new ImportFileOptions(ImportFormat.Json, Encoding: ImportEncoding.Latin1));
+
+        Assert.Equal(("ação", "é"), (columns[0], rows[0][0]));
+    }
+
+    // Valid JSON for the parser, but not a text: half of a surrogate pair.
+    [Theory]
+    [InlineData(ImportFormat.Json, "[{\"a\":\"x\"},{\"a\":\"\\ud800\"}]")]
+    [InlineData(ImportFormat.Json, "[{\"\\ud800\":1}]")]
+    [InlineData(ImportFormat.JsonLines, "{\"a\":\"\\ud800\"}")]
+    [InlineData(ImportFormat.JsonLines, "{\"a\":1}\n{\"\\ud800\":1}")]
+    public async Task Json_HalfASurrogatePair_IsAnError_NeverAnException(ImportFormat format, string text) =>
+        Assert.Equal("import.json_invalid", await FailureAsync(Utf8(text), new ImportFileOptions(format)));
+
+    [Fact]
+    public async Task Json_ARepeatedKey_IsARowError_AndInTheFirstObjectTheFileIsRefused()
+    {
+        var (_, rows, errors) = await ReadAsync(Utf8("""[{"a":1},{"a":2,"a":3},{"a":4}]"""), new ImportFileOptions(ImportFormat.Json));
+        Assert.Equal(["import.duplicate_key"], errors);
+        Assert.Equal(2, rows.Count);
+
+        Assert.Equal("import.json_invalid", await FailureAsync(Utf8("""[{"a":1,"a":2}]"""), new ImportFileOptions(ImportFormat.Json)));
+        Assert.Equal("import.json_invalid", await FailureAsync(Utf8("[{}]"), new ImportFileOptions(ImportFormat.Json)));
+    }
+
+    [Theory]
+    [InlineData("""[{"a":1},{"a":2}""")]
+    [InlineData("""[{"a":1},2]""")]
+    [InlineData("""[{"a":1}] trailing""")]
+    [InlineData("""[{"a":1},{"a":[[[[1]]]]}]""")]
+    public async Task Json_DamagedAfterTheFirstRow_IsAnError(string text) =>
+        Assert.Equal("import.json_invalid", await FailureAsync(Utf8(text), new ImportFileOptions(ImportFormat.Json)));
+
+    // The reader looks one character ahead after a quote and a CR: the bad byte may be exactly there.
+    [Theory]
+    [InlineData('\r')]
+    [InlineData('"')]
+    public async Task Csv_InvalidUtf8RightAfterABlock_IsAnError_NeverAnException(char last)
+    {
+        const int Block = 64 * 1024;
+        var bytes = new byte[Block + 10];
+        Array.Fill(bytes, (byte)'x');
+        Utf8("a\n\"").CopyTo(bytes, 0);
+        if (last == '\r')
+        {
+            bytes[2] = (byte)'x';
+        }
+
+        bytes[Block - 1] = (byte)last;
+        bytes[Block] = 0xE7;
+
+        Assert.Equal("import.encoding_invalid", await FailureAsync(bytes, new ImportFileOptions(ImportFormat.Csv)));
+    }
+
+    [Fact]
+    public async Task Csv_LimitsAreEnforced()
+    {
+        Assert.Equal("import.record_too_large", await FailureAsync(Utf8("a\n" + new string('x', ImportLimits.MaxFieldChars + 2)), new ImportFileOptions(ImportFormat.Csv)));
+        Assert.Equal("import.too_many_columns", await FailureAsync(Utf8(new string(',', ImportLimits.MaxColumns) + "\n"), new ImportFileOptions(ImportFormat.Csv)));
+        Assert.Null(await FailureAsync(Utf8(new string(',', ImportLimits.MaxColumns - 1) + "\n"), new ImportFileOptions(ImportFormat.Csv)));
+        Assert.Equal("import.file_empty", await FailureAsync(Utf8("\n\r\n\n"), new ImportFileOptions(ImportFormat.Csv)));
+    }
+
+    private static async Task<byte[]> SheetAsync(string rows)
+    {
+        using var stream = new MemoryStream();
+        await stream.WriteAsync(await XlsxBytesAsync(), Ct);
+        using (var zip = new ZipArchive(stream, ZipArchiveMode.Update, leaveOpen: true))
+        {
+            var entry = zip.Entries.Single(e => e.FullName.StartsWith("xl/worksheets/", StringComparison.Ordinal));
+            var name = entry.FullName;
+            entry.Delete();
+            await using var part = zip.CreateEntry(name).Open();
+            await part.WriteAsync(Utf8("<?xml version=\"1.0\" encoding=\"utf-8\"?><worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetData>" + rows + "</sheetData></worksheet>"), Ct);
+        }
+
+        return stream.ToArray();
+    }
+
+    // Excel stores every number as a double: its text must not get an exponent that a whole number column refuses.
+    [Fact]
+    public async Task Xlsx_ALongWholeNumber_KeepsItsDigits()
+    {
+        var bytes = await SheetAsync("""<row r="1"><c r="A1"><v>1234567890123456</v></c><c r="B1"><v>-1000000000000000</v></c><c r="C1"><v>0.5</v></c><c r="D1"><v>1E+25</v></c></row>""");
+
+        var (_, rows, _) = await ReadAsync(bytes, new ImportFileOptions(ImportFormat.Xlsx, HasHeader: false));
+
+        Assert.Equal(["1234567890123456", "-1000000000000000", "0.5", "1E+25"], rows[0]);
+    }
+
+    [Fact]
+    public async Task Xlsx_AnErrorCell_IsARowError_EvenInTheFirstRow()
+    {
+        var bytes = await SheetAsync("""<row r="1"><c r="A1" t="e"><v>#DIV/0!</v></c></row><row r="2"><c r="A2"><v>2</v></c></row><row r="3"><c r="A3" t="e"><v>#N/A</v></c></row>""");
+
+        var (_, rows, errors) = await ReadAsync(bytes, new ImportFileOptions(ImportFormat.Xlsx, HasHeader: false));
+
+        Assert.Equal(["import.cell_error", "import.cell_error"], errors);
+        Assert.Equal("2", Assert.Single(rows)[0]);
+    }
+
+    [Fact]
+    public async Task Xlsx_LineNumbers_AreTheRowsOfTheSheet_EvenWithRowsMissing()
+    {
+        using var stream = new MemoryStream(await SheetAsync("""<row r="1"><c r="A1"><v>1</v></c></row><row r="5"><c r="A5"><v>5</v></c></row>"""));
+        await using var reader = (await new ImportReaderFactory().OpenAsync(stream, new ImportFileOptions(ImportFormat.Xlsx), Ct)).Value;
+        var lines = new List<(long, string?)>();
+        while ((await reader.ReadAsync(Ct)).Value.Status == ImportReadStatus.Row)
+        {
+            lines.Add((reader.LineNumber, reader.Current[0]));
+        }
+
+        Assert.Equal((5L, "5"), lines[^1]);
+    }
+
+    [Fact]
+    public async Task Xlsx_ASheetThatDoesNotExist_IsRefused() =>
+        Assert.Equal("import.sheet_not_found", await FailureAsync(await XlsxBytesAsync(), new ImportFileOptions(ImportFormat.Xlsx, Sheet: "Nope")));
 }

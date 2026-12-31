@@ -187,8 +187,7 @@ public sealed partial class RelationalAdminBuilder(BrowseDialect dialect, AdminF
         return new AdminScript(text(Qualified(target)), destructive, string.Join('.', target.Parts), notes);
     }
 
-    /// <inheritdoc />
-    public bool SupportsSchemas => flavor is AdminFlavor.PostgreSql or AdminFlavor.SqlServer or AdminFlavor.DuckDb or AdminFlavor.Db2;
+    private bool SupportsSchemas => flavor is AdminFlavor.PostgreSql or AdminFlavor.SqlServer or AdminFlavor.DuckDb or AdminFlavor.Db2;
 
     private static Error NoSchemas() =>
         Error.Unsupported("admin.schema_unsupported", "This database has no schema to create or drop apart from the database or the user.");

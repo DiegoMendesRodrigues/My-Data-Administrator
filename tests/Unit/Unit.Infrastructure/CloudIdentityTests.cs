@@ -22,7 +22,7 @@ public sealed class CloudIdentityTests
     [Fact]
     public async Task Aws_WithoutAUser_ForRds_AsksForIt()
     {
-        var request = new AccessTokenRequest(AccessTokenKinds.AwsIam, "rds", "x.y.sa-east-1.rds.amazonaws.com", 5432, null, new Dictionary<string, string> { ["aws_profile"] = "perfil-que-nao-existe" });
+        var request = new AccessTokenRequest("rds", "x.y.sa-east-1.rds.amazonaws.com", 5432, null, new Dictionary<string, string> { ["aws_profile"] = "perfil-que-nao-existe" });
 
         var result = await new AwsTokenProvider().AcquireAsync(request, Ct);
 

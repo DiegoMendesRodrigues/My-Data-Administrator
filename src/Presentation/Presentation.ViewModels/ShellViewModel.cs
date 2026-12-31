@@ -891,13 +891,11 @@ public sealed partial class ShellViewModel : ViewModelBase
         (IEditorDocument? Document, int Version, int Caret) place = (document, document.Version, caret);
         if (place == _shownPlace && EditorPosition.Length > 0)
         {
-            // Nothing moved since the last tick: the text before the caret is not copied again.
+            // Nothing moved since the last tick.
         }
         else if (document.Length <= MaxLineCountedLength)
         {
-            var before = document.GetText(0, caret);
-            var line = 1 + before.AsSpan().Count('\n');
-            var column = caret - (before.LastIndexOf('\n') + 1) + 1;
+            var (line, column) = document.PlaceOf(caret);
             EditorPosition = Strings.Format(Strings.StatusPosition, line, column);
         }
         else

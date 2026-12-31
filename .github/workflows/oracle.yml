@@ -32,20 +32,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
-    services:
-      oracle:
-        image: gvenzl/oracle-free:23-slim-faststart
-        env:
-          ORACLE_PASSWORD: mda_ci_oracle_pw
-        ports:
-          - 1521:1521
-        options: >-
-          --health-cmd healthcheck.sh
-          --health-interval 20s
-          --health-timeout 10s
-          --health-retries 30
-          --health-start-period 60s
-
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -61,17 +47,34 @@ jobs:
       - name: Build
         run: dotnet build MyDataAdministrator.sln -c Release --no-restore
 
+      - name: Start Oracle
+        run: |
+          set -euo pipefail
+          password="Mda_$(openssl rand -hex 12)"
+          echo "::add-mask::${password}"
+          echo "ORACLE_PASSWORD=${password}" >> "${GITHUB_ENV}"
+          docker run -d --name mda-oracle -p 1521:1521 -e ORACLE_PASSWORD="${password}" gvenzl/oracle-free:23-slim-faststart >/dev/null
+          for _ in $(seq 1 120); do
+            if docker exec mda-oracle healthcheck.sh >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Oracle did not become ready."
+          docker logs mda-oracle | tail -n 100
+          exit 1
+
       - name: Pluggable database tests
         env:
-          MDA_TEST_ORACLE_CDB: User Id=system;Password=mda_ci_oracle_pw;Data Source=localhost:1521/FREE
+          MDA_TEST_ORACLE_CDB: User Id=system;Password=${{ env.ORACLE_PASSWORD }};Data Source=localhost:1521/FREE
         run: dotnet test --project tests/Integration/Integration.Oracle/Integration.Oracle.csproj -c Release --no-build --filter-class "*OraclePluggableDatabaseTests"
 
       - name: Oracle contract tests
         env:
-          MDA_TEST_ORACLE: User Id=system;Password=mda_ci_oracle_pw;Data Source=localhost:1521/FREEPDB1
+          MDA_TEST_ORACLE: User Id=system;Password=${{ env.ORACLE_PASSWORD }};Data Source=localhost:1521/FREEPDB1
         run: dotnet test --project tests/Contracts/Contracts.Connectors/Contracts.Connectors.csproj -c Release --no-build --filter-class "*OracleConnectorContractTests"
 
       - name: Oracle users and roles tests
         env:
-          MDA_TEST_ORACLE: User Id=system;Password=mda_ci_oracle_pw;Data Source=localhost:1521/FREEPDB1
+          MDA_TEST_ORACLE: User Id=system;Password=${{ env.ORACLE_PASSWORD }};Data Source=localhost:1521/FREEPDB1
         run: dotnet test --project tests/Integration/Integration.Oracle/Integration.Oracle.csproj -c Release --no-build --filter-class "*OracleAccessControlTests"

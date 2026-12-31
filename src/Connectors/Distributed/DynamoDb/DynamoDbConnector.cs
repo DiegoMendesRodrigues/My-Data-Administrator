@@ -97,8 +97,8 @@ public sealed class DynamoDbConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.DocumentEdit, CapabilityState.Partial, "One item at a time as DynamoDB JSON, confirmed, always with a condition expression."),
                 new(CapabilityKeys.ContainerAdmin, CapabilityState.Partial, "Tables (on demand by default), TTL and deletion protection; creating a table can cost money."),
                 new(CapabilityKeys.IndexAdmin, CapabilityState.Partial, "Global secondary indexes, projecting all attributes."),
-                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote).Where(c =>
-                    c.Key is not (CapabilityKeys.DocumentEdit or CapabilityKeys.ContainerAdmin or CapabilityKeys.IndexAdmin)),
+                .. ReadOnlyCapabilities.Unsupported(
+                    ReadOnlyNote, CapabilityKeys.DocumentEdit, CapabilityKeys.ContainerAdmin, CapabilityKeys.IndexAdmin),
             ]);
     }
 }

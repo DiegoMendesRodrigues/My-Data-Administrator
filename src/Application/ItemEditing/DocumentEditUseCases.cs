@@ -108,7 +108,7 @@ internal sealed class PreviewDocumentChangeUseCase(
         }
 
         return new DocumentPreviewDto(
-            fields.Value, write.Destructive, ItemWriteGate.Confirmation(handle, write, assessed.Value, confirmationTokens));
+            fields.Value, ItemWriteGate.Confirmation(handle, write, assessed.Value, confirmationTokens));
     }
 }
 

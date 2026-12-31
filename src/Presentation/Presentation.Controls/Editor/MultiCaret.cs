@@ -33,6 +33,7 @@ internal sealed class MultiCaret : IBackgroundRenderer
 
     private static readonly IBrush SelectionFill = new SolidColorBrush(Color.FromArgb(80, 0, 120, 215));
     private readonly TextArea _area;
+    private readonly TextDocument _document;
     private readonly List<EditorCursor> _others = [];
     private bool _working;
 
@@ -45,8 +46,14 @@ internal sealed class MultiCaret : IBackgroundRenderer
         area.AddHandler(InputElement.PointerPressedEvent, OnPointerPressed, RoutingStrategies.Tunnel);
         area.Caret.PositionChanged += (_, _) => DropUnlessWorking();
         area.SelectionChanged += (_, _) => DropUnlessWorking();
-        area.Document.Changed += (_, _) => DropUnlessWorking();
+        _document = area.Document;
+        _document.Changed += OnDocumentChanged;
     }
+
+    /// <summary>Lets go of the document, which outlives the editor: each time a tab is shown it gets a new one.</summary>
+    public void Detach() => _document.Changed -= OnDocumentChanged;
+
+    private void OnDocumentChanged(object? sender, DocumentChangeEventArgs e) => DropUnlessWorking();
 
     /// <summary>How many cursors there are.</summary>
     public int Count => _others.Count + 1;

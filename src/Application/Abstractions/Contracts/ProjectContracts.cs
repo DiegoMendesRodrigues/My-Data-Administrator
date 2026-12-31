@@ -25,7 +25,7 @@ public sealed record ProjectManifest(string Name, IReadOnlyList<ProjectConnectio
 }
 
 /// <summary>A file or folder of a project, relative to its root, always with <c>/</c>.</summary>
-public sealed record ProjectEntry(string Path, bool IsFolder, bool IsLink, long Size);
+public sealed record ProjectEntry(string Path, bool IsFolder, bool IsLink);
 
 /// <summary>The files of a project; <see cref="Truncated"/> says some were left out by the limits.</summary>
 public sealed record ProjectTree(IReadOnlyList<ProjectEntry> Entries, bool Truncated);

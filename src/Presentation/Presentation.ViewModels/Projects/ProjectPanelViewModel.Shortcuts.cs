@@ -142,7 +142,7 @@ public sealed partial class ProjectPanelViewModel
         }
     }
 
-    private void AskFavorite(FavoriteDto favorite, string question, string current, Func<string, FavoriteDto> change) =>
+    private void AskFavorite(string question, string current, Func<string, FavoriteDto> change) =>
         Prompt = new ProjectPrompt(question)
         {
             HasText = true,
@@ -163,7 +163,7 @@ public sealed partial class ProjectPanelViewModel
     {
         if ((node ?? SelectedNode)?.Data is FavoriteDto favorite)
         {
-            AskFavorite(favorite, Strings.FavoriteFolder, favorite.Folder, folder => favorite with { Folder = folder });
+            AskFavorite(Strings.FavoriteFolder, favorite.Folder, folder => favorite with { Folder = folder });
         }
     }
 
@@ -171,7 +171,7 @@ public sealed partial class ProjectPanelViewModel
     {
         if (node.Data is FavoriteDto favorite)
         {
-            AskFavorite(favorite, Strings.FavoriteName, favorite.Label, label => favorite with { Label = label });
+            AskFavorite(Strings.FavoriteName, favorite.Label, label => favorite with { Label = label });
         }
         else if (node.Data is BookmarkDto bookmark)
         {

@@ -106,9 +106,8 @@ internal sealed class SqliteSchemaReader : ISchemaReader
         var withoutRowId = sql is not null && sql.Contains("WITHOUT ROWID", StringComparison.OrdinalIgnoreCase);
         var columns = raw.Select(c =>
         {
-            var portable = SchemaTypes.Map(c.Type);
             var rowIdAlias = keyColumns.Length == 1 && c.Pk > 0 && !withoutRowId && c.Type.Equals("INTEGER", StringComparison.OrdinalIgnoreCase);
-            return new SchemaColumn(c.Name, c.Type, portable.Type, portable.Length, portable.Precision, portable.Scale, !c.NotNull && c.Pk == 0, c.Default, rowIdAlias);
+            return SchemaTypes.Column(c.Name, c.Type, !c.NotNull && c.Pk == 0, c.Default, rowIdAlias);
         }).ToArray();
 
         var foreignKeys = new List<SchemaForeignKey>();

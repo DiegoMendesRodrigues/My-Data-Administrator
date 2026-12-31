@@ -107,7 +107,7 @@ public sealed partial class PostgreSqlAccessControl : IAccessControlProvider
     private static bool IsReserved(string name) =>
         name.StartsWith("pg_", StringComparison.Ordinal) || string.Equals(name, "public", StringComparison.OrdinalIgnoreCase);
 
-    private static string Quote(string name) => "\"" + name.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
+    private static string Quote(string name) => SqlIdentifier.DoubleQuoted(name);
 
     private static string? On(AccessChange change)
     {
@@ -144,7 +144,7 @@ public sealed partial class PostgreSqlAccessControl : IAccessControlProvider
     [GeneratedRegex("^(infinity|[0-9]{4}-[0-9]{2}-[0-9]{2}([ T][0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]+)?)?([+-][0-9]{2}(:?[0-9]{2})?)?)?)$")]
     private static partial Regex Expiry();
     /// <inheritdoc />
-    public DatabaseCommand BuildPrincipalsCommand() => Read("""
+    public DatabaseCommand BuildPrincipalsCommand() => DatabaseCommand.Read("""
         SELECT rolname AS name, rolcanlogin::int AS can_login, rolsuper::int AS superuser, rolcreatedb::int AS create_db,
                rolcreaterole::int AS create_role, rolreplication::int AS replication, rolinherit::int AS inherit,
                rolconnlimit AS connection_limit, rolvaliduntil::text AS valid_until,
@@ -153,7 +153,7 @@ public sealed partial class PostgreSqlAccessControl : IAccessControlProvider
         """);
 
     /// <inheritdoc />
-    public DatabaseCommand BuildMembershipsCommand() => Read("""
+    public DatabaseCommand BuildMembershipsCommand() => DatabaseCommand.Read("""
         SELECT r.rolname AS role_name, m.rolname AS member_name, a.admin_option::int AS admin_option
         FROM pg_auth_members a
         JOIN pg_roles r ON r.oid = a.roleid
@@ -204,6 +204,4 @@ public sealed partial class PostgreSqlAccessControl : IAccessControlProvider
         LIMIT 2001
         """,
         new Dictionary<string, object?> { ["principal"] = principal }, null, true);
-
-    private static DatabaseCommand Read(string text) => new(text, new Dictionary<string, object?>(), null, true);
 }

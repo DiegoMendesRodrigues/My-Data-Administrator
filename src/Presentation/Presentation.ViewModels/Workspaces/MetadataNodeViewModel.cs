@@ -171,7 +171,7 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
                 return;
             }
 
-            rest.RemoveAll(items.Contains);
+            rest.RemoveAll(c => belongs(c.Object));
             DisplayChildren.Add(new MetadataFolderViewModel(name, items) { Parent = this, Kind = kind, IsExpanded = expanded.GetValueOrDefault(name, open) });
         }
 
@@ -226,7 +226,7 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
                 return;
             }
 
-            rest.RemoveAll(items.Contains);
+            rest.RemoveAll(c => belongs(c.Object));
             // A database without schemas has its folder of tables at the root, with the same menu.
             var folder = tablesOf is null && !(folderKind == SchemaFolder.Tables && parent is null)
                 ? new MetadataFolderViewModel(name, items) { Parent = parent, Session = owner, Kind = kind, IsTablesFolder = folderKind == SchemaFolder.Tables }

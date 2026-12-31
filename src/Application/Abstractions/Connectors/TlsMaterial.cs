@@ -111,7 +111,7 @@ public sealed class TlsMaterial
             using var custom = new X509Chain();
             custom.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
             custom.ChainPolicy.CustomTrustStore.AddRange(roots);
-            custom.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
+            RefuseRevoked(custom.ChainPolicy);
 
             // A certificate the same authority issued for a client does not identify a server.
             custom.ChainPolicy.ApplicationPolicy.Add(new Oid("1.3.6.1.5.5.7.3.1"));
@@ -142,7 +142,7 @@ public sealed class TlsMaterial
 
             using var server = X509CertificateLoader.LoadCertificate(certificate.GetRawCertData());
             using var custom = new X509Chain();
-            custom.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
+            RefuseRevoked(custom.ChainPolicy);
             if (roots is not null)
             {
                 custom.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
@@ -161,6 +161,20 @@ public sealed class TlsMaterial
 
             return custom.Build(server) && (!checkName || server.MatchesHostname(serverName));
         };
+
+    /// <summary>
+    /// A certificate its authority says is revoked is refused. Many internal authorities publish no list, or one that cannot be
+    /// reached from here: not knowing does not refuse, and does not hold the connection for long.
+    /// </summary>
+    private static void RefuseRevoked(X509ChainPolicy policy)
+    {
+        policy.RevocationMode = X509RevocationMode.Online;
+        policy.RevocationFlag = X509RevocationFlag.ExcludeRoot;
+        policy.UrlRetrievalTimeout = TimeSpan.FromSeconds(3);
+        policy.VerificationFlags = X509VerificationFlags.IgnoreEndRevocationUnknown
+            | X509VerificationFlags.IgnoreCertificateAuthorityRevocationUnknown
+            | X509VerificationFlags.IgnoreRootRevocationUnknown;
+    }
 
     private static Error Invalid(string code, string message) => Error.Validation(code, message);
 }

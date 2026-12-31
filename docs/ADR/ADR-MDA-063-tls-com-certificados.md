@@ -40,3 +40,7 @@ DynamoDB e Cosmos DB (HTTPS público). SSH e proxy não fazem parte deste ADR.
   ferramentas do MongoDB querem certificado e chave num só arquivo, então certificado de cliente não tem backup por programa.
 - **Nada foi executado contra um servidor com TLS e certificados.** Os testes cobrem as regras, a leitura dos arquivos e a
   validação da cadeia.
+
+## Complemento (30/12/2026, revisão geral)
+
+- Com uma CA própria, nos conectores que conferem o certificado no aplicativo (MongoDB, Redis e Valkey, Cassandra, CouchDB, Couchbase e MySQL/MariaDB por túnel), um certificado que a autoridade declara **revogado** é recusado. Lista ausente ou fora do alcance não recusa e espera no máximo 3 segundos por lista. PostgreSQL, SQL Server, Db2 e MySQL/MariaDB sem túnel seguem o driver, que não consulta a lista.

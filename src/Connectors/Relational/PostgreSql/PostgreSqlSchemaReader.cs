@@ -157,9 +157,8 @@ internal sealed class PostgreSqlSchemaReader(PostgreSqlProvider provider) : ISch
             var key = (schemaName, table);
             var tableColumns = columns[key].Select(c =>
             {
-                var portable = SchemaTypes.Map(c.Type);
                 var serial = c.Default is not null && c.Default.StartsWith("nextval(", StringComparison.OrdinalIgnoreCase);
-                return new SchemaColumn(c.Column, c.Type, portable.Type, portable.Length, portable.Precision, portable.Scale, c.Nullable,
+                return SchemaTypes.Column(c.Column, c.Type, c.Nullable,
                     serial ? null : c.Default, serial || c.Identity is "a" or "d");
             }).ToArray();
 

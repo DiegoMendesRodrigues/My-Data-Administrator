@@ -97,7 +97,7 @@ internal static class KeyWrites
     {
         var change = request.Change;
         var text = new StringBuilder();
-        void Add(string? value) => text.Append(value is null ? "~" : value.Length.ToString(CultureInfo.InvariantCulture) + ":" + value).Append('|');
+        void Add(string? value) => text.AppendField(value);
         void Bytes(byte[]? value) => Add(value is null ? null : Convert.ToBase64String(value));
         Add(change.Database.ToString(CultureInfo.InvariantCulture));
         Bytes(change.Key);

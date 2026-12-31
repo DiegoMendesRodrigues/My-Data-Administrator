@@ -120,6 +120,20 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
         return new DatabaseCommand(BrowseText, new Dictionary<string, object?>(), null, true);
     }
 
+    /// <summary>The keys of the last read by key.</summary>
+    public IReadOnlyList<IReadOnlyList<object?>> LastKeys { get; private set; } = [];
+
+    public Result<DatabaseCommand> BuildRowsByKeyCommand(DataKeyQuery query)
+    {
+        LastKeys = query.Keys;
+        return new DatabaseCommand(BrowseText, new Dictionary<string, object?>(), null, true);
+    }
+
+    /// <summary>What turns explicit identity values on and off; none by default.</summary>
+    public (DatabaseCommand? Before, DatabaseCommand? After) IdentityCommands { get; set; }
+
+    public (DatabaseCommand? Before, DatabaseCommand? After) BuildIdentityCommands(DataEditTarget target, string column) => IdentityCommands;
+
     public IStreamingQueryExecutor StreamingExecutor => this;
 
     public ISqlLiteralFormatter LiteralFormatter => this;
@@ -134,6 +148,9 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
     /// <summary>Rows the fake stream delivers.</summary>
     public IReadOnlyList<object?[]> StreamRows { get; set; } = [[1, "x"], [2, "y"], [3, null]];
 
+    /// <summary>Whether the stream leaves out the columns the last query did not ask for, as a database does.</summary>
+    public bool StreamsOnlyWhatWasAsked { get; set; }
+
     /// <summary>Failure the stream returns after the first row, if any.</summary>
     public Error? StreamFailure { get; set; }
 
@@ -147,12 +164,14 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
         IDatabaseSession session, DatabaseCommand command, IRowSink sink, CancellationToken cancellationToken)
     {
         LastStreamCommand = command;
-        await sink.BeginAsync(StreamColumns, cancellationToken);
+        var picked = Enumerable.Range(0, StreamColumns.Count)
+            .Where(i => !StreamsOnlyWhatWasAsked || LastBrowseQuery!.Columns.Any(c => c.Name == StreamColumns[i].Name)).ToArray();
+        await sink.BeginAsync([.. picked.Select(i => StreamColumns[i])], cancellationToken);
         long rows = 0;
         foreach (var source in StreamRows)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var row = (object?[])source.Clone();
+            object?[] row = StreamsOnlyWhatWasAsked ? [.. picked.Select(i => source[i])] : (object?[])source.Clone();
             rows++;
             if (!await sink.WriteRowAsync(row, cancellationToken))
             {
@@ -198,6 +217,9 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
 
     public IReadOnlyList<DatabaseObject> Objects { get; set; } = [];
 
+    /// <summary>The objects inside another one, when they are not always <see cref="Objects"/>.</summary>
+    public Func<string?, IReadOnlyList<DatabaseObject>>? ChildrenOf { get; set; }
+
     public Task<Result<ConnectionTestInfo>> TestAsync(ConnectionOptions options, CancellationToken cancellationToken)
     {
         LastOptions = options;
@@ -233,7 +255,7 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
 
     public Task<Result<IReadOnlyList<DatabaseObject>>> GetChildrenAsync(
         IDatabaseSession session, MetadataQuery query, CancellationToken cancellationToken) =>
-        Task.FromResult(Result<IReadOnlyList<DatabaseObject>>.Success(Objects));
+        Task.FromResult(Result<IReadOnlyList<DatabaseObject>>.Success(ChildrenOf?.Invoke(query.ParentId) ?? Objects));
 
     public Task<Result<string>> GetCreateScriptAsync(
         IDatabaseSession session, string objectId, CancellationToken cancellationToken) =>
@@ -266,6 +288,9 @@ internal sealed class FakeSession(SessionDescriptor descriptor) : IDatabaseSessi
 
     public Error? FailBeginWith { get; set; }
 
+    /// <summary>An isolation level the server does not have.</summary>
+    public string? RefusedLevel { get; set; }
+
     /// <summary>What happens while the commit runs.</summary>
     public Action? OnCommit { get; set; }
 
@@ -277,6 +302,11 @@ internal sealed class FakeSession(SessionDescriptor descriptor) : IDatabaseSessi
         if (FailBeginWith is not null || InTransaction)
         {
             return Task.FromResult(Result.Failure(FailBeginWith ?? Error.Conflict("fake.transaction_open", "A transaction is already open.")));
+        }
+
+        if (options.IsolationLevel is { } level && level == RefusedLevel)
+        {
+            return Task.FromResult(Result.Failure(Error.Validation("fake.level", "There is no such isolation level.")));
         }
 
         Begins++;

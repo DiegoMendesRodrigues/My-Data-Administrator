@@ -60,7 +60,7 @@ public sealed class RedisConnectorTests
     {
         Assert.True(RedisObjectId.TryParseDatabase(RedisObjectId.Database(7), out var db));
         Assert.Equal(7, db);
-        Assert.True(RedisObjectId.TryParseKeys(RedisObjectId.Keys(15), out db));
+        Assert.True(RedisObjectId.TryParseKeys(RedisObjectId.Keys(15), out _));
         Assert.False(RedisObjectId.TryParseKeys("table/999", out _));
         Assert.False(RedisObjectId.TryParseKeys("table/-1", out _));
     }

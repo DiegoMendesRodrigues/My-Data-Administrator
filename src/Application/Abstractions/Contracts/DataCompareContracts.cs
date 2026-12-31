@@ -52,9 +52,7 @@ public sealed record DataCompareRequest(
 /// <param name="Target">Column of the target.</param>
 /// <param name="IsKey">Whether it identifies the row.</param>
 /// <param name="IsComparable">False when the types have no safe equivalence: the column is left out, never taken as equal.</param>
-/// <param name="SourceType">Type in the source.</param>
-/// <param name="TargetType">Type in the target.</param>
-public sealed record ComparedColumn(string Source, string Target, bool IsKey, bool IsComparable, string? SourceType, string? TargetType);
+public sealed record ComparedColumn(string Source, string Target, bool IsKey, bool IsComparable);
 
 /// <summary>The columns of the two tables, before comparing.</summary>
 /// <param name="Columns">Pairs by name, with what identifies the row.</param>

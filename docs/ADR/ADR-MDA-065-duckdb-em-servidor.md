@@ -17,3 +17,7 @@ O conector `duckdb` passa a ter a autenticação "Usuário e senha". Com usuári
 - TLS como no PostgreSQL (preferido; exigido quando o perfil pede).
 - Somente leitura só pelo Security Engine e pelo classificador do aplicativo.
 - A matriz de capacidades descreve o modo arquivo; o modo servidor depende do que o provedor implementa e não foi verificado contra um servidor real.
+
+## Complemento (30/12/2026, revisão geral)
+
+- Fora de `localhost`, o endereço de loopback ou um socket Unix, a conexão exige TLS (`SslMode.Require`) mesmo sem "Exigir TLS", que continua a conferir também o certificado. Um servidor remoto sem TLS deixa de ser aceito.

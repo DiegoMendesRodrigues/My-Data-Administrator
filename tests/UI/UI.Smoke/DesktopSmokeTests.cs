@@ -5,6 +5,7 @@ using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AvaloniaEdit;
@@ -1500,8 +1501,6 @@ public sealed partial class DesktopSmokeTests : IAsyncLifetime
         Pump();
         Directory.CreateDirectory(folder);
         using var frame = window.CaptureRenderedFrame();
-#pragma warning disable CS0618 // The encoder-options overload adds nothing for a PNG snapshot.
-        frame?.Save(Path.Combine(folder, name + ".png"));
-#pragma warning restore CS0618
+        frame?.Save(Path.Combine(folder, name + ".png"), new PngBitmapEncoderOptions());
     }
 }

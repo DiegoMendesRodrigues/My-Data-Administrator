@@ -175,7 +175,7 @@ public sealed class PostgreSqlDebugProvider : IRoutineDebugProvider
 
             values.Add(argument.Value);
             var value = string.Create(CultureInfo.InvariantCulture, $"CAST(${values.Count}::text AS {type})");
-            var named = name.Length == 0 ? value : $"\"{name.Replace("\"", "\"\"", StringComparison.Ordinal)}\" => {value}";
+            var named = name.Length == 0 ? value : $"{SqlIdentifier.DoubleQuoted(name)} => {value}";
             written.Add(mode == "v" ? "VARIADIC " + named : named);
         }
 
@@ -244,7 +244,7 @@ public sealed class PostgreSqlDebugProvider : IRoutineDebugProvider
                     name,
                     source,
                     [.. input.Select((a, i) => new DebugParameter(a.Name, a.Type, i >= input.Count - defaults))],
-                    [.. arguments.Where(a => a.Name.Length > 0).Select(a => $"\"{a.Name.Replace("\"", "\"\"", StringComparison.Ordinal)}\"")],
+                    [.. arguments.Where(a => a.Name.Length > 0).Select(a => SqlIdentifier.DoubleQuoted(a.Name))],
                     logLevel.StartsWith("debug", StringComparison.Ordinal) || logLevel is "info" or "notice",
                     await RecordsReadableAsync(npgsql, token).ConfigureAwait(false),
                     [.. NotUndone.Where(w => source.Contains(w, StringComparison.OrdinalIgnoreCase))],

@@ -1,8 +1,8 @@
 using System.Globalization;
 using System.Text;
-using System.Text.Json;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 
 namespace MyDataAdministrator.Connectors.Redis;
 
@@ -52,10 +52,8 @@ internal sealed class RedisBrowseProvider : IDataBrowseProvider
             }
         }
 
-        using var stream = new MemoryStream();
-        using (var json = new Utf8JsonWriter(stream))
+        return DatabaseCommand.Read(JsonText.WriteObject(json =>
         {
-            json.WriteStartObject();
             json.WriteString("scan", pattern);
             json.WriteNumber("database", database);
             if (type is not null)
@@ -65,10 +63,7 @@ internal sealed class RedisBrowseProvider : IDataBrowseProvider
 
             json.WriteNumber("skip", query.Offset);
             json.WriteNumber("limit", query.PageSize + 1);
-            json.WriteEndObject();
-        }
-
-        return new DatabaseCommand(Encoding.UTF8.GetString(stream.ToArray()), new Dictionary<string, object?>(), null, true);
+        }));
     }
 
     public Result<DatabaseCommand> BuildReadAllCommand(DataPageQuery query) =>

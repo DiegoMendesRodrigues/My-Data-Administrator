@@ -88,9 +88,6 @@ public sealed record DocumentSnapshot(string Text, string DuplicateText, Documen
 {
     /// <summary>Revision of the document, where the server has one.</summary>
     public string? Version { get; init; }
-
-    /// <summary>Partition of the document, where the server has one.</summary>
-    public string? PartitionKey { get; init; }
 }
 
 /// <summary>Writes one document at a time (RF-MDA-031, ADR-MDA-080). The editor of commands stays read-only.</summary>
@@ -143,14 +140,12 @@ public enum KeyKind
 public sealed record KeyItem(long Index, byte[]? Name, byte[]? Value, double? Score, bool ReadOnly);
 
 /// <summary>One key as read for editing.</summary>
-/// <param name="Database">Logical database.</param>
-/// <param name="Key">Key name, as bytes.</param>
 /// <param name="Type">Type.</param>
 /// <param name="TimeToLive">Time left before it expires, or <c>null</c>.</param>
 /// <param name="Length">Fields, items or members; bytes for text.</param>
 /// <param name="Text">Value of a text key; <c>null</c> when it is above the limit.</param>
 /// <param name="Items">Fields, items or members read.</param>
-public sealed record KeySnapshot(int Database, byte[] Key, KeyKind Type, TimeSpan? TimeToLive, long Length, byte[]? Text, IReadOnlyList<KeyItem> Items)
+public sealed record KeySnapshot(KeyKind Type, TimeSpan? TimeToLive, long Length, byte[]? Text, IReadOnlyList<KeyItem> Items)
 {
     /// <summary>Consumer groups of a stream.</summary>
     public IReadOnlyList<byte[]> Groups { get; init; } = [];

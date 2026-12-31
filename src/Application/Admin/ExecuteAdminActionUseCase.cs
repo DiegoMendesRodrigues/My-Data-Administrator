@@ -50,9 +50,7 @@ internal sealed class ExecuteAdminActionUseCase(
         var operation = OperationOf(request.Kind);
         if (assessment.Decision == RiskDecision.Block || handle.Context.ReadOnly)
         {
-            await auditRecorder.RecordAsync(new AuditEntry(
-                handle.Context, Guid.NewGuid(), StatementIntent.SchemaChange, assessment, false, hash, 1,
-                AuditOutcome.Blocked, ApplicationErrors.ReadOnlyViolation.Code, operation));
+            await auditRecorder.RecordBlockedAsync(handle.Context, StatementIntent.SchemaChange, assessment, hash, 1, operation);
             return ApplicationErrors.ReadOnlyViolation;
         }
 

@@ -13,7 +13,6 @@ using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Audit;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Connections;
-using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Engines.ImportExport;
 using MyDataAdministrator.UnitTests.Application.Fakes;
 
@@ -45,7 +44,7 @@ public sealed class DataImportTests : IDisposable
         _security = QueryUseCaseFactory.NewSecurity(_time);
         _connector.Objects =
         [
-            Column("id", "INTEGER", key: true), Column("name", "VARCHAR(20)"), Column("price", "DECIMAL(10,2)"), Column("photo", "BLOB"),
+            TestColumns.Column("id", "INTEGER", key: true), TestColumns.Column("name", "VARCHAR(20)"), TestColumns.Column("price", "DECIMAL(10,2)"), TestColumns.Column("photo", "BLOB"),
         ];
         _connector.OnExecute = (command, _) => Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], command.Text.Split(';').Length, TimeSpan.Zero, null)));
     }
@@ -58,9 +57,6 @@ public sealed class DataImportTests : IDisposable
         _sessions, Readers, _security.GetRequiredService<IRiskEvaluator>(), _security.GetRequiredService<IConfirmationTokens>(),
         new AuditRecorder(_audit, new AuditSettingsStore(_preferences), new AuditInsertCounter(), _time, NullLogger<AuditRecorder>.Instance),
         new QueryExecutionLimits());
-
-    private static DatabaseObject Column(string name, string type, bool key = false) =>
-        new($"column/main/t/{name}", name, DatabaseObjectKind.Column, "table/main/t", null, type, null, key, type, new Dictionary<string, string?>());
 
     private (Guid Id, FakeSession Session) Open(EnvironmentKind environment = EnvironmentKind.Test, bool readOnly = false, bool transactions = true)
     {
@@ -81,7 +77,7 @@ public sealed class DataImportTests : IDisposable
             [new ImportColumnMapping(0, "id"), new ImportColumnMapping(1, "name"), new ImportColumnMapping(2, "price")],
             policy, 2, maxRows, 5, token);
 
-    private async Task<ImportReportDto> ConfirmAndRunAsync(Guid id, ImportRequest request)
+    private async Task<ImportReportDto> ConfirmAndRunAsync(ImportRequest request)
     {
         var asked = await UseCase().ExecuteAsync(request, null, Ct);
         Assert.NotNull(asked.Value.Confirmation);
@@ -183,7 +179,7 @@ public sealed class DataImportTests : IDisposable
         var (id, _) = Open();
         var path = File("id,name,price\n1,Ana,abc\n2,Bia,2\n3,Caio\n4,Dora,4\n");
 
-        var report = await ConfirmAndRunAsync(id, Request(id, path, ImportErrorPolicy.Skip));
+        var report = await ConfirmAndRunAsync(Request(id, path, ImportErrorPolicy.Skip));
 
         Assert.True(report.Applied);
         Assert.Equal((4, 2, 2), (report.RowsRead, report.RowsInserted, report.RowsSkipped));
@@ -214,7 +210,7 @@ public sealed class DataImportTests : IDisposable
             : Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 1, TimeSpan.Zero, null)));
         var path = File("id,name,price\n1,Ana,1\n2,Bia,2\n3,Caio,3\n");
 
-        var report = await ConfirmAndRunAsync(id, Request(id, path, ImportErrorPolicy.Skip));
+        var report = await ConfirmAndRunAsync(Request(id, path, ImportErrorPolicy.Skip));
 
         Assert.False(report.Applied);
         Assert.Equal("db.constraint", report.ErrorCode);
@@ -274,7 +270,7 @@ public sealed class DataImportTests : IDisposable
         var (id, session) = Open();
         var path = File("id,name,price\n1,Ana,1\n2,Bia,2\n3,Cid,3\n4,Dai,4\n5,Eva,5\n");
 
-        var report = await ConfirmAndRunAsync(id, Request(id, path));
+        var report = await ConfirmAndRunAsync(Request(id, path));
 
         Assert.True(report.Applied);
         Assert.Equal(5, report.RowsInserted);
@@ -293,7 +289,7 @@ public sealed class DataImportTests : IDisposable
             : Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 2, TimeSpan.Zero, null)));
         var path = File("id,name,price\n1,Ana,1\n2,Bia,2\n3,Cid,3\n4,Dai,4\n");
 
-        var report = await ConfirmAndRunAsync(id, Request(id, path));
+        var report = await ConfirmAndRunAsync(Request(id, path));
 
         Assert.False(report.Applied);
         Assert.Equal("db.fail", report.ErrorCode);
@@ -307,7 +303,7 @@ public sealed class DataImportTests : IDisposable
         var (id, session) = Open(transactions: false);
         var path = File("id,name,price\n1,Ana,1\n");
 
-        var report = await ConfirmAndRunAsync(id, Request(id, path));
+        var report = await ConfirmAndRunAsync(Request(id, path));
 
         Assert.True(report.Applied);
         Assert.False(report.Transactional);
@@ -315,15 +311,23 @@ public sealed class DataImportTests : IDisposable
     }
 
     [Theory]
-    [InlineData("nope", "import.mapping_invalid")]
-    public async Task ABadMapping_IsRefused(string column, string code)
+    [InlineData]
+    [InlineData("0:nope")]
+    [InlineData("0:id", "1:id")]
+    [InlineData("0:id", "1:ID")]
+    [InlineData("3:name")]
+    [InlineData("-1:name")]
+    public async Task ABadMapping_IsRefused(params string[] mapping)
     {
         var (id, _) = Open();
         var path = File("id,name,price\n1,Ana,1\n");
 
-        var result = await UseCase().ExecuteAsync(Request(id, path) with { Mapping = [new ImportColumnMapping(0, column)] }, null, Ct);
+        var result = await UseCase().ExecuteAsync(Request(id, path) with
+        {
+            Mapping = [.. mapping.Select(m => m.Split(':')).Select(m => new ImportColumnMapping(int.Parse(m[0], System.Globalization.CultureInfo.InvariantCulture), m[1]))],
+        }, null, Ct);
 
-        Assert.Equal(code, result.Error!.Code);
+        Assert.Equal("import.mapping_invalid", result.Error?.Code);
         Assert.Empty(_connector.Commands);
     }
 
@@ -373,7 +377,7 @@ public sealed class DataImportTests : IDisposable
         var (id, session) = Open();
         session.FailCommitWith = Error.Conflict("db.serialization", "Retry.");
 
-        var report = await ConfirmAndRunAsync(id, Request(id, File("id,name,price\n1,Ana,1\n")));
+        var report = await ConfirmAndRunAsync(Request(id, File("id,name,price\n1,Ana,1\n")));
 
         Assert.Equal((false, 0L, "db.serialization"), (report.Applied, report.RowsInserted, report.ErrorCode));
         Assert.False(session.InTransaction);
@@ -401,7 +405,7 @@ public sealed class DataImportTests : IDisposable
         _connector.OnExecute = (_, _) => Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 2, TimeSpan.Zero, null)));
         var (id, session) = Open();
 
-        var report = await ConfirmAndRunAsync(id, Request(id, File("id,name,price\n1,a,1\n2,b,2\n3,c,3\n")));
+        var report = await ConfirmAndRunAsync(Request(id, File("id,name,price\n1,a,1\n2,b,2\n3,c,3\n")));
 
         Assert.Equal((false, 0L, "import.row_not_inserted"), (report.Applied, report.RowsInserted, report.ErrorCode));
         Assert.Equal((0, 1), (session.Commits, session.Rollbacks));
@@ -416,7 +420,7 @@ public sealed class DataImportTests : IDisposable
             ? Result<QueryExecutionResult>.Failure(Error.Validation("db.constraint", "Duplicate key."))
             : Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 1, TimeSpan.Zero, null)));
 
-        var report = await ConfirmAndRunAsync(id, Request(id, File("id,name,price\n1,a,1\n2,b,2\n3,c,3\n4,d,4\n")));
+        var report = await ConfirmAndRunAsync(Request(id, File("id,name,price\n1,a,1\n2,b,2\n3,c,3\n4,d,4\n")));
 
         Assert.Equal((false, 2L, 4L), (report.Applied, report.RowsInserted, report.FailedLine));
         Assert.False(report.Transactional);
@@ -481,7 +485,7 @@ public sealed class DataImportTests : IDisposable
         var path = File("id,name,price\n1,a,1\n2,dup,2\n3,c,x\n4,d,4\n");
         var request = Request(id, path, ImportErrorPolicy.Partial);
 
-        var report = await ConfirmAndRunAsync(id, request);
+        var report = await ConfirmAndRunAsync(request);
 
         Assert.True(report.Applied);
         Assert.Equal((4L, 2L), (report.RowsRead, report.RowsInserted));
@@ -504,5 +508,115 @@ public sealed class DataImportTests : IDisposable
         System.IO.File.AppendAllText(path, "5,e,5\n");
         var changed = await export.ExecuteAsync(new ImportReportExportRequest(id, request, report, ImportReportFormat.Txt, output, labels), Ct);
         Assert.Equal("import.report_file_changed", changed.Error!.Code);
+    }
+
+    [Fact]
+    public async Task TheReportOfAnImport_NeverReplacesTheImportedFile_NorLeavesAPartOfItself()
+    {
+        var (id, _) = Open();
+        var path = File("id,name,price\n1,a,1\n2,\"b\nc\td\",2\n");
+        var request = Request(id, path);
+        var report = await ConfirmAndRunAsync(request);
+        var labels = new ImportReportLabels(["total"], "line", "status", "reason", "in", "out", "unread");
+        var export = new ExportImportReportUseCase(_sessions, Readers, Writers);
+        Task<Result<Unit>> SaveAsync(string output, CancellationToken token) =>
+            export.ExecuteAsync(new ImportReportExportRequest(id, request, report, ImportReportFormat.Txt, output, labels), token);
+
+        foreach (var refused in new[] { path, Path.Combine(_dir, ".", Path.GetFileName(path)), "report.txt", " " })
+        {
+            Assert.Equal("import.report_path_invalid", (await SaveAsync(refused, Ct)).Error?.Code);
+        }
+
+        // A folder is where the report should go.
+        var folder = Directory.CreateDirectory(Path.Combine(_dir, "taken")).FullName;
+        Assert.Equal("import.report_unwritable", (await SaveAsync(folder, Ct)).Error?.Code);
+        var before = Directory.GetFiles(_dir);
+
+        var output = Path.Combine(_dir, "report.txt");
+        Assert.True((await SaveAsync(output, Ct)).IsSuccess);
+
+        // A line break or a tab inside a value does not make another line or column.
+        Assert.Equal(["total", "", "line\tstatus\treason\tid\tname\tprice"], (await System.IO.File.ReadAllLinesAsync(output, Ct))[..3]);
+        Assert.Equal(["1\ta\t1", "2\tb c d\t2"], (await System.IO.File.ReadAllLinesAsync(output, Ct))[3..].Select(l => string.Join('\t', l.Split('\t')[3..])));
+        Assert.Equal(before.Append(output).Order(), Directory.GetFiles(_dir).Order());
+    }
+
+    [Theory]
+    [InlineData(ImportErrorPolicy.Stop)]
+    [InlineData(ImportErrorPolicy.Partial)]
+    public async Task AnInsertCancelledByTheServer_IsNeverAnException_AndLeavesNoTransactionOpen(ImportErrorPolicy policy)
+    {
+        var (id, session) = Open();
+        var request = Request(id, File("id,name,price\n1,a,1\n2,b,2\n"), policy);
+        var asked = await UseCase().ExecuteAsync(request, null, Ct);
+        var calls = 0;
+        _connector.OnExecute = (_, _) => Task.FromResult(++calls == 2
+            ? Result<QueryExecutionResult>.Cancelled()
+            : Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 1, TimeSpan.Zero, null)));
+
+        var result = await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Value.Confirmation!.Token }, null, Ct);
+
+        if (policy == ImportErrorPolicy.Partial)
+        {
+            // The first row was committed on its own: the report has to say so.
+            Assert.Equal((false, "import.cancelled", 1L), (result.Value.Applied, result.Value.ErrorCode, result.Value.RowsInserted));
+        }
+        else
+        {
+            Assert.True(result.IsCancelled);
+        }
+
+        Assert.False(session.InTransaction);
+        Assert.Equal(AuditOutcome.Cancelled, Assert.Single(_audit.Items).Outcome);
+    }
+
+    [Fact]
+    public async Task APartialImport_WhoseCommitAnswerIsLost_StopsThere_AndNeverSendsTheRowsAgain()
+    {
+        _connector.InsertBatchRows = 2;
+        var (id, session) = Open();
+        session.FailCommitWith = new Error("db.connection_lost", "dropped", ErrorCategory.Network);
+
+        var report = await ConfirmAndRunAsync(Request(id, File("id,name,price\n1,a,1\n2,b,2\n3,c,3\n4,d,4\n"), ImportErrorPolicy.Partial));
+
+        Assert.Equal((false, "transaction.commit_unknown", 0L), (report.Applied, report.ErrorCode, report.RowsInserted));
+        Assert.Single(_connector.Commands);
+        Assert.False(session.InTransaction);
+    }
+
+    [Fact]
+    public async Task APartialImport_WithoutTransactions_SendsOneRowAtATime()
+    {
+        _connector.InsertBatchRows = 100;
+        var (id, _) = Open(transactions: false);
+
+        var report = await ConfirmAndRunAsync(Request(id, File("id,name,price\n1,a,1\n2,b,2\n3,c,3\n"), ImportErrorPolicy.Partial));
+
+        Assert.Equal((true, 3L), (report.Applied, report.RowsInserted));
+        Assert.Equal(3, _connector.Commands.Count);
+    }
+
+    [Fact]
+    public async Task ANumberWithMoreDigitsThanADecimal_IsAnError_NotRounded()
+    {
+        var (id, _) = Open();
+
+        var asked = await UseCase().ExecuteAsync(Request(id, File("id,name,price\n1,a,12345678901234567890123456789.55\n")), null, Ct);
+
+        Assert.Equal("import.rows_invalid", asked.Value.ErrorCode);
+        Assert.Equal(("price", "edit.value_invalid"), (asked.Value.Analysis!.Errors[0].Column, asked.Value.Analysis.Errors[0].Code));
+    }
+
+    [Theory]
+    [InlineData(0, 5, null)]
+    [InlineData(10_001, 5, null)]
+    [InlineData(2, -1, null)]
+    [InlineData(2, 5, 0L)]
+    public async Task ARequestOutOfTheLimits_IsRefused(int batch, int errors, long? rows)
+    {
+        var (id, _) = Open();
+        var request = Request(id, File("id,name,price\n1,a,1\n")) with { BatchSize = batch, MaxErrors = errors, MaxRows = rows };
+
+        Assert.Equal("import.request_invalid", (await UseCase().ExecuteAsync(request, null, Ct)).Error!.Code);
     }
 }

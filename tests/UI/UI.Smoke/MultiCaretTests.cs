@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
@@ -13,7 +14,8 @@ public sealed class MultiCaretTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private static void Run(string text, Action<SqlEditorHost, Window, AvaloniaEditDocument> test) =>
+    // Never block on the session: it completes a dispatch on its own thread, where the next test may then start.
+    private static Task Run(string text, Action<SqlEditorHost, Window, AvaloniaEditDocument> test) =>
         HeadlessSession.Current.Dispatch(
             () =>
             {
@@ -34,7 +36,7 @@ public sealed class MultiCaretTests
                     window.Close();
                 }
             },
-            Ct).GetAwaiter().GetResult();
+            Ct);
 
     private static void Press(Window window, PhysicalKey key, RawInputModifiers modifiers = RawInputModifiers.None)
     {
@@ -50,7 +52,57 @@ public sealed class MultiCaretTests
     }
 
     [Fact]
-    public void QuotesAndCommas_OnTwentyLines_UndoneAtOnce() => Run(
+    public async Task AnEditorNoLongerShown_IsNotHeldByItsDocument()
+    {
+        AvaloniaEditDocument? document = null;
+        var areas = new List<WeakReference>();
+        await HeadlessSession.Current.Dispatch(() => document = ShowAndClose(areas), Ct);
+        await HeadlessSession.Current.Dispatch(
+            () =>
+            {
+                Dispatcher.UIThread.RunJobs();
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                GC.Collect();
+            },
+            Ct);
+
+        Assert.Equal(6, areas.Count);
+        Assert.InRange(areas.Count(a => a.IsAlive), 0, 1); // The platform may still hold the last one shown.
+        GC.KeepAlive(document);
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static AvaloniaEditDocument ShowAndClose(List<WeakReference> areas)
+        {
+            var document = new AvaloniaEditDocument();
+            document.SetText("select 1");
+            var host = new SqlEditorHost { Document = document };
+            var window = new Window { Width = 600, Height = 400 };
+            window.Show();
+            for (var i = 0; i < 6; i++)
+            {
+                window.Content = host;
+                Dispatcher.UIThread.RunJobs();
+                areas.Add(new WeakReference(host.GetVisualDescendants().OfType<TextArea>().Single()));
+                window.Content = null;
+                Dispatcher.UIThread.RunJobs();
+            }
+
+            window.Close();
+            return document;
+        }
+    }
+
+    [Fact]
+    public Task PlaceOf_SaysTheLineAndColumn() => Run("a\r\nbcd\n", (_, _, document) =>
+    {
+        Assert.Equal((1, 1), document.PlaceOf(0));
+        Assert.Equal((2, 3), document.PlaceOf(5));
+        Assert.Equal((3, 1), document.PlaceOf(7));
+    });
+
+    [Fact]
+    public Task QuotesAndCommas_OnTwentyLines_UndoneAtOnce() => Run(
         string.Join('\n', Enumerable.Range(1, 20).Select(n => "x" + n)),
         (host, window, document) =>
         {
@@ -80,7 +132,7 @@ public sealed class MultiCaretTests
 
     // Column selection is the editor's own (stage 1): a zero-width column over several lines takes what is typed.
     [Fact]
-    public void ColumnSelection_WritesOnEveryLine_AndUndoesAtOnce() => Run(
+    public Task ColumnSelection_WritesOnEveryLine_AndUndoesAtOnce() => Run(
         "aa\nbb\ncc",
         (host, window, document) =>
         {
@@ -96,7 +148,7 @@ public sealed class MultiCaretTests
         });
 
     [Fact]
-    public void NextOccurrence_ThenTyping_RenamesEveryOne() => Run(
+    public Task NextOccurrence_ThenTyping_RenamesEveryOne() => Run(
         "select Nome, nome from t where nome = 'a'",
         (host, window, document) =>
         {
@@ -119,7 +171,7 @@ public sealed class MultiCaretTests
         });
 
     [Fact]
-    public void AllOccurrences_DeleteAndSelectWithShift() => Run(
+    public Task AllOccurrences_DeleteAndSelectWithShift() => Run(
         "a1 a2 a3",
         (host, window, document) =>
         {
@@ -139,7 +191,7 @@ public sealed class MultiCaretTests
         });
 
     [Fact]
-    public void AnythingElse_GoesBackToOneCursor() => Run(
+    public Task AnythingElse_GoesBackToOneCursor() => Run(
         "ab ab",
         (host, window, document) =>
         {

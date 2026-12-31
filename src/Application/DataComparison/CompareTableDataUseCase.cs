@@ -156,30 +156,19 @@ internal sealed class CompareTableDataUseCase(
             return ApplicationErrors.SessionNotFound;
         }
 
-        if (!source.Lifetime.TryBeginOperation(out var sourceOperation))
+        using var operation = SessionPairOperation.TryBegin(source, target, cancellationToken);
+        if (operation is null)
         {
             return ApplicationErrors.SessionNotFound;
         }
 
-        using (sourceOperation)
+        try
         {
-            if (!target.Lifetime.TryBeginOperation(out var targetOperation))
-            {
-                return ApplicationErrors.SessionNotFound;
-            }
-
-            using (targetOperation)
-            {
-                using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, source.Lifetime.Closing, target.Lifetime.Closing);
-                try
-                {
-                    return await work(linked.Token);
-                }
-                catch (OperationCanceledException) when (linked.IsCancellationRequested)
-                {
-                    return Result<T>.Cancelled();
-                }
-            }
+            return await work(operation.Token);
+        }
+        catch (OperationCanceledException) when (operation.Token.IsCancellationRequested)
+        {
+            return Result<T>.Cancelled();
         }
     }
 
@@ -274,7 +263,7 @@ internal sealed class CompareTableDataUseCase(
         }
 
         var command = built.Value with { TimeoutSeconds = limits.MaxCommandTimeoutSeconds };
-        if (classifier.Classify(side.Connector, command.Text) != StatementIntent.Read)
+        if (classifier.Classify(side.Handle.Context.DialectKey, command.Text) != StatementIntent.Read)
         {
             return new Error("compare.generated_not_read", "The generated command is not a read and was not run.", ErrorCategory.Provider);
         }

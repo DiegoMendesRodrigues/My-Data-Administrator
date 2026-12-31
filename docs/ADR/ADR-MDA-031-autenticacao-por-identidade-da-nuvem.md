@@ -25,3 +25,8 @@ Aurora, Cloud SQL, AlloyDB e Azure SQL aceitam um token de curta duração no lu
 
 - O teste real contra as nuvens depende de contas do responsável; o CI cobre o mapa, a escolha do provedor, as opções e os erros com um provedor falso.
 - Cloud SQL e AlloyDB com IAM costumam exigir o Cloud SQL Auth Proxy ou IP privado (fora do escopo, plano da Fase 6); o conector só entrega o token.
+
+## Complemento (30/12/2026, revisão geral)
+
+- **O token do Entra ID e o do Google só vão para os domínios oficiais dos serviços** (`CredentialSource.IsServiceHost`; lista em `docs/connectors/`). Esses tokens não são ligados a um servidor: quem os recebe pode usá-los, e o TLS só garante que o servidor é dono do nome digitado. IP e nome próprio (inclusive o SAN personalizado do Cloud SQL) são recusados com `connection.identity_host_refused`, antes de pedir o token.
+- O token da AWS fica livre: é assinado para um servidor, porta e usuário, e não vale em outro.

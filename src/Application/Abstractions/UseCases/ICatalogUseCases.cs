@@ -6,9 +6,6 @@ namespace MyDataAdministrator.Application.Abstractions.UseCases;
 /// <summary>The catalog folders of an open session (ADR-MDA-071).</summary>
 public interface ICatalogUseCases
 {
-    /// <summary>The folders of the connector of the session; empty when it has none.</summary>
-    IReadOnlyList<CatalogFolder> Folders(Guid sessionId);
-
     /// <summary>Reads a folder.</summary>
     Task<Result<CatalogListing>> ListAsync(Guid sessionId, CatalogFolderKind folder, CancellationToken cancellationToken);
 

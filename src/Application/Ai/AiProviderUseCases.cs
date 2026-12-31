@@ -214,5 +214,5 @@ internal sealed class AiProviderUseCases(
         return endpoint.IsFailure ? endpoint.Error! : await provider.ListModelsAsync(new AiEndpoint(endpoint.Value, apiKey), cancellationToken);
     }
 
-    private static AiProviderDto ToDto(StoredAiProvider p) => new(p.Id, p.Kind, p.DisplayName, p.Endpoint, p.Model, p.IsRemote, p.Secret is not null);
+    private static AiProviderDto ToDto(StoredAiProvider p) => new(p.Id, p.Kind, p.DisplayName, p.Endpoint, p.Model, p.Secret is not null);
 }

@@ -75,7 +75,9 @@ internal sealed class OpenAiChatProvider(string kind, HttpClient client, string 
                         if (choice.TryGetProperty("finish_reason", out var reason) && reason.ValueKind == JsonValueKind.String)
                         {
                             finished = true;
-                            cut |= reason.GetString() is "length" or "content_filter";
+                            // "model_length" and "error" are Mistral's; "insufficient_system_resource" and "aborted" are DeepSeek's.
+                            cut |= reason.GetString() is "length" or "content_filter" or "model_length" or "error"
+                                or "insufficient_system_resource" or "aborted";
                         }
                     }
                 }

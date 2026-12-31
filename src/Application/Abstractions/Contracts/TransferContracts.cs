@@ -102,6 +102,9 @@ public sealed record TransferReportDto(
     /// <summary>Rows of the source left out because their key was already in the target.</summary>
     public long RowsSkipped { get; init; }
 
+    /// <summary>MySQL zero dates (0000-00-00) written as NULL.</summary>
+    public long ZeroDates { get; init; }
+
     /// <summary>Rows of the target deleted before the copy.</summary>
     public long RowsDeleted { get; init; }
 }

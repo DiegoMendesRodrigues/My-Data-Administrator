@@ -73,7 +73,7 @@ public sealed class WriterTests
         Assert.Contains("1,'=SUM(A1)", text, StringComparison.Ordinal);
         Assert.Contains("3,safe", text, StringComparison.Ordinal);
         var warning = Assert.Single(warnings);
-        Assert.Equal(new ExportWarningDto("name", "formula_protected", 3, 1), warning);
+        Assert.Equal(new ExportWarningDto("name", "formula_protected", 3), warning);
     }
 
     [Fact]
@@ -217,7 +217,7 @@ public sealed class WriterTests
         var (text, warnings) = await WriteAsync(ExportFormat.JsonLines, new ExportOptions(), [new("x", "double", typeof(double), false)], [double.NaN], [1.5]);
 
         Assert.Contains("\"x\":\"NaN\"", text, StringComparison.Ordinal);
-        Assert.Equal(new ExportWarningDto("x", "non_finite_number", 1, 1), Assert.Single(warnings));
+        Assert.Equal(new ExportWarningDto("x", "non_finite_number", 1), Assert.Single(warnings));
     }
 
     [Fact]
@@ -255,7 +255,7 @@ public sealed class WriterTests
             await writer.WriteRowAsync([2, null, 1234567890123456789m, null, false, null], Ct);
             await writer.CompleteAsync(Ct);
             Assert.Equal(XlsxCapacity, writer.RowCapacity);
-            Assert.Equal(new ExportWarningDto("price", "precision_loss", 1, 2), Assert.Single(writer.Warnings));
+            Assert.Equal(new ExportWarningDto("price", "precision_loss", 1), Assert.Single(writer.Warnings));
         }
 
         stream.Position = 0;

@@ -92,13 +92,26 @@ internal sealed class DelimitedImportReader : IImportReader
         return ValueTask.CompletedTask;
     }
 
+    /// <summary>Reads one record; the text is decoded in blocks, so any step of the reader may find a byte that is not UTF-8.</summary>
+    private Result<bool> ReadRecord(CancellationToken cancellationToken)
+    {
+        try
+        {
+            return ParseRecord(cancellationToken);
+        }
+        catch (DecoderFallbackException)
+        {
+            return Error.Validation("import.encoding_invalid", "The file is not valid UTF-8; try the Latin-1 encoding.");
+        }
+    }
+
     private Result<ImportReadResult> Check() =>
         _current.Count == _columns.Length
             ? new ImportReadResult(ImportReadStatus.Row)
             : new ImportReadResult(ImportReadStatus.RowError, "import.field_count");
 
     /// <summary>Reads one record into <see cref="_current"/>; <c>false</c> at the end. A blank line is skipped.</summary>
-    private Result<bool> ReadRecord(CancellationToken cancellationToken)
+    private Result<bool> ParseRecord(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         _current.Clear();
@@ -109,16 +122,7 @@ internal sealed class DelimitedImportReader : IImportReader
         var total = 0;
         while (true)
         {
-            int c;
-            try
-            {
-                c = _reader.Read();
-            }
-            catch (DecoderFallbackException)
-            {
-                return Error.Validation("import.encoding_invalid", "The file is not valid UTF-8; try the Latin-1 encoding.");
-            }
-
+            var c = _reader.Read();
             if (c < 0)
             {
                 if (!any)

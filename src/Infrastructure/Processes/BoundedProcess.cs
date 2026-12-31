@@ -27,6 +27,9 @@ public sealed record ProcessRequest
     /// <summary>Whether a program that writes more than <see cref="OutputLimit"/> is ended right away.</summary>
     public bool StopAtOutputLimit { get; init; }
 
+    /// <summary>Reads the standard output as it arrives, piece by piece, instead of keeping it; <see cref="OutputLimit"/> is not used then.</summary>
+    public Action<ReadOnlyMemory<byte>>? OutputPart { get; init; }
+
     /// <summary>How many characters of the end of the error output are kept.</summary>
     public int ErrorTailLength { get; init; } = 2_000;
 
@@ -113,6 +116,22 @@ public static class BoundedProcess
         int read;
         while ((read = await stream.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
         {
+            if (request.OutputPart is { } part)
+            {
+                try
+                {
+                    part(buffer.AsMemory(0, read));
+                }
+                catch
+                {
+                    // Nobody reads the rest: the program would wait forever to write it.
+                    process.Kill(entireProcessTree: true);
+                    throw;
+                }
+
+                continue;
+            }
+
             var room = request.OutputLimit - (int)kept.Length;
             kept.Write(buffer, 0, Math.Min(read, Math.Max(room, 0)));
             if (read > room && request.OutputLimit > 0)

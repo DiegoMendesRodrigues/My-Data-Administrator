@@ -50,11 +50,11 @@ public sealed class ImportViewModelTests
             ["ID", "Name"], [["1", "Ana"]],
             [new("id", "INTEGER", true, true), new("name", "TEXT", false, true), new("photo", "BLOB", false, false)],
             [new(0, "id"), new(1, "name")], []);
-        var analysis = new MyDataAdministrator.Application.Contracts.Import.ImportAnalysisDto("main.t", false, 2, 2, 0, false, true, ["photo"], []);
+        var analysis = new MyDataAdministrator.Application.Contracts.Import.ImportAnalysisDto(false, 2, 2, 0, false, true, ["photo"], []);
         var asked = new MyDataAdministrator.Application.Contracts.Queries.ConfirmationRequestDto("tok", "main.t", "Write", false, false, DateTimeOffset.UtcNow.AddMinutes(2));
         backend.ImportData = request => request.ConfirmationToken is null
-            ? new MyDataAdministrator.Application.Contracts.Import.ImportReportDto(false, 2, 0, 0, true, "query.confirmation_required", "x", null, 1, analysis, asked)
-            : new MyDataAdministrator.Application.Contracts.Import.ImportReportDto(true, 2, 2, 0, true, null, null, null, 1, analysis, null);
+            ? new MyDataAdministrator.Application.Contracts.Import.ImportReportDto(false, 2, 0, 0, true, "query.confirmation_required", "x", null, analysis, asked)
+            : new MyDataAdministrator.Application.Contracts.Import.ImportReportDto(true, 2, 2, 0, true, null, null, null, analysis, null);
         var imports = browser.Import;
         Assert.True(browser.CanImport);
 

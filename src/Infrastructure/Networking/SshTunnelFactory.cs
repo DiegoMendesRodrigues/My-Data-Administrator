@@ -257,13 +257,6 @@ internal sealed class SshTunnelFactory : ITunnelFactory
             return ValueTask.CompletedTask;
         }
 
-        // Breaks the connection as a network failure would (integration tests only).
-        internal void Abort()
-        {
-            _client.Disconnect();
-            OnError(this, EventArgs.Empty);
-        }
-
         private void OnError(object? sender, EventArgs e)
         {
             if (Interlocked.Exchange(ref _dropped, 1) == 0)

@@ -50,8 +50,6 @@ public sealed record SyncResultDto(
     SyncStatus Status, int StepsTotal, int StepsApplied, string? ErrorCode, string? Message, int? FailedStep, Contracts.Queries.ConfirmationRequestDto? Confirmation);
 
 /// <summary>A run of the history as shown to the user; it never has the script.</summary>
-/// <param name="Id">Identifier.</param>
-/// <param name="ConnectionId">Connection; null once deleted.</param>
 /// <param name="StartedAtUtc">When it started.</param>
 /// <param name="Status">How it ended.</param>
 /// <param name="StepsTotal">Statements of the script.</param>
@@ -59,4 +57,4 @@ public sealed record SyncResultDto(
 /// <param name="Destructive">Whether any step removes something.</param>
 /// <param name="ErrorCode">Error code of the failed step.</param>
 public sealed record MigrationRunDto(
-    Guid Id, Guid? ConnectionId, DateTimeOffset StartedAtUtc, Domain.Migration.MigrationStatus Status, int StepsTotal, int StepsApplied, bool Destructive, string? ErrorCode);
+    DateTimeOffset StartedAtUtc, Domain.Migration.MigrationStatus Status, int StepsTotal, int StepsApplied, bool Destructive, string? ErrorCode);

@@ -70,9 +70,6 @@ public enum ContainerNote
 
     /// <summary>It can take long on a large container.</summary>
     MayBeSlow,
-
-    /// <summary>The provider may charge for it.</summary>
-    Paid,
 }
 
 /// <summary>What an action will send, for the preview.</summary>

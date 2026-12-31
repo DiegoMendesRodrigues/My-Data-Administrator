@@ -15,16 +15,21 @@ public sealed class DuckDbServerTests
     public void Rewrite_ChangesOnlyTheParameters(string text, string expected) => Assert.Equal(expected, DuckDbServerConnection.Rewrite(text));
 
     [Theory]
-    [InlineData(true, SslMode.VerifyFull)]
-    [InlineData(false, SslMode.Prefer)]
-    public void TheConnectionString_ValidatesTheCertificate_WhenTlsIsRequired(bool requireTls, SslMode expected)
+    [InlineData("duck.example", true, SslMode.VerifyFull)]
+    [InlineData("duck.example", false, SslMode.Require)]
+    [InlineData("192.168.0.10", false, SslMode.Require)]
+    [InlineData("localhost.example", false, SslMode.Require)]
+    [InlineData("localhost", false, SslMode.Prefer)]
+    [InlineData("127.0.0.1", false, SslMode.Prefer)]
+    [InlineData("localhost", true, SslMode.VerifyFull)]
+    public void TheConnectionString_NeverAllowsClearText_OutsideThisComputer(string host, bool requireTls, SslMode expected)
     {
         var options = new ConnectionOptions(
-            "duck.example:5433", null, " ana ", null, false, requireTls, TimeSpan.FromSeconds(5), new Dictionary<string, string>());
+            host + ":5433", null, " ana ", null, false, requireTls, TimeSpan.FromSeconds(5), new Dictionary<string, string>());
 
         var built = new DuckDbConnectionFactory(new DuckDbProvider(), TimeProvider.System).BuildServerConnectionString(options).Value;
 
-        Assert.Equal(("duck.example", 5433, "ana", expected), (built.Host, built.Port, built.Username, built.SslMode));
+        Assert.Equal((host, 5433, "ana", expected), (built.Host, built.Port, built.Username, built.SslMode));
         Assert.Null(built.Password);
         Assert.False(built.IncludeErrorDetail);
     }

@@ -134,4 +134,40 @@ public sealed class StatementRiskAnalyzerTests
     [Fact]
     public void UnfinishedText_FindsNothingToBlame_ButTheIntentStaysUnknown() =>
         Assert.Equal(StatementRisk.None, Analyze("sqlite", "SELECT 'oops").Risk);
+
+    [Theory]
+    [InlineData("mysql", "ALTER TABLE t TRUNCATE PARTITION p0", "T")]
+    [InlineData("mariadb", "CREATE OR REPLACE TABLE t (a int)", "T")]
+    [InlineData("mariadb", "CREATE OR REPLACE DATABASE d", "D")]
+    [InlineData("duckdb", "CREATE OR REPLACE TEMP TABLE t AS SELECT 1", "T")]
+    [InlineData("firebird", "RECREATE TABLE t (a int)", "T")]
+    [InlineData("odbc", "SELECT 1 DROP TABLE t", "T")]
+    public void ReplacingOrEmptying_IsDestructive(string connector, string sql, string target)
+    {
+        var facts = Analyze(connector, sql);
+
+        Assert.Equal(StatementRisk.Destructive, facts.Risk);
+        Assert.Equal(target, facts.Target);
+    }
+
+    [Theory]
+    [InlineData("postgresql", "CREATE OR REPLACE VIEW v AS SELECT 1")]
+    [InlineData("oracle", "CREATE OR REPLACE PROCEDURE p AS BEGIN NULL; END;")]
+    [InlineData("firebird", "RECREATE VIEW v AS SELECT 1 FROM t")]
+    public void ReplacingWhatHoldsNoRows_IsNotDestructive(string connector, string sql) =>
+        Assert.Equal(StatementRisk.None, Analyze(connector, sql).Risk);
+
+    // What is inside the comment runs only on a server of that version or newer.
+    [Theory]
+    [InlineData("DELETE FROM orders /*!99999 WHERE id = 1 */", StatementRisk.Destructive)]
+    [InlineData("UPDATE orders SET a = 1 /*!99999 WHERE id = 1 */", StatementRisk.Destructive)]
+    [InlineData("/*!99999 SELECT */ DROP TABLE orders", StatementRisk.Destructive)]
+    [InlineData("/*!99999 ( */ DROP TABLE orders", StatementRisk.Destructive)]
+    [InlineData("DELETE /*!40000 QUICK */ FROM orders WHERE id = 1", StatementRisk.None)]
+    [InlineData("SELECT /*!40001 SQL_NO_CACHE */ * FROM orders", StatementRisk.None)]
+    public void AVersionedComment_DoesNotHideADestructiveCommand(string sql, StatementRisk risk)
+    {
+        Assert.Equal(risk, Analyze("mysql", sql).Risk);
+        Assert.Equal(risk, Analyze("mariadb", sql).Risk);
+    }
 }

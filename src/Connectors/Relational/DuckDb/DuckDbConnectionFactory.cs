@@ -1,4 +1,5 @@
 using System.Data.Common;
+using System.Net;
 using DuckDB.NET.Data;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
@@ -40,7 +41,8 @@ internal sealed class DuckDbConnectionFactory(DuckDbProvider provider, TimeProvi
             Pooling = false,
             Timeout = (int)Math.Clamp(options.ConnectTimeout.TotalSeconds, 1, 1024),
             CommandTimeout = AdoNetProvider.DefaultTimeoutSeconds,
-            SslMode = options.RequireTls ? SslMode.VerifyFull : SslMode.Prefer,
+            // Outside this computer the password and the data never travel in clear, even when the certificate is not checked.
+            SslMode = options.RequireTls ? SslMode.VerifyFull : IsThisComputer(endpoint.Host) ? SslMode.Prefer : SslMode.Require,
             ApplicationName = "My Data Administrator",
             IncludeErrorDetail = false,
         };
@@ -62,6 +64,12 @@ internal sealed class DuckDbConnectionFactory(DuckDbProvider provider, TimeProvi
 
         return builder;
     }
+
+    /// <summary>The loopback address, or the folder of a Unix socket.</summary>
+    private static bool IsThisComputer(string host) =>
+        host.StartsWith('/')
+        || host.Equals("localhost", StringComparison.OrdinalIgnoreCase)
+        || (IPAddress.TryParse(host, out var address) && IPAddress.IsLoopback(address));
 
     /// <summary>Builds the connection string; checks that a database file exists.</summary>
     internal Result<string> BuildConnectionString(ConnectionOptions options)

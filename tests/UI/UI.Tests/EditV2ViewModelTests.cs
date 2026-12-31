@@ -84,7 +84,7 @@ public sealed class EditV2ViewModelTests
         var browser = await OpenTableAsync(workspace);
         workspace.Results[0].SelectedRow = workspace.Results[0].Rows[0];
 
-        browser.EditSelectedCommand.Execute(null);
+        browser.DuplicateSelectedCommand.Execute(null);
         var photo = browser.Fields.Single(f => f.Name == "photo");
 
         Assert.True(photo.IsEditable);

@@ -79,7 +79,19 @@ public sealed class RemoteDbDataReader : DbDataReader
     public override bool Read() => ReadAsync(CancellationToken.None).GetAwaiter().GetResult();
 
     /// <inheritdoc />
-    public override async Task<bool> ReadAsync(CancellationToken cancellationToken)
+    public override Task<bool> ReadAsync(CancellationToken cancellationToken)
+    {
+        // Most rows are already here: no registration nor state machine for them.
+        if (_index + 1 < _batch.Count)
+        {
+            _index++;
+            return Task.FromResult(true);
+        }
+
+        return ReadNextBatchAsync(cancellationToken);
+    }
+
+    private async Task<bool> ReadNextBatchAsync(CancellationToken cancellationToken)
     {
         using var registration = cancellationToken.Register(Host.RequestCancel);
         while (true)

@@ -1,6 +1,6 @@
 # Oracle Database (`oracle`)
 
-Conector relacional completo. Decisão: [ADR-MDA-032](../ADR/ADR-MDA-032-driver-oracle.md). Driver: `Oracle.ManagedDataAccess.Core` 23.26 (ODP.NET gerenciado, sem cliente nativo; licença Oracle FUTC, ver o ADR).
+Conector relacional completo. Decisão: [ADR-MDA-032](../ADR/ADR-MDA-032-driver-oracle.md). Driver: `Oracle.ManagedDataAccess.Core` 23.26 (ODP.NET gerenciado, sem cliente nativo; licença *Oracle Free Distribution, Hosting, and Use Terms and Conditions* 1.0, não OSI, ver o ADR).
 
 ## Perfil
 

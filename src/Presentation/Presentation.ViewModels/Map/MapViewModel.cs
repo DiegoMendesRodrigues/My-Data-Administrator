@@ -505,7 +505,8 @@ public sealed partial class MapViewModel : ViewModelBase
     private static double? Number(object? value) => value is double or float or decimal or int or long or short
         && Convert.ToDouble(value, CultureInfo.InvariantCulture) is var number && double.IsFinite(number) ? number : null;
 
-    private static bool IsFinite(Geometry geometry) => geometry.Vertices().All(v => double.IsFinite(v.X) && double.IsFinite(v.Y));
+    private static bool IsFinite(Geometry geometry) =>
+        geometry.Rings.All(r => Array.TrueForAll(r, double.IsFinite)) && geometry.Parts.All(IsFinite);
 
     // Every n-th vertex of each line and ring, the ends kept.
     private static Geometry Simplify(Geometry geometry, int step)

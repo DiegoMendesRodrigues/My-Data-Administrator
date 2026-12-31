@@ -78,9 +78,7 @@ internal sealed class TransferTableUseCase(
             StatementIntent.Write, new SqlRiskFacts(StatementRisk.None, ObjectNames.Of(request.TargetObjectId)), target.Context.Environment, target.Context.ReadOnly));
         if (assessment.Decision == RiskDecision.Block || target.Context.ReadOnly)
         {
-            await auditRecorder.RecordAsync(new AuditEntry(
-                target.Context, Guid.NewGuid(), StatementIntent.Write, assessment, false, string.Empty, 0,
-                AuditOutcome.Blocked, ApplicationErrors.ReadOnlyViolation.Code, Operation));
+            await auditRecorder.RecordBlockedAsync(target.Context, StatementIntent.Write, assessment, string.Empty, 0, Operation);
             return ApplicationErrors.ReadOnlyViolation;
         }
 
@@ -186,42 +184,31 @@ internal sealed class TransferTableUseCase(
             return ApplicationErrors.TransactionOpen;
         }
 
-        if (!source.Lifetime.TryBeginOperation(out var sourceOperation))
+        using var operation = SessionPairOperation.TryBegin(source, target, cancellationToken);
+        if (operation is null)
         {
             return ApplicationErrors.SessionNotFound;
         }
 
-        using (sourceOperation)
+        Result<TransferReportDto> outcome;
+        try
         {
-            if (!target.Lifetime.TryBeginOperation(out var targetOperation))
-            {
-                return ApplicationErrors.SessionNotFound;
-            }
-
-            using (targetOperation)
-            {
-                using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, source.Lifetime.Closing, target.Lifetime.Closing);
-                Result<TransferReportDto> outcome;
-                try
-                {
-                    outcome = await ApplyAsync(source, target, request, targetColumns.Value, mapped, analysis, transactional, progress, linked.Token);
-                }
-                catch (OperationCanceledException) when (linked.IsCancellationRequested)
-                {
-                    outcome = Result<TransferReportDto>.Cancelled();
-                }
-
-                var (auditOutcome, errorCode, count) = outcome.IsFailure
-                    ? (outcome.IsCancelled ? AuditOutcome.Cancelled : AuditOutcome.Failed, outcome.Error?.Code, 0L)
-                    : outcome.Value.Applied
-                        ? (AuditOutcome.Succeeded, null, outcome.Value.RowsInserted)
-                        : (AuditOutcome.Failed, outcome.Value.ErrorCode, outcome.Value.RowsInserted);
-                await auditRecorder.RecordAsync(new AuditEntry(
-                    target.Context, Guid.NewGuid(), StatementIntent.Write, assessment, true, hash, (int)Math.Min(count, int.MaxValue),
-                    auditOutcome, errorCode, operationName));
-                return outcome;
-            }
+            outcome = await ApplyAsync(source, target, request, targetColumns.Value, mapped, analysis, transactional, progress, operation.Token);
         }
+        catch (OperationCanceledException)
+        {
+            outcome = Result<TransferReportDto>.Cancelled();
+        }
+
+        var (auditOutcome, errorCode, count) = outcome.IsFailure
+            ? (outcome.IsCancelled ? AuditOutcome.Cancelled : AuditOutcome.Failed, outcome.Error?.Code, 0L)
+            : outcome.Value.Applied
+                ? (AuditOutcome.Succeeded, null, outcome.Value.RowsInserted)
+                : (AuditOutcome.Failed, outcome.Value.ErrorCode, outcome.Value.RowsInserted);
+        await auditRecorder.RecordAsync(new AuditEntry(
+            target.Context, Guid.NewGuid(), StatementIntent.Write, assessment, true, hash, (int)Math.Min(count, int.MaxValue),
+            auditOutcome, errorCode, operationName));
+        return outcome;
     }
 
     private static TransferReportDto Refused(string code, string message, TransferAnalysisDto analysis) =>
@@ -281,7 +268,7 @@ internal sealed class TransferTableUseCase(
         TransferRequest request, IReadOnlyList<TransferColumnMapping> mapping, TransferExistingRows mode, long? rowsToDelete)
     {
         var text = new StringBuilder();
-        void Add(string? value) => text.Append(value is null ? "~" : value.Length.ToString(CultureInfo.InvariantCulture) + ":" + value).Append('|');
+        void Add(string? value) => text.AppendField(value);
         Add(request.SourceSessionId.ToString("N"));
         Add(request.SourceObjectId);
         Add(request.TargetSessionId.ToString("N"));
@@ -419,6 +406,7 @@ internal sealed class TransferTableUseCase(
         new TransferReportDto(applied, sink.Read, inserted, transactional, code, message, failedRow, stopwatch.ElapsedMilliseconds, analysis, null)
         {
             RowsSkipped = sink.Skipped,
+            ZeroDates = sink.ZeroDates,
         };
 
     // Reads only the key columns of the target and keeps their hashes: 16 bytes each, never the values.
@@ -455,7 +443,7 @@ internal sealed class TransferTableUseCase(
 
         return sink.Failed
             ? new Error("transfer.key_not_comparable", "A key value of the target cannot be compared.", ErrorCategory.Validation)
-            : new ExistingKeys(comparison, [.. key.Select(k => mapped.ToList().IndexOf(k))], sink.Keys);
+            : new ExistingKeys(comparison, [.. key.Select(k => mapped.IndexOf(k))], sink.Keys);
     }
 
     private sealed class KeySink(IRowComparison comparison, int capacity) : IRowSink

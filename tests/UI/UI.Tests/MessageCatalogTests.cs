@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Resources;
 using System.Text.RegularExpressions;
 using MyDataAdministrator.Presentation.Resources;
+using MyDataAdministrator.TestSupport;
 using MyDataAdministrator.UI.Tests.Localization;
 
 namespace MyDataAdministrator.UI.Tests;
@@ -17,7 +18,7 @@ public sealed class MessageCatalogTests
     [Fact]
     public void Catalog_HasExactlyTheTextsOfTheSources_InEveryLanguage_WithTheSameHoles()
     {
-        var texts = SourceTextScanner.Scan(Path.Combine(Repository(), "src"));
+        var texts = SourceTextScanner.Scan(Path.Combine(RepositoryFolder.Find(), "src"));
         Assert.True(texts.Count > 1000, "The sources were not read.");
         foreach (var language in Languages)
         {
@@ -84,7 +85,7 @@ public sealed class MessageCatalogTests
         // ErrorTexts.Describe, and what hands the message to it, translate on their own.
         var raw = new Regex(@"(?<!Messages\.Translate\()\b[\w.]+!?\.Error[!?]?\.Message\b");
         var handed = new Regex(@"(Describe|Localize|SaveError|ReopenFailed)\([^()]*,\s*$");
-        var folder = Path.Combine(Repository(), "src", "Presentation", "Presentation.ViewModels");
+        var folder = Path.Combine(RepositoryFolder.Find(), "src", "Presentation", "Presentation.ViewModels");
         var found = new List<string>();
         foreach (var path in Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories))
         {
@@ -98,15 +99,4 @@ public sealed class MessageCatalogTests
     }
 
     private static List<string> Holes(string text) => [.. Regex.Matches(text, @"\{\d+\}").Select(m => m.Value).Order(StringComparer.Ordinal)];
-
-    private static string Repository()
-    {
-        var folder = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(folder, "MyDataAdministrator.sln")))
-        {
-            folder = Path.GetDirectoryName(folder) ?? throw new InvalidOperationException("The repository was not found.");
-        }
-
-        return folder;
-    }
 }

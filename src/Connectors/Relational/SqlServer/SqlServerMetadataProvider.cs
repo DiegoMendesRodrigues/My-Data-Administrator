@@ -159,16 +159,6 @@ internal sealed class SqlServerMetadataProvider(SqlServerProvider provider) : Re
     protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadFolderAsync(
         DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, DatabaseObjectKind kind, CancellationToken cancellationToken)
     {
-        if (kind == DatabaseObjectKind.Index)
-        {
-            return await LoadIndexesAsync(connection, transaction, container, cancellationToken).ConfigureAwait(false);
-        }
-
-        if (kind == DatabaseObjectKind.Trigger)
-        {
-            return await LoadTriggersAsync(connection, transaction, container, cancellationToken).ConfigureAwait(false);
-        }
-
         var schema = container!.Parts[0];
         var names = await QueryAsync(
             connection, transaction,

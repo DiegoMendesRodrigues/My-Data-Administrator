@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Spatial;
 using MyDataAdministrator.Domain.Databases;
@@ -89,18 +88,13 @@ public sealed class SqlLiteralFormatter(BrowseDialect dialect) : ISqlLiteralForm
 
     private string Text(string text)
     {
-        var builder = new StringBuilder(text.Length + 4).Append(dialect.StringPrefix).Append('\'');
-        foreach (var ch in text)
+        var escaped = text.Replace("'", "''", StringComparison.Ordinal);
+        if (dialect.BackslashEscapes)
         {
-            if (ch == '\'' || (ch == '\\' && dialect.BackslashEscapes))
-            {
-                builder.Append(ch);
-            }
-
-            builder.Append(ch);
+            escaped = escaped.Replace("\\", "\\\\", StringComparison.Ordinal);
         }
 
-        return builder.Append('\'').ToString();
+        return dialect.StringPrefix + "'" + escaped + "'";
     }
 
     private string Bytes(byte[] bytes)

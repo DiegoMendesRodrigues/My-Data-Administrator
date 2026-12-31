@@ -309,4 +309,22 @@ public class AdoNetQueryExecutor : IQueryExecutor, IStreamingQueryExecutor
 
         return new QueryExecutionResult(resultSets, affected, Stopwatch.GetElapsedTime(started), ProviderMessage: null);
     }
+
+    /// <summary>
+    /// Undoes the transaction that guards a command of a read-only session. It may have ended already: a statement that committed,
+    /// or a broken connection.
+    /// </summary>
+    /// <param name="guard">Transaction started for the command.</param>
+    protected static async Task RollbackGuardAsync(DbTransaction guard)
+    {
+        ArgumentNullException.ThrowIfNull(guard);
+        try
+        {
+            await guard.RollbackAsync(CancellationToken.None).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is DbException or InvalidOperationException)
+        {
+            // Nothing left to undo.
+        }
+    }
 }

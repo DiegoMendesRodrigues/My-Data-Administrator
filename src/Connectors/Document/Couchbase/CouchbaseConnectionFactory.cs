@@ -1,7 +1,5 @@
 using System.Diagnostics;
 using System.Globalization;
-using System.Net.Http.Headers;
-using System.Text;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Networking;
 using MyDataAdministrator.BuildingBlocks;
@@ -92,39 +90,13 @@ internal sealed class CouchbaseConnectionFactory(TimeProvider timeProvider) : IC
             return Error.Cancelled;
         }
 
-        AuthenticationHeaderValue? authorization = null;
-        if (!string.IsNullOrWhiteSpace(options.UserName) && options.Secret is not null)
-        {
-            authorization = new AuthenticationHeaderValue(
-                "Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes(options.UserName.Trim() + ":" + new string(options.Secret.Value.Span))));
-        }
-
         var tls = TlsMaterial.Load(options.ProviderOptions);
         if (tls.IsFailure)
         {
             return tls.Error!;
         }
 
-        HttpClient Create(Uri address)
-        {
-            // A redirect would send a write a second time, or somewhere else.
-            var handler = new SocketsHttpHandler { AllowAutoRedirect = false };
-            if (SocksRoute.Proxy(options) is { } proxy)
-            {
-                handler.Proxy = proxy;
-            }
-
-            handler.SslOptions.RemoteCertificateValidationCallback = tls.Value.ValidationCallback;
-            if (tls.Value.ClientCertificate is { } certificate)
-            {
-                handler.SslOptions.ClientCertificates = [certificate];
-            }
-
-            var client = new HttpClient(handler) { BaseAddress = address, Timeout = TimeSpan.FromMinutes(10) };
-            client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-            client.DefaultRequestHeaders.Authorization = authorization;
-            return client;
-        }
+        HttpClient Create(Uri address) => ServerHttpClient.Create(options, tls.Value, address, TimeSpan.FromMinutes(10));
 
         var management = Create(addresses.Value.Management);
         var query = Create(addresses.Value.Query);

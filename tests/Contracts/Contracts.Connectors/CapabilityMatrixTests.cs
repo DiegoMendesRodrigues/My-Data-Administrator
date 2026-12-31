@@ -20,6 +20,7 @@ using MyDataAdministrator.Connectors.SqlServer;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
+using MyDataAdministrator.TestSupport;
 
 namespace MyDataAdministrator.ContractTests.Connectors;
 
@@ -140,7 +141,7 @@ public sealed class CapabilityMatrixTests
     [Fact]
     public void Documentation_ShowsTheDeclaredMatrix()
     {
-        var path = Path.Combine(RepositoryRoot(), "docs", "connectors", "README.md");
+        var path = Path.Combine(RepositoryFolder.Find(), "docs", "connectors", "README.md");
         var document = File.ReadAllText(path).ReplaceLineEndings("\n");
         var start = document.IndexOf(Start, StringComparison.Ordinal);
         var end = document.IndexOf(End, StringComparison.Ordinal);
@@ -209,17 +210,4 @@ public sealed class CapabilityMatrixTests
         CapabilityState.Unsupported => "Não suportada",
         _ => state.ToString(),
     };
-
-    private static string RepositoryRoot()
-    {
-        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
-        {
-            if (File.Exists(Path.Combine(directory.FullName, "MyDataAdministrator.sln")))
-            {
-                return directory.FullName;
-            }
-        }
-
-        throw new InvalidOperationException("Repository root (MyDataAdministrator.sln) not found.");
-    }
 }

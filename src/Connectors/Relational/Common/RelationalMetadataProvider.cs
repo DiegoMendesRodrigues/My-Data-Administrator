@@ -55,9 +55,13 @@ public abstract class RelationalMetadataProvider : IMetadataProvider
         var folder = query.Kind is { } asked && HasFolder(parent, asked) ? query.Kind : null;
         var loaded = await ReadAsync(
             adoNet,
-            (connection, transaction, token) => folder is { } own
-                ? LoadFolderAsync(connection, transaction, parent, own, token)
-                : LoadChildrenAsync(connection, transaction, parent, token),
+            (connection, transaction, token) => folder switch
+            {
+                null => LoadChildrenAsync(connection, transaction, parent, token),
+                DatabaseObjectKind.Index => LoadIndexesAsync(connection, transaction, parent, token),
+                DatabaseObjectKind.Trigger => LoadTriggersAsync(connection, transaction, parent, token),
+                { } own => LoadFolderAsync(connection, transaction, parent, own, token),
+            },
             cancellationToken).ConfigureAwait(false);
         if (loaded.IsFailure)
         {
@@ -111,19 +115,17 @@ public abstract class RelationalMetadataProvider : IMetadataProvider
     protected virtual bool HasFolder(RelationalObjectId? container, DatabaseObjectKind kind) =>
         kind is DatabaseObjectKind.Index or DatabaseObjectKind.Trigger && container is { Kind: DatabaseObjectKind.Schema, Parts.Count: 1 };
 
-    /// <summary>The objects of a folder of <paramref name="kind"/>. Called only when <see cref="HasFolder"/> is true.</summary>
+    /// <summary>
+    /// The objects of a folder of <paramref name="kind"/>, other than indexes and triggers. Called only when <see cref="HasFolder"/>
+    /// is true.
+    /// </summary>
     protected virtual Task<Result<IReadOnlyList<DatabaseObject>>> LoadFolderAsync(
         DbConnection connection,
         DbTransaction? transaction,
         RelationalObjectId? container,
         DatabaseObjectKind kind,
         CancellationToken cancellationToken) =>
-        kind switch
-        {
-            DatabaseObjectKind.Index => LoadIndexesAsync(connection, transaction, container, cancellationToken),
-            DatabaseObjectKind.Trigger => LoadTriggersAsync(connection, transaction, container, cancellationToken),
-            _ => Task.FromResult(Result<IReadOnlyList<DatabaseObject>>.Success([])),
-        };
+        Task.FromResult(Result<IReadOnlyList<DatabaseObject>>.Success([]));
 
     /// <summary>
     /// The triggers of every table of <paramref name="container"/>, the same ones listed under each table, built with
@@ -152,6 +154,48 @@ public abstract class RelationalMetadataProvider : IMetadataProvider
         DbTransaction? transaction,
         RelationalObjectId id,
         CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The indexes, constraints and triggers of a table, in this order, with the foreign keys marked. Every query gives the name of the
+    /// object in its first column and takes the same parameters.
+    /// </summary>
+    /// <param name="connection">Open connection of the session.</param>
+    /// <param name="transaction">Transaction of the session, if any.</param>
+    /// <param name="table">The table.</param>
+    /// <param name="schema">Its schema, or null in a database without schemas.</param>
+    /// <param name="queries">The four queries of the dialect.</param>
+    /// <param name="name">Reads the name, as the dialect needs.</param>
+    /// <param name="cancellationToken">Cancellation.</param>
+    /// <param name="parameters">Parameters of the queries.</param>
+    protected async Task<List<DatabaseObject>> LoadTablePartsAsync(
+        DbConnection connection,
+        DbTransaction? transaction,
+        RelationalObjectId table,
+        string? schema,
+        TablePartQueries queries,
+        Func<DbDataReader, string> name,
+        CancellationToken cancellationToken,
+        params (string Name, object? Value)[] parameters)
+    {
+        ArgumentNullException.ThrowIfNull(table);
+        ArgumentNullException.ThrowIfNull(queries);
+        Task<List<string>> NamesAsync(string sql) => QueryAsync(connection, transaction, sql, name, cancellationToken, parameters);
+
+        var items = new List<DatabaseObject>();
+        items.AddRange((await NamesAsync(queries.Indexes).ConfigureAwait(false)).Select(n => IndexNode(table, n, schema)));
+        items.AddRange((await NamesAsync(queries.Constraints).ConfigureAwait(false))
+            .Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Constraint, [.. table.Parts, n]), n, table, schema)));
+        MarkForeignKeys(items, await NamesAsync(queries.ForeignKeys).ConfigureAwait(false));
+        items.AddRange((await NamesAsync(queries.Triggers).ConfigureAwait(false)).Select(n => TriggerNode(table, n, schema)));
+        return items;
+    }
+
+    /// <summary>Queries that list the parts of one table by name.</summary>
+    /// <param name="Indexes">Indexes.</param>
+    /// <param name="Constraints">Constraints, foreign keys included.</param>
+    /// <param name="ForeignKeys">Which constraints are foreign keys.</param>
+    /// <param name="Triggers">Triggers.</param>
+    protected sealed record TablePartQueries(string Indexes, string Constraints, string ForeignKeys, string Triggers);
 
     /// <summary>Says which of the constraints in <paramref name="items"/> are foreign keys, so the explorer shows them apart.</summary>
     protected static void MarkForeignKeys(List<DatabaseObject> items, IEnumerable<string> names)
@@ -247,11 +291,10 @@ public abstract class RelationalMetadataProvider : IMetadataProvider
     }
 
     /// <summary>Reads a nullable string column.</summary>
-    protected static string? NullableString(DbDataReader reader, int ordinal)
-    {
-        ArgumentNullException.ThrowIfNull(reader);
-        return reader.IsDBNull(ordinal) ? null : Convert.ToString(reader.GetValue(ordinal), CultureInfo.InvariantCulture);
-    }
+    protected static string? NullableString(DbDataReader reader, int ordinal) => CatalogValue.Text(reader, ordinal);
+
+    /// <summary>Reads a nullable integer column of any numeric width.</summary>
+    protected static int? Number(DbDataReader reader, int ordinal) => CatalogValue.Number(reader, ordinal);
 
     // Catalog reads change nothing, so one that lost the connection runs again on a new one; a user's command never does.
     private static async Task<Result<T>> ReadAsync<T>(

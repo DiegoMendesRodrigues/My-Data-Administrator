@@ -1,3 +1,5 @@
+using MyDataAdministrator.Connectors.Common;
+
 namespace MyDataAdministrator.Connectors.MongoDb;
 
 /// <summary>Object IDs of the explorer: <c>catalog/db</c> and <c>table/db/collection</c>, parts percent-encoded.</summary>
@@ -23,30 +25,9 @@ internal static class MongoDbObjectId
         return true;
     }
 
-    public static bool TryParseDatabase(string id, out string database)
-    {
-        database = string.Empty;
-        var parts = id.Split('/');
-        if (parts is not ["catalog", var db] || db.Length == 0)
-        {
-            return false;
-        }
+    public static bool TryParseDatabase(string id, out string database) =>
+        ObjectPath.TryParse(id, "catalog", out database);
 
-        database = Uri.UnescapeDataString(db);
-        return true;
-    }
-
-    public static bool TryParseCollection(string id, out string database, out string collection)
-    {
-        database = collection = string.Empty;
-        var parts = id.Split('/');
-        if (parts is not ["table", var db, var coll] || db.Length == 0 || coll.Length == 0)
-        {
-            return false;
-        }
-
-        database = Uri.UnescapeDataString(db);
-        collection = Uri.UnescapeDataString(coll);
-        return true;
-    }
+    public static bool TryParseCollection(string id, out string database, out string collection) =>
+        ObjectPath.TryParse(id, "table", out database, out collection);
 }

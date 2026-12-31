@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
+using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.Application.Contracts.Schema;
 
@@ -16,14 +18,24 @@ internal enum Match
 /// <summary>Normalization that makes the same thing written in different ways compare equal (aliases of types, defaults, expressions).</summary>
 internal static partial class SchemaNormalizer
 {
-    /// <summary>The schemas each dialect treats as its default; a table in one of them matches a table without a schema.</summary>
-    public static string Schema(string? schema) =>
-        schema is null || schema.Equals("public", StringComparison.OrdinalIgnoreCase) || schema.Equals("dbo", StringComparison.OrdinalIgnoreCase)
-            || schema.Equals("main", StringComparison.OrdinalIgnoreCase)
-            ? string.Empty
-            : schema.ToLowerInvariant();
+    /// <summary>
+    /// A table in the default schema of its dialect matches a table without a schema, or in the default one of another dialect. In the
+    /// other dialects the same name is a schema like any other: a PostgreSQL schema called <c>main</c> is not <c>public</c>.
+    /// </summary>
+    public static string Schema(string dialect, string? schema)
+    {
+        var name = schema?.ToLowerInvariant();
+        var isDefault = name is null || name == dialect switch
+        {
+            "postgresql" => "public",
+            "sqlserver" => "dbo",
+            "sqlite" or "duckdb" => "main",
+            _ => null,
+        };
+        return isDefault ? string.Empty : name!;
+    }
 
-    public static string TableKey(string? schema, string name) => Schema(schema) + "|" + name.ToLowerInvariant();
+    public static string TableKey(string dialect, string? schema, string name) => Schema(dialect, schema) + "|" + name.ToLowerInvariant();
 
     /// <summary>A type of the same dialect, without display widths of the integer types and with spaces collapsed.</summary>
     public static string NativeType(string type)
@@ -51,7 +63,10 @@ internal static partial class SchemaNormalizer
             : Match.Different;
     }
 
-    /// <summary>Whether going from <paramref name="current"/> to <paramref name="desired"/> keeps every value (a wider type).</summary>
+    /// <summary>
+    /// Whether going from <paramref name="current"/> to <paramref name="desired"/> keeps every value (a wider type). In doubt it does
+    /// not: the change is then shown as one that may lose data.
+    /// </summary>
     public static bool Widens(SchemaColumn desired, SchemaColumn current)
     {
         if (desired.PortableType is not { } to || current.PortableType is not { } from)
@@ -59,20 +74,89 @@ internal static partial class SchemaNormalizer
             return false;
         }
 
-        if (to == from)
+        var (toName, toDigits) = NameOf(desired.NativeType);
+        var (fromName, fromDigits) = NameOf(current.NativeType);
+        if (IntegerRange(fromName, desired: false) is { } values)
         {
-            return to switch
+            if (IntegerRange(toName, desired: true) is { } range)
             {
-                AdminColumnType.Text or AdminColumnType.Binary => desired.Length is null || (current.Length is { } was && desired.Length >= was),
-                AdminColumnType.Decimal => (desired.Precision ?? 0) - (desired.Scale ?? 0) >= (current.Precision ?? 0) - (current.Scale ?? 0)
-                    && (desired.Scale ?? 0) >= (current.Scale ?? 0),
-                _ => true,
-            };
+                return range.Min <= values.Min && range.Max >= values.Max;
+            }
+
+            // The digits of the largest value: 10 for an integer, 19 for a bigint.
+            return to == AdminColumnType.Decimal
+                && (desired.Precision is not { } digits || digits - (desired.Scale ?? 0) >= values.Max.ToString(CultureInfo.InvariantCulture).Length);
         }
 
-        return (from, to) is (AdminColumnType.Integer, AdminColumnType.BigInteger) or (AdminColumnType.Integer or AdminColumnType.BigInteger, AdminColumnType.Decimal)
-            or (AdminColumnType.Date, AdminColumnType.DateTime) or (AdminColumnType.DateTime, AdminColumnType.DateTimeOffset);
+        if (to != from)
+        {
+            return (from, to) is (AdminColumnType.Date, AdminColumnType.DateTime) or (AdminColumnType.DateTime, AdminColumnType.DateTimeOffset);
+        }
+
+        return to switch
+        {
+            AdminColumnType.Text => FitsLength(desired.Length, current.Length) && Capacity(toName) >= Capacity(fromName)
+                && (!fromName.StartsWith('n') || toName.StartsWith('n')),
+            AdminColumnType.Binary => FitsLength(desired.Length, current.Length) && Capacity(toName) >= Capacity(fromName),
+
+            // Without a precision a decimal takes any number.
+            AdminColumnType.Decimal => desired.Precision is null
+                || (current.Precision is { } precision && desired.Precision - (desired.Scale ?? 0) >= precision - (current.Scale ?? 0)
+                    && (desired.Scale ?? 0) >= (current.Scale ?? 0)),
+
+            // "float" has 4 bytes in some databases and 8 in others.
+            AdminColumnType.Double => toName is "double" or "double precision" or "float8" or "binary_double"
+                || fromName is "real" or "float4" or "binary_float",
+            AdminColumnType.DateTime or AdminColumnType.DateTimeOffset => toName != "smalldatetime"
+                && (toDigits is { } kept ? kept >= (fromDigits ?? 6) : fromDigits is null),
+            _ => true,
+        };
     }
+
+    private static bool FitsLength(int? desired, int? current) => desired is null || (current is { } was && desired >= was);
+
+    // The name of a type without its arguments, and the first of them.
+    private static (string Name, int? First) NameOf(string type)
+    {
+        var text = NativeType(type);
+        var open = text.IndexOf('(', StringComparison.Ordinal);
+        var close = text.IndexOf(')', StringComparison.Ordinal);
+        if (open < 0 || close < open)
+        {
+            return (text, null);
+        }
+
+        var first = text[(open + 1)..close].Split(',')[0];
+        return (
+            Spaces().Replace(text[..open] + " " + text[(close + 1)..], " ").Trim(),
+            int.TryParse(first, NumberStyles.None, CultureInfo.InvariantCulture, out var number) ? number : null);
+    }
+
+    // A tinyint goes from 0 to 255 in SQL Server and from -128 to 127 in MySQL: each side takes the more careful reading.
+    private static (decimal Min, decimal Max)? IntegerRange(string name, bool desired) => name switch
+    {
+        "tinyint" => desired ? (0, 127) : (-128, 255),
+        "smallint" or "int2" or "smallserial" => (short.MinValue, short.MaxValue),
+        "mediumint" => (-8_388_608, 8_388_607),
+        "int" or "integer" or "int4" or "serial" => (int.MinValue, int.MaxValue),
+        "bigint" or "int8" or "bigserial" => (long.MinValue, long.MaxValue),
+        "tinyint unsigned" => (0, byte.MaxValue),
+        "smallint unsigned" => (0, ushort.MaxValue),
+        "mediumint unsigned" => (0, 16_777_215),
+        "int unsigned" or "integer unsigned" => (0, uint.MaxValue),
+        "bigint unsigned" => (0, ulong.MaxValue),
+        _ => null,
+    };
+
+    // The types without a length that only differ by how much they hold; "text" and "blob" are the 64 KiB ones only in MySQL,
+    // where the larger ones exist.
+    private static int Capacity(string name) => name switch
+    {
+        "tinytext" or "tinyblob" => 0,
+        "mediumtext" or "mediumblob" => 2,
+        "longtext" or "longblob" => 3,
+        _ => 1,
+    };
 
     public static Match Default(SchemaColumn desired, SchemaColumn current, bool sameDialect)
     {
@@ -100,75 +184,23 @@ internal static partial class SchemaNormalizer
             return null;
         }
 
-        text = StripParentheses(text);
+        text = SqlParentheses.StripOuter(text);
         text = Cast().Replace(text, string.Empty);
         if (text.Length > 1 && (text[0] == 'N' || text[0] == 'n') && text[1] == '\'')
         {
             text = text[1..];
         }
 
-        return StripParentheses(LowerOutsideQuotes(Spaces().Replace(text, " ")));
+        return SqlParentheses.StripOuter(LowerOutsideQuotes(Spaces().Replace(text, " ")));
     }
 
     /// <summary>An expression of a check without spaces, redundant parentheses or case (outside quotes).</summary>
-    public static string Expression(string expression)
-    {
-        var text = LowerOutsideQuotes(Cast().Replace(expression, string.Empty));
-        var builder = new StringBuilder();
-        var quoted = false;
-        foreach (var ch in text)
-        {
-            if (ch == '\'')
-            {
-                quoted = !quoted;
-            }
-
-            if (quoted || !(char.IsWhiteSpace(ch) || ch is '(' or ')' or '[' or ']' or '"' or '`'))
-            {
-                builder.Append(ch);
-            }
-        }
-
-        return builder.ToString();
-    }
+    public static string Expression(string expression) => CheckExpression.Canonical(Cast().Replace(expression, string.Empty));
 
     public static string Action(string action) =>
         string.IsNullOrWhiteSpace(action) || action.Trim().Equals("RESTRICT", StringComparison.OrdinalIgnoreCase)
             ? "NO ACTION"
             : action.Trim().ToUpperInvariant();
-
-    private static string StripParentheses(string text)
-    {
-        while (text.Length > 1 && text[0] == '(' && text[^1] == ')' && Balanced(text[1..^1]))
-        {
-            text = text[1..^1].Trim();
-        }
-
-        return text;
-    }
-
-    private static bool Balanced(string text)
-    {
-        var depth = 0;
-        var quoted = false;
-        foreach (var ch in text)
-        {
-            if (ch == '\'')
-            {
-                quoted = !quoted;
-            }
-            else if (!quoted && ch == '(')
-            {
-                depth++;
-            }
-            else if (!quoted && ch == ')' && --depth < 0)
-            {
-                return false;
-            }
-        }
-
-        return depth == 0 && !quoted;
-    }
 
     private static string LowerOutsideQuotes(string text)
     {

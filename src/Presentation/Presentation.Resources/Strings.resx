@@ -315,9 +315,6 @@
   <data name="EditorClearSecret" xml:space="preserve">
     <value>Remover a senha salva</value>
   </data>
-  <data name="PropertyName" xml:space="preserve">
-    <value>Nome</value>
-  </data>
   <data name="NavHistory" xml:space="preserve">
     <value>Histórico</value>
   </data>
@@ -567,9 +564,6 @@
   <data name="BrowseOpIsNotNull" xml:space="preserve">
     <value>não é nulo</value>
   </data>
-  <data name="ExportButton" xml:space="preserve">
-    <value>Exportar...</value>
-  </data>
   <data name="ExportHeader" xml:space="preserve">
     <value>Cabeçalho</value>
   </data>
@@ -665,9 +659,6 @@
   </data>
   <data name="EditSummaryInsert" xml:space="preserve">
     <value>Inserir linha: {0}</value>
-  </data>
-  <data name="EditSummaryDelete" xml:space="preserve">
-    <value>Excluir linha {0}</value>
   </data>
   <data name="EditApplied" xml:space="preserve">
     <value>{0} alteração(ões) aplicada(s).</value>
@@ -1379,9 +1370,6 @@
   </data>
   <data name="ContextNoSession" xml:space="preserve">
     <value>Sem sessão ativa</value>
-  </data>
-  <data name="ContextEnvironment" xml:space="preserve">
-    <value>Ambiente</value>
   </data>
   <data name="StatusPosition" xml:space="preserve">
     <value>Lin {0}, Col {1}</value>
@@ -5863,6 +5851,9 @@ Restaurar substitui os dados atuais.</value>
   </data>
   <data name="GitFindingNotRead" xml:space="preserve">
     <value>Não verificado</value>
+  </data>
+  <data name="GitFindingMessage" xml:space="preserve">
+    <value>mensagem do commit</value>
   </data>
   <data name="GitFindingMore" xml:space="preserve">
     <value>e mais {0} achados</value>

@@ -111,8 +111,7 @@ internal sealed class MySqlFamilySchemaReader(MySqlFamilyProvider provider) : Ad
                     warnings.Add(new("schema.computed_column", "A generated column is read as an ordinary column, without its expression.", $"{table}.{c.Column}"));
                 }
 
-                var portable = SchemaTypes.Map(c.Type);
-                tableColumns.Add(new SchemaColumn(c.Column, c.Type, portable.Type, portable.Length, portable.Precision, portable.Scale, c.Nullable,
+                tableColumns.Add(SchemaTypes.Column(c.Column, c.Type, c.Nullable,
                     DefaultOf(c.Default, c.Extra, c.DataType, mariaDb), c.Extra.Contains("auto_increment", StringComparison.OrdinalIgnoreCase)));
             }
 

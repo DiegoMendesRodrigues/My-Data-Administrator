@@ -13,9 +13,8 @@ public sealed record DocumentChangeRequest(Guid SessionId, string ObjectId, Docu
 
 /// <summary>What a document change will do, before the user confirms.</summary>
 /// <param name="Fields">Fields written or removed, with the value before and after.</param>
-/// <param name="Destructive">Whether it removes a document.</param>
 /// <param name="Confirmation">The question to answer; its token goes back with the same change.</param>
-public sealed record DocumentPreviewDto(IReadOnlyList<DocumentFieldChange> Fields, bool Destructive, ConfirmationRequestDto Confirmation);
+public sealed record DocumentPreviewDto(IReadOnlyList<DocumentFieldChange> Fields, ConfirmationRequestDto Confirmation);
 
 /// <summary>A change of one key on an open session.</summary>
 /// <param name="SessionId">Open session.</param>

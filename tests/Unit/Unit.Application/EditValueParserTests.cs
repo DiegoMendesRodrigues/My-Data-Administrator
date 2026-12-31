@@ -124,4 +124,38 @@ public sealed class EditValueParserTests
     [InlineData(BrowseValueKind.DateTime, "31/12/2026")]
     public void AValueOutOfTheRangeOrOfTheFormat_IsRefused(BrowseValueKind kind, string text) =>
         Assert.Equal("edit.value_invalid", EditValueParser.Parse(kind, text).Error!.Code);
+
+    // Rounding in silence would store another number: what a decimal cannot hold is refused.
+    [Theory]
+    [InlineData("12345678901234567890123456789.55")]
+    [InlineData("0.12345678901234567890123456789012")]
+    [InlineData("1e-30")]
+    public void ADecimalWithMoreDigitsThanItCanHold_IsRefused_NotRounded(string text) =>
+        Assert.Equal("edit.value_invalid", EditValueParser.Parse(BrowseValueKind.Decimal, text).Error?.Code);
+
+    // What a floating point column exports: the digits past the 28th decimal place are noise, not the number.
+    [Fact]
+    public void FloatingPointNoise_IsAcceptedByADecimalColumn() =>
+        Assert.Equal(0.0000000000000001110223024625m, EditValueParser.Parse(BrowseValueKind.Decimal, "1.1102230246251565E-16", "NUMERIC(10,2)").Value);
+
+    [Theory]
+    [InlineData("0.0000", 0)]
+    [InlineData("1e3", 1000)]
+    [InlineData("000000000000000000000000000000000000007", 7)]
+    [InlineData("7.000000000000000000000000000000000000", 7)]
+    public void ADecimalWhoseExtraDigitsAreZeros_IsAccepted(string text, int expected) =>
+        Assert.Equal((decimal)expected, EditValueParser.Parse(BrowseValueKind.Decimal, text).Value);
+
+    [Theory]
+    [InlineData("1e-30", 1e-30)]
+    [InlineData("1.7976931348623157E+308", double.MaxValue)]
+    [InlineData("-2.5e300", -2.5e300)]
+    public void AnApproximateColumn_TakesWhatADecimalCannotHold(string text, double expected) =>
+        Assert.Equal(expected, EditValueParser.Parse(BrowseValueKind.Decimal, text, "double precision").Value);
+
+    [Theory]
+    [InlineData("NaN")]
+    [InlineData("1e999")]
+    public void AnApproximateColumn_StillRefusesWhatIsNotANumber(string text) =>
+        Assert.Equal("edit.value_invalid", EditValueParser.Parse(BrowseValueKind.Decimal, text, "float").Error?.Code);
 }

@@ -26,7 +26,7 @@ public sealed partial class FirebirdAccessControl : IAccessControlProvider
         Scopes: [PrincipalScopes.User, PrincipalScopes.DatabaseRole]);
 
     /// <inheritdoc />
-    public DatabaseCommand BuildPrincipalsCommand() => Read("""
+    public DatabaseCommand BuildPrincipalsCommand() => DatabaseCommand.Read("""
         SELECT TRIM(u.SEC$USER_NAME) AS "name", CASE WHEN u.SEC$ACTIVE THEN 1 ELSE 0 END AS "can_login",
                CASE WHEN u.SEC$ADMIN OR u.SEC$USER_NAME = 'SYSDBA' THEN 1 ELSE 0 END AS "superuser", 0 AS "create_db", 0 AS "create_role",
                0 AS "replication", 1 AS "inherit", CAST(NULL AS INTEGER) AS "connection_limit", CAST(NULL AS VARCHAR(40)) AS "valid_until",
@@ -41,7 +41,7 @@ public sealed partial class FirebirdAccessControl : IAccessControlProvider
         """);
 
     /// <inheritdoc />
-    public DatabaseCommand BuildMembershipsCommand() => Read("""
+    public DatabaseCommand BuildMembershipsCommand() => DatabaseCommand.Read("""
         SELECT TRIM(p.RDB$RELATION_NAME) AS "role_name", TRIM(p.RDB$USER) AS "member_name",
                CASE WHEN COALESCE(p.RDB$GRANT_OPTION, 0) > 0 THEN 1 ELSE 0 END AS "admin_option", 'database_role' AS "scope"
         FROM RDB$USER_PRIVILEGES p WHERE p.RDB$PRIVILEGE = 'M' ORDER BY 1, 2
@@ -138,7 +138,7 @@ public sealed partial class FirebirdAccessControl : IAccessControlProvider
         return steps;
     }
 
-    private static string Quote(string name) => "\"" + name.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
+    private static string Quote(string name) => SqlIdentifier.DoubleQuoted(name);
 
     private static string Literal(string text) => "'" + text.Replace("'", "''", StringComparison.Ordinal) + "'";
 
@@ -148,8 +148,6 @@ public sealed partial class FirebirdAccessControl : IAccessControlProvider
         _ when !AccessScript.IsName(change.Object) => null,
         _ => $" ON TABLE {Quote(change.Object!)}",
     };
-
-    private static DatabaseCommand Read(string text) => new(text, new Dictionary<string, object?>(), null, true);
 
     [GeneratedRegex("^[A-Za-z][A-Za-z0-9_$]{0,62}$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex Regular();

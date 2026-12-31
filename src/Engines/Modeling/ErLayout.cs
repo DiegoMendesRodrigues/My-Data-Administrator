@@ -193,19 +193,23 @@ internal static class ErLayout
 
         var position = new Dictionary<int, double>();
         var layerOf = new Dictionary<int, int>();
-        void Record()
+        void Record(List<int> layer)
         {
-            for (var l = 0; l < layers.Length; l++)
+            for (var i = 0; i < layer.Count; i++)
             {
-                for (var i = 0; i < layers[l].Count; i++)
-                {
-                    position[layers[l][i]] = i;
-                    layerOf[layers[l][i]] = l;
-                }
+                position[layer[i]] = i;
             }
         }
 
-        Record();
+        for (var l = 0; l < layers.Length; l++)
+        {
+            Record(layers[l]);
+            foreach (var table in layers[l])
+            {
+                layerOf[table] = l;
+            }
+        }
+
         for (var sweep = 0; sweep < Sweeps; sweep++)
         {
             var forward = sweep % 2 == 0;
@@ -221,7 +225,7 @@ internal static class ErLayout
                 var sorted = current.OrderBy(t => weights[t]).ThenBy(t => t).ToList();
                 current.Clear();
                 current.AddRange(sorted);
-                Record();
+                Record(current);
             }
         }
     }

@@ -88,17 +88,8 @@ internal sealed partial class DuplicateConnectionUseCase(
         return copy.ToDto();
     }
 
-    private async Task DeleteCopiesAsync(IEnumerable<SecretReference?> copies, ConnectionId id)
-    {
-        foreach (var secret in copies.OfType<SecretReference>())
-        {
-            var deleted = await secrets.DeleteAsync(secret, CancellationToken.None).ConfigureAwait(false);
-            if (deleted.IsFailure)
-            {
-                LogOrphanSecret(logger, id, deleted.Error.Code);
-            }
-        }
-    }
+    private Task DeleteCopiesAsync(IEnumerable<SecretReference?> copies, ConnectionId id) =>
+        secrets.DeleteUnusedAsync(copies.OfType<SecretReference>(), code => LogOrphanSecret(logger, id, code));
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Connection profile {SourceId} duplicated as {ConnectionId}")]
     private static partial void LogDuplicated(ILogger logger, ConnectionId sourceId, ConnectionId connectionId);

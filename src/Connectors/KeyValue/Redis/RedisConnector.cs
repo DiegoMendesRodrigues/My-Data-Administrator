@@ -112,7 +112,7 @@ public class RedisConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.KeyEdit, CapabilityState.Partial,
                     "One key at a time, confirmed; text, hash, list, set, sorted set and stream entries and groups; binary values as hexadecimal; modules are not edited."),
                 new(CapabilityKeys.ContainerAdmin, CapabilityState.Partial, "Only emptying a logical database (FLUSHDB), on a single server."),
-                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote).Where(c => c.Key is not (CapabilityKeys.KeyEdit or CapabilityKeys.ContainerAdmin)),
+                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote, CapabilityKeys.KeyEdit, CapabilityKeys.ContainerAdmin),
             ]);
     }
 }

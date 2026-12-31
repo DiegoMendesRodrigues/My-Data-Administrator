@@ -8,11 +8,7 @@ namespace MyDataAdministrator.Application.Abstractions.Sql;
 /// <see cref="Start"/> up to here, so a caret right after the <c>;</c>, or in the white space and comments
 /// that follow, still picks this statement.
 /// </param>
-public readonly record struct SqlStatementSpan(int Start, int Length, int ExtentEnd)
-{
-    /// <summary>Offset just after the statement text.</summary>
-    public int End => Start + Length;
-}
+public readonly record struct SqlStatementSpan(int Start, int Length, int ExtentEnd);
 
 /// <summary>The statements of a text.</summary>
 /// <param name="Statements">The statements in order; empty ones (only white space or comments) are not listed.</param>

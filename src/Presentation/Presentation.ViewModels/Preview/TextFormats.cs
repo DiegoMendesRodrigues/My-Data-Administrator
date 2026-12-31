@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Globalization;
 using System.Text;
 using System.Text.Encodings.Web;
@@ -54,14 +55,14 @@ public static class TextFormats
         try
         {
             using var document = JsonDocument.Parse(text);
-            using var buffer = new MemoryStream();
+            var buffer = new ArrayBufferWriter<byte>(text.Length);
             using (var writer = new Utf8JsonWriter(buffer, new JsonWriterOptions { Indented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }))
             {
                 // WriteTo copies the raw text of each number, so no digit is lost.
                 document.RootElement.WriteTo(writer);
             }
 
-            return Encoding.UTF8.GetString(buffer.ToArray());
+            return Encoding.UTF8.GetString(buffer.WrittenSpan);
         }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException or ArgumentException)
         {
@@ -119,10 +120,17 @@ public static class TextFormats
         for (var line = 0; line < shown.Length; line += 16)
         {
             var row = shown[line..Math.Min(line + 16, shown.Length)];
-            result.Append(line.ToString("X8", CultureInfo.InvariantCulture)).Append("  ");
+            result.Append(CultureInfo.InvariantCulture, $"{line:X8}  ");
             for (var i = 0; i < 16; i++)
             {
-                result.Append(i < row.Length ? row[i].ToString("X2", CultureInfo.InvariantCulture) : "  ").Append(' ');
+                if (i < row.Length)
+                {
+                    result.Append(CultureInfo.InvariantCulture, $"{row[i]:X2} ");
+                }
+                else
+                {
+                    result.Append("   ");
+                }
             }
 
             result.Append(' ');

@@ -30,7 +30,7 @@ internal sealed class GitHubApiClient : IGitHostingClient, IDisposable
         };
         _http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("MyDataAdministrator", "1.0"));
         _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
-        _http.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
+        _http.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2026-03-10");
     }
 
     /// <summary>Default TLS validation and the proxy of the system; no redirects and no cookies.</summary>
@@ -78,9 +78,6 @@ internal sealed class GitHubApiClient : IGitHostingClient, IDisposable
 
         return new HostedRepositoryListDto(all, Truncated: true);
     }
-
-    public Task<Result<HostedRepositoryDto>> GetAsync(ReadOnlyMemory<char> token, string fullName, CancellationToken cancellationToken) =>
-        SendAsync(HttpMethod.Get, Path(fullName), token, null, Required, cancellationToken);
 
     public Task<Result<HostedRepositoryDto>> CreateAsync(
         ReadOnlyMemory<char> token, string? organization, string name, string description, bool isPrivate, CancellationToken cancellationToken) =>
@@ -162,17 +159,28 @@ internal sealed class GitHubApiClient : IGitHostingClient, IDisposable
             request.Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
         }
 
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return Result<T>.Cancelled();
+        }
+
+        // Once a change was sent, only an answer of the server says that it was not made.
+        var isWrite = method != HttpMethod.Get;
         try
         {
             using var response = await _http.SendAsync(request, cancellationToken).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)
             {
-                return FromStatus(response);
+                return isWrite && (int)response.StatusCode >= 500 ? ResultUnknown : FromStatus(response);
             }
 
             var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
             using var document = JsonDocument.Parse(response.StatusCode == HttpStatusCode.NoContent || bytes.Length == 0 ? "{}"u8.ToArray() : bytes);
             return read(document.RootElement);
+        }
+        catch (Exception ex) when (isWrite && IsUnknown(ex))
+        {
+            return ResultUnknown;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -191,6 +199,19 @@ internal sealed class GitHubApiClient : IGitHostingClient, IDisposable
             return new Error("githost.bad_response", "GitHub answered in an unexpected format.", ErrorCategory.Provider);
         }
     }
+
+    private static Error ResultUnknown { get; } = new(
+        "githost.result_unknown", "GitHub did not confirm the change; it may have been made. Check it on GitHub before trying again.",
+        ErrorCategory.Network);
+
+    // A connection that was never made carried nothing.
+    private static bool IsUnknown(Exception ex) => ex switch
+    {
+        HttpRequestException http => http.HttpRequestError is not (HttpRequestError.NameResolutionError or HttpRequestError.ConnectionError
+            or HttpRequestError.SecureConnectionError or HttpRequestError.ProxyTunnelError),
+        OperationCanceledException or IOException or JsonException or InvalidDataException or InvalidOperationException => true,
+        _ => false,
+    };
 
     private static Error FromStatus(HttpResponseMessage response)
     {

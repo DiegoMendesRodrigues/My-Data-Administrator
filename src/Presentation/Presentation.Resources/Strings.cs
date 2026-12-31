@@ -320,9 +320,6 @@ public static class Strings
     /// <summary>Remover a senha salva</summary>
     public static string EditorClearSecret => Get(nameof(EditorClearSecret));
 
-    /// <summary>Nome</summary>
-    public static string PropertyName => Get(nameof(PropertyName));
-
     /// <summary>Histórico</summary>
     public static string NavHistory => Get(nameof(NavHistory));
 
@@ -816,9 +813,6 @@ public static class Strings
     /// <summary>Insert row: {0}</summary>
     public static string EditSummaryInsert => Get(nameof(EditSummaryInsert));
 
-    /// <summary>Delete row {0}</summary>
-    public static string EditSummaryDelete => Get(nameof(EditSummaryDelete));
-
     /// <summary>{0} change(s) applied.</summary>
     public static string EditApplied => Get(nameof(EditApplied));
 
@@ -839,9 +833,6 @@ public static class Strings
 
     /// <summary>Excel (XLSX)</summary>
     public static string ExportFilterXlsx => Get(nameof(ExportFilterXlsx));
-
-    /// <summary>Export...</summary>
-    public static string ExportButton => Get(nameof(ExportButton));
 
     /// <summary>Header</summary>
     public static string ExportHeader => Get(nameof(ExportHeader));
@@ -1545,9 +1536,6 @@ public static class Strings
 
     /// <summary>Sem sessão ativa</summary>
     public static string ContextNoSession => Get(nameof(ContextNoSession));
-
-    /// <summary>Ambiente</summary>
-    public static string ContextEnvironment => Get(nameof(ContextEnvironment));
 
     /// <summary>Lin {0}, Col {1}</summary>
     public static string StatusPosition => Get(nameof(StatusPosition));
@@ -6035,6 +6023,9 @@ public static class Strings
 
     /// <summary>Not checked</summary>
     public static string GitFindingNotRead => Get(nameof(GitFindingNotRead));
+
+    /// <summary>commit message</summary>
+    public static string GitFindingMessage => Get(nameof(GitFindingMessage));
 
     /// <summary>and {0} more findings</summary>
     public static string GitFindingMore => Get(nameof(GitFindingMore));

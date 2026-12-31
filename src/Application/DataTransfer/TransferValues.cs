@@ -18,8 +18,22 @@ internal static class TransferValues
     /// <summary>The error code of a spatial value, which is not copied between databases.</summary>
     public const string SpatialCode = "transfer.spatial_unsupported";
 
-    /// <summary>Converts <paramref name="value"/> for a column of <paramref name="kind"/>; the error code is set on failure.</summary>
-    public static (object? Value, string? ErrorCode) Convert(object? value, BrowseValueKind kind)
+    /// <summary>The error code of a value the driver of the source could not read.</summary>
+    public const string UnreadableCode = "transfer.value_unreadable";
+
+    /// <summary>
+    /// Whether the value is the <c>&lt;type name&gt;</c> a connector gives for what its driver could not read. Text columns are left
+    /// out, as they may hold such a text, and so is XML, which is longer than one opening tag.
+    /// </summary>
+    public static bool IsUnreadable(object? value, BrowseValueKind sourceKind) =>
+        sourceKind != BrowseValueKind.Text && value is string { Length: > 2 } text && text[0] == '<' && text[^1] == '>'
+        && text.AsSpan(1, text.Length - 2).IndexOfAny('<', '>', '/') < 0;
+
+    /// <summary>
+    /// Converts <paramref name="value"/> for a column of <paramref name="kind"/> and <paramref name="dataType"/>; the error code is
+    /// set on failure.
+    /// </summary>
+    public static (object? Value, string? ErrorCode) Convert(object? value, BrowseValueKind kind, string? dataType = null)
     {
         if (value is null or DBNull)
         {
@@ -49,8 +63,11 @@ internal static class TransferValues
                 return value switch
                 {
                     decimal => (value, null),
+
+                    // As it is: a decimal holds neither the smallest nor the largest numbers of a floating point column.
+                    double or float when EditValueParser.IsApproximate(dataType) => (value, null),
                     sbyte or byte or short or ushort or int or uint or long => (System.Convert.ToDecimal(value, CultureInfo.InvariantCulture), null),
-                    _ => Parse(kind, value),
+                    _ => Parse(kind, value, dataType),
                 };
             case BrowseValueKind.Boolean:
                 return value switch
@@ -84,9 +101,9 @@ internal static class TransferValues
     /// <summary>Whether the text is MySQL's zero date, with or without a time.</summary>
     internal static bool IsZeroDate(string text) => text.StartsWith("0000-00-00", StringComparison.Ordinal);
 
-    private static (object? Value, string? ErrorCode) Parse(BrowseValueKind kind, object value)
+    private static (object? Value, string? ErrorCode) Parse(BrowseValueKind kind, object value, string? dataType = null)
     {
-        var parsed = EditValueParser.Parse(kind, Text(value));
+        var parsed = EditValueParser.Parse(kind, Text(value), dataType);
         return parsed.IsSuccess ? (parsed.Value, null) : (null, InvalidCode);
     }
 

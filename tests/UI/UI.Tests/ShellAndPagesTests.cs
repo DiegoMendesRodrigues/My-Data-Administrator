@@ -8,6 +8,7 @@ using MyDataAdministrator.Presentation.ViewModels;
 using MyDataAdministrator.Presentation.ViewModels.History;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
+using MyDataAdministrator.TestSupport;
 
 namespace MyDataAdministrator.UI.Tests;
 
@@ -240,13 +241,8 @@ public sealed class ShellAndPagesTests
     [Fact]
     public void Shortcuts_EveryMenuGestureRefersToAFunction()
     {
-        var root = new DirectoryInfo(AppContext.BaseDirectory);
-        while (!File.Exists(Path.Combine(root.FullName, "MyDataAdministrator.sln")))
-        {
-            root = root.Parent!;
-        }
-
-        var window = File.ReadAllText(Path.Combine(root.FullName, "src", "Presentation", "Presentation.Controls", "Views", "MainWindow.axaml"));
+        var root = RepositoryFolder.Find();
+        var window = File.ReadAllText(Path.Combine(root, "src", "Presentation", "Presentation.Controls", "Views", "MainWindow.axaml"));
         var shown = System.Text.RegularExpressions.Regex.Matches(window, @"Shortcuts\.Keys\[(\w+)\]").Select(m => m.Groups[1].Value).Distinct();
         var listed = ShortcutRegistry.All.Select(c => c.Id).ToHashSet();
 
@@ -255,7 +251,7 @@ public sealed class ShellAndPagesTests
 
         // The context menus: a text Tag names the function whose keys the item shows, and a written gesture is a known one.
         var menus = string.Concat(Directory
-            .EnumerateFiles(Path.Combine(root.FullName, "src", "Presentation", "Presentation.Controls", "Views"), "*.axaml")
+            .EnumerateFiles(Path.Combine(root, "src", "Presentation", "Presentation.Controls", "Views"), "*.axaml")
             .Select(File.ReadAllText));
         var tags = System.Text.RegularExpressions.Regex.Matches(menus, "<MenuItem\\b[^>]*?\\bTag=\"(\\w+)\"").Select(m => m.Groups[1].Value).ToList();
         var gestures = System.Text.RegularExpressions.Regex.Matches(menus, "\\bInputGesture=\"([^{\"]+)\"").Select(m => m.Groups[1].Value).ToList();

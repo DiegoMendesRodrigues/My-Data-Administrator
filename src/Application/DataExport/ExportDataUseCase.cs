@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Export;
 using MyDataAdministrator.Application.Abstractions.Sessions;
@@ -131,7 +130,7 @@ internal sealed class ExportDataUseCase(
                 return Error.Validation("export.requires_single_read", "Only one read statement can be exported.");
             }
 
-            command = new DatabaseCommand(sql, new Dictionary<string, object?>(), null, true);
+            command = DatabaseCommand.Read(sql);
         }
 
         command = command with { TimeoutSeconds = limits.MaxCommandTimeoutSeconds };
@@ -173,7 +172,6 @@ internal sealed class ExportDataUseCase(
         }
 
         using var file = new AtomicFile(request.FilePath);
-        var started = Stopwatch.GetTimestamp();
         try
         {
             long bytes;
@@ -207,7 +205,7 @@ internal sealed class ExportDataUseCase(
                     sink.Warnings = writer.Warnings;
                     if (sink.LimitReached && writer.RowCapacity is { } capacity && sink.Rows >= capacity)
                     {
-                        sink.Warnings = [.. sink.Warnings, new ExportWarningDto(string.Empty, "format_row_limit", 1, sink.Rows)];
+                        sink.Warnings = [.. sink.Warnings, new ExportWarningDto(string.Empty, "format_row_limit", 1)];
                     }
                 }
 
@@ -217,7 +215,7 @@ internal sealed class ExportDataUseCase(
 
             file.Commit(request.Overwrite);
             progress?.Report(new OperationProgress("completed", sink.Rows, null, null));
-            return new ExportReportDto(sink.Rows, sink.LimitReached, bytes, (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds, sink.Warnings);
+            return new ExportReportDto(sink.Rows, sink.LimitReached, bytes, sink.Warnings);
         }
         catch (IOException ex)
         {

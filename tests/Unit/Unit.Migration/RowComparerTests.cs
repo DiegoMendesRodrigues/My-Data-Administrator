@@ -122,4 +122,25 @@ public sealed class RowComparerTests
         Assert.True(comparison.IsOnlyInSource(Hash("c", null).Key));
         Assert.False(comparison.IsOnlyInSource(Hash("a", 1).Key));
     }
+
+    [Fact]
+    public void NumbersThatADecimalCannotHold_AreNotRoundedIntoEquality()
+    {
+        Assert.False(Equal(Rule(BrowseValueKind.Decimal), "12345678901234567890123456789.1", "12345678901234567890123456789.2"));
+        Assert.False(Equal(Rule(BrowseValueKind.Decimal), 1e-30, 2e-30));
+        Assert.False(Equal(Rule(BrowseValueKind.Decimal), 1e-30, 0m));
+        Assert.True(Equal(Rule(BrowseValueKind.Decimal), "12345678901234567890123456789.10", "12345678901234567890123456789.1"));
+        Assert.True(Equal(Rule(BrowseValueKind.Decimal), 1e300, "1E+300"));
+        Assert.True(Equal(Rule(BrowseValueKind.Decimal), 1e-30, "0.0000000000000000000000000000010"));
+    }
+
+    [Fact]
+    public void KeysThatDifferPastTheDigitsOfADecimal_AreTwoRows()
+    {
+        var comparison = Comparer.Create([Rule(BrowseValueKind.Decimal, key: true)], "oracle", "oracle", new DataCompareOptions(), 0);
+        Assert.True(comparison.TryHash(["12345678901234567890123456789012345671"], true, out var one, out _));
+        Assert.True(comparison.TryHash(["12345678901234567890123456789012345672"], true, out var two, out _));
+
+        Assert.NotEqual(one.Key, two.Key);
+    }
 }

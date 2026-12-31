@@ -1,49 +1,19 @@
-using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Abstractions;
 using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
-using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
 
 namespace MyDataAdministrator.IntegrationTests.Persistence;
 
 /// <summary>The route of a connection and the trusted server keys in the local database (ADR-MDA-088).</summary>
-public sealed class NetworkRoutePersistenceTests : IDisposable
+public sealed class NetworkRoutePersistenceTests() : LocalDatabaseTestBase(22)
 {
-    private readonly string _directory = Path.Combine(Path.GetTempPath(), "mda-tests", Guid.NewGuid().ToString("N"));
-
-    private static CancellationToken Ct => TestContext.Current.CancellationToken;
-
-    public void Dispose()
-    {
-        SqliteConnection.ClearAllPools();
-        if (Directory.Exists(_directory))
-        {
-            TestFolder.Delete(_directory);
-        }
-    }
-
-    private async Task<ServiceProvider> BuildAsync()
-    {
-        var services = new ServiceCollection()
-            .AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance)
-            .AddSingleton(typeof(ILogger<>), typeof(Logger<>))
-            .AddSingleton(TimeProvider.System)
-            .AddMdaPersistence(new LocalStorageOptions(Path.Combine(_directory, "mda.db")))
-            .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
-        await using var scope = services.CreateAsyncScope();
-        Assert.True((await scope.ServiceProvider.GetRequiredService<LocalDatabaseInitializer>().InitializeAsync(Ct)).IsSuccess);
-        return services;
-    }
-
     [Fact]
     public async Task TheRouteComesBackAsSaved_AndARemovedRouteStaysRemoved()
     {
-        await using var services = await BuildAsync();
+        await using var services = await CreateAsync();
         var route = NetworkRoute.Create(
-            NetworkRouteKind.Ssh, "bastion", 2222, "deploy", SshAuthKind.PrivateKey, Path.Combine(_directory, "key"),
+            NetworkRouteKind.Ssh, "bastion", 2222, "deploy", SshAuthKind.PrivateKey, Path.Combine(Folder, "key"),
             new SecretReference("memory", Guid.NewGuid().ToString()),
             new ProxyHop(ProxyHopKind.Http, "proxy", 3128, "p", new SecretReference("memory", Guid.NewGuid().ToString()))).Value;
         var profile = ConnectionProfile.Create(
@@ -76,7 +46,7 @@ public sealed class NetworkRoutePersistenceTests : IDisposable
     [Fact]
     public async Task ATrustedKeyIsNeverReplaced_OnlyRemoved()
     {
-        await using var services = await BuildAsync();
+        await using var services = await CreateAsync();
         await using var scope = services.CreateAsyncScope();
         var hosts = scope.ServiceProvider.GetRequiredService<ISshKnownHostRepository>();
         var key = new SshKnownHost("bastion", 22, "ssh-ed25519", "first", DateTimeOffset.UnixEpoch);

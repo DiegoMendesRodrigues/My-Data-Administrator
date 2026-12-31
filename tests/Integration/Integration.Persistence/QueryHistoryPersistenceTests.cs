@@ -6,12 +6,10 @@ using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Time.Testing;
 using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Audit;
 using MyDataAdministrator.Domain.Common;
-using MyDataAdministrator.Domain.Connections;
 using MyDataAdministrator.Domain.Editor;
 using MyDataAdministrator.Domain.Queries;
 using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
@@ -19,48 +17,13 @@ using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
 namespace MyDataAdministrator.IntegrationTests.Persistence;
 
 /// <summary>SQL history and preferences in the local database (ADR-MDA-006, DADS §14.3).</summary>
-public sealed class QueryHistoryPersistenceTests : IDisposable
+public sealed class QueryHistoryPersistenceTests() : LocalDatabaseTestBase(20)
 {
     private const string TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffffffZ";
 
-    private readonly string _directory = Path.Combine(Path.GetTempPath(), "mda-tests", Guid.NewGuid().ToString("N"));
-    private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 12, 20, 12, 0, 0, TimeSpan.Zero));
-
-    private string DatabasePath => Path.Combine(_directory, "mda.db");
-
-    private static CancellationToken Ct => TestContext.Current.CancellationToken;
-
-    public void Dispose()
-    {
-        SqliteConnection.ClearAllPools();
-        if (Directory.Exists(_directory))
-        {
-            TestFolder.Delete(_directory);
-        }
-    }
-
-    private async Task<ServiceProvider> CreateAsync(ILoggerFactory? loggers = null)
-    {
-        var services = new ServiceCollection()
-            .AddSingleton<ILoggerFactory>(loggers ?? NullLoggerFactory.Instance)
-            .AddSingleton(typeof(ILogger<>), typeof(Logger<>))
-            .AddSingleton<TimeProvider>(_time)
-            .AddMdaPersistence(new LocalStorageOptions(DatabasePath))
-            .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
-        await using var scope = services.CreateAsyncScope();
-        var initialized = await scope.ServiceProvider.GetRequiredService<LocalDatabaseInitializer>().InitializeAsync(Ct);
-        Assert.True(initialized.IsSuccess);
-        return services;
-    }
-
     private QueryHistoryEntry Entry(ConnectionId? connection = null, DateTimeOffset? at = null, string? text = "select 1") =>
         new(Guid.NewGuid(), connection, "sqlite", text, "ABC123", false, 1, QueryOutcome.Succeeded, 12, 3, null,
-            at ?? _time.GetUtcNow());
-
-    private ConnectionProfile NewProfile() =>
-        ConnectionProfile.Create(
-            "Sales", new ConnectorId("sqlite"), EnvironmentKind.Test, AuthenticationKind.None,
-            "db.local", null, null, null, readOnly: false, requireTls: true, 15, _time.GetUtcNow()).Value;
+            at ?? Time.GetUtcNow());
 
     [Fact]
     public async Task Repository_RoundTripsEntriesNewestFirst()
@@ -68,7 +31,7 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
         using var services = await CreateAsync();
         await using var scope = services.CreateAsyncScope();
         var repo = scope.ServiceProvider.GetRequiredService<IQueryHistoryRepository>();
-        var older = Entry(at: _time.GetUtcNow().AddMinutes(-5), text: null);
+        var older = Entry(at: Time.GetUtcNow().AddMinutes(-5), text: null);
         var newer = Entry();
 
         Assert.True((await repo.AddAsync(older, Ct)).IsSuccess);
@@ -126,7 +89,7 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
         using var services = await CreateAsync();
         await using var scope = services.CreateAsyncScope();
         var repo = scope.ServiceProvider.GetRequiredService<IQueryHistoryRepository>();
-        var now = _time.GetUtcNow();
+        var now = Time.GetUtcNow();
         var expired = Entry(at: now.AddDays(-91));
         var recent = Enumerable.Range(0, 5).Select(i => Entry(at: now.AddHours(-i))).ToArray();
         foreach (var entry in recent.Append(expired))
@@ -160,7 +123,7 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
         var services = new ServiceCollection()
             .AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance)
             .AddSingleton(typeof(ILogger<>), typeof(Logger<>))
-            .AddSingleton<TimeProvider>(_time)
+            .AddSingleton<TimeProvider>(Time)
             .AddMdaPersistence(new LocalStorageOptions(DatabasePath))
             .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
         using (services)
@@ -168,7 +131,7 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
             await using (var old = services.CreateAsyncScope())
             {
                 var db = old.ServiceProvider.GetRequiredService<MdaDbContext>();
-                Directory.CreateDirectory(_directory);
+                Directory.CreateDirectory(Folder);
                 await db.GetService<IMigrator>().MigrateAsync("20261219190809_AddConnectionGroups", Ct);
                 Assert.Contains("20261220120553_AddQueryHistoryAndPreferences", await db.Database.GetPendingMigrationsAsync(Ct));
                 // The current model has columns the old schema lacks, so the profile goes in as raw SQL.
@@ -182,7 +145,7 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
             var initialized = await upgrade.ServiceProvider.GetRequiredService<LocalDatabaseInitializer>().InitializeAsync(Ct);
 
             Assert.True(initialized.IsSuccess);
-            Assert.Single(Directory.GetFiles(_directory, "*.bak"));
+            Assert.Single(Directory.GetFiles(Folder, "*.bak"));
             Assert.Single((await upgrade.ServiceProvider.GetRequiredService<IConnectionProfileRepository>().ListAsync(Ct)).Value);
             Assert.True((await upgrade.ServiceProvider.GetRequiredService<IQueryHistoryRepository>().AddAsync(Entry(), Ct)).IsSuccess);
         }
@@ -209,7 +172,7 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
         log.Commands.Clear();
 
         Assert.True((await repo.AddAsync(Entry(), Ct)).IsSuccess);
-        var removed = (await repo.PurgeAsync(_time.GetUtcNow().AddDays(-90), 10_000, Ct)).Value;
+        var removed = (await repo.PurgeAsync(Time.GetUtcNow().AddDays(-90), 10_000, Ct)).Value;
         var first = (await repo.ListAsync(null, 0, 50, Ct)).Value;
         Assert.True((await repo.ListAsync(new ConnectionId(Guid.NewGuid()), 0, 50, Ct)).IsSuccess);
 
@@ -298,7 +261,7 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
             "VALUES ($id, 'sqlite', 'select 1', 'H', 0, 1, 'Succeeded', 1, $at)";
         var id = command.Parameters.Add("$id", SqliteType.Text);
         var at = command.Parameters.Add("$at", SqliteType.Text);
-        var start = _time.GetUtcNow().AddMinutes(-count);
+        var start = Time.GetUtcNow().AddMinutes(-count);
         for (var i = 0; i < count; i++)
         {
             id.Value = Guid.NewGuid().ToString("D");
@@ -310,7 +273,7 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
     }
 
     private EditorDraft Draft(ConnectionId connection, int order, string? text = "select 1", string? path = null) =>
-        new(Guid.NewGuid(), connection, "sqlite", $"tab {order}", path, text, 2, order, _time.GetUtcNow());
+        new(Guid.NewGuid(), connection, "sqlite", $"tab {order}", path, text, 2, order, Time.GetUtcNow());
 
     [Fact]
     public async Task EditorDrafts_ReplaceAddsUpdatesAndRemoves_AndListsInOrder()
@@ -332,7 +295,7 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
         Assert.Equal([c.Id, a.Id], listed.Select(d => d.Id));
         Assert.Equal("select 3", listed[0].SqlText);
         Assert.Equal(2, listed[0].CaretOffset);
-        Assert.Equal(_time.GetUtcNow(), listed[0].UpdatedAtUtc);
+        Assert.Equal(Time.GetUtcNow(), listed[0].UpdatedAtUtc);
     }
 
     [Fact]
@@ -385,8 +348,8 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
         using var services = await CreateAsync();
         await using var scope = services.CreateAsyncScope();
         var repo = scope.ServiceProvider.GetRequiredService<IAuditRepository>();
-        var older = Audit(null, _time.GetUtcNow().AddMinutes(-5));
-        var newer = Audit(null, _time.GetUtcNow());
+        var older = Audit(null, Time.GetUtcNow().AddMinutes(-5));
+        var newer = Audit(null, Time.GetUtcNow());
 
         Assert.True((await repo.AddAsync(older, Ct)).IsSuccess);
         Assert.True((await repo.AddAsync(newer, Ct)).IsSuccess);
@@ -396,7 +359,7 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
         Assert.Equal("ORDERS", listed[0].Target);
         Assert.Equal(AuditOutcome.Succeeded, listed[0].Outcome);
         Assert.Equal(newer.CorrelationId, listed[0].CorrelationId);
-        Assert.Equal(_time.GetUtcNow(), listed[0].OccurredAtUtc);
+        Assert.Equal(Time.GetUtcNow(), listed[0].OccurredAtUtc);
     }
 
     [Fact]
@@ -408,8 +371,8 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
         var profile = NewProfile();
         Assert.True((await profiles.AddAsync(profile, Ct)).IsSuccess);
         var repo = scope.ServiceProvider.GetRequiredService<IAuditRepository>();
-        await repo.AddAsync(Audit(profile.Id, _time.GetUtcNow()), Ct);
-        await repo.AddAsync(Audit(null, _time.GetUtcNow().AddMinutes(-1)) with { Operation = "admin.table.drop", Outcome = AuditOutcome.Blocked }, Ct);
+        await repo.AddAsync(Audit(profile.Id, Time.GetUtcNow()), Ct);
+        await repo.AddAsync(Audit(null, Time.GetUtcNow().AddMinutes(-1)) with { Operation = "admin.table.drop", Outcome = AuditOutcome.Blocked }, Ct);
 
         Assert.Single((await repo.ListAsync(profile.Id, null, null, 0, 10, Ct)).Value);
         Assert.Single((await repo.ListAsync(null, AuditOutcome.Blocked, null, 0, 10, Ct)).Value);
@@ -427,7 +390,7 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
         var profile = NewProfile();
         Assert.True((await profiles.AddAsync(profile, Ct)).IsSuccess);
         var repo = scope.ServiceProvider.GetRequiredService<IAuditRepository>();
-        await repo.AddAsync(Audit(profile.Id, _time.GetUtcNow()), Ct);
+        await repo.AddAsync(Audit(profile.Id, Time.GetUtcNow()), Ct);
 
         Assert.True((await profiles.DeleteAsync(profile.Id, Ct)).IsSuccess);
 
@@ -441,13 +404,13 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
         using var services = await CreateAsync();
         await using var scope = services.CreateAsyncScope();
         var repo = scope.ServiceProvider.GetRequiredService<IAuditRepository>();
-        await repo.AddAsync(Audit(null, _time.GetUtcNow().AddDays(-200)), Ct);
+        await repo.AddAsync(Audit(null, Time.GetUtcNow().AddDays(-200)), Ct);
         for (var i = 0; i < 5; i++)
         {
-            await repo.AddAsync(Audit(null, _time.GetUtcNow().AddMinutes(-i)), Ct);
+            await repo.AddAsync(Audit(null, Time.GetUtcNow().AddMinutes(-i)), Ct);
         }
 
-        var purged = await repo.PurgeAsync(_time.GetUtcNow().AddDays(-7), 3, Ct);
+        var purged = await repo.PurgeAsync(Time.GetUtcNow().AddDays(-7), 3, Ct);
 
         Assert.Equal(1 + 2, purged.Value);
         Assert.Equal(3, (await repo.ListAsync(null, null, null, 0, 10, Ct)).Value.Count);

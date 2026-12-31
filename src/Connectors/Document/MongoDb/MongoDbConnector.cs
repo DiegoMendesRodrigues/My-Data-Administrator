@@ -130,8 +130,8 @@ public class MongoDbConnector : IDatabaseConnector, ICapabilityProvider
                         ? "Databases, collections, views and validators; no time series or capped options."
                         : "Databases and collections; FerretDB has no views or validators (ADR-MDA-097)."),
                 new(CapabilityKeys.IndexAdmin, CapabilityState.Partial, "Indexes are created and removed; to change one, remove it and create it again."),
-                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote).Where(c =>
-                    c.Key is not (CapabilityKeys.DocumentEdit or CapabilityKeys.ContainerAdmin or CapabilityKeys.IndexAdmin)),
+                .. ReadOnlyCapabilities.Unsupported(
+                    ReadOnlyNote, CapabilityKeys.DocumentEdit, CapabilityKeys.ContainerAdmin, CapabilityKeys.IndexAdmin),
             ]);
     }
 }

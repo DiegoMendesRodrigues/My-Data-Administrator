@@ -11,10 +11,10 @@ internal static class Wire
     public const int BatchBytes = 512 * 1024;
 
     // parent -> host
-    public const byte Hello = 1, Open = 2, Close = 3, Begin = 4, Commit = 5, Rollback = 6, Exec = 7, Cancel = 8, Ping = 9, Schema = 10;
+    public const byte Hello = 1, Open = 2, Close = 3, Begin = 4, Commit = 5, Rollback = 6, Exec = 7, Cancel = 8, Schema = 10;
 
     // host -> parent
-    public const byte HelloOk = 101, Ok = 102, Fail = 103, ResultStart = 104, Rows = 105, ResultEnd = 106, Done = 107, Pong = 108, Heartbeat = 109;
+    public const byte HelloOk = 101, Ok = 102, Fail = 103, ResultStart = 104, Rows = 105, ResultEnd = 106, Done = 107, Heartbeat = 109;
 
     // Exec modes
     public const byte ModeReader = 1, ModeNonQuery = 2, ModeScalar = 3;
