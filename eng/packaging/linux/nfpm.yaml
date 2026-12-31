@@ -1,0 +1,37 @@
+# ADR-MDA-007: DEB and RPM. Built by build.sh, which sets VERSION.
+name: mydataadministrator
+arch: amd64
+version: ${VERSION}
+maintainer: My Data Administrator project <support@mydataadministrator.aplicativoia.online>
+description: Database administration, SQL development and data analysis.
+homepage: https://mydataadministrator.aplicativoia.online
+license: Apache-2.0
+section: database
+contents:
+  - src: artifacts/publish/linux-x64/
+    dst: /opt/my-data-administrator
+    type: tree
+  - src: /opt/my-data-administrator/MyDataAdministrator
+    dst: /usr/bin/mydataadministrator
+    type: symlink
+  - src: eng/packaging/linux/mydataadministrator.desktop
+    dst: /usr/share/applications/mydataadministrator.desktop
+  - src: src/Presentation/Presentation.Controls/Assets/Logo/logotipo_proposta_4_256x256.png
+    dst: /usr/share/icons/hicolor/256x256/apps/mydataadministrator.png
+overrides:
+  deb:
+    depends:
+      - libsecret-tools
+      - "libicu76 | libicu74 | libicu72 | libicu70 | libicu67"
+      - libfontconfig1
+      - libx11-6
+      - libice6
+      - libsm6
+  rpm:
+    depends:
+      - libsecret
+      - libicu
+      - fontconfig
+      - libX11
+      - libICE
+      - libSM

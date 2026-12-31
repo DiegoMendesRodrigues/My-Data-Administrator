@@ -1,0 +1,214 @@
+name: Release
+
+# ADR-MDA-007: packages for Windows and Linux. A pull request that changes the packaging builds and installs them without
+# publishing anything; only a version tag publishes the release.
+on:
+  push:
+    tags: ['v*.*.*']
+  pull_request:
+    paths:
+      - 'eng/**'
+      - '.github/workflows/release.yml'
+      - 'Directory.Build.props'
+      - 'Directory.Packages.props'
+      - 'src/Desktop/**'
+      - 'src/Hosts/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  CI: true
+
+jobs:
+  manual-images:
+    name: Manual screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - run: dotnet restore MyDataAdministrator.sln --locked-mode
+      - run: dotnet build MyDataAdministrator.sln -c Release --no-restore
+      - run: bash .github/scripts/generate-manual-screenshots.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: manual-images
+          path: artifacts/manual-img
+          if-no-files-found: error
+
+  windows:
+    name: Windows packages
+    needs: manual-images
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: manual-images
+          path: artifacts/manual-img
+
+      - name: Publish
+        shell: pwsh
+        run: ./eng/release/publish.ps1 -Rid win-x64 -Sbom
+
+      - name: Publishing kept the lock files
+        run: git diff --exit-code -- '*packages.lock.json'
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe -OutFile innosetup.exe
+          $hash = (Get-FileHash innosetup.exe -Algorithm SHA256).Hash
+          if ($hash -ne '8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0') { throw "Unexpected Inno Setup: $hash" }
+          Start-Process ./innosetup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/ALLUSERS' -Wait
+
+      - name: Build the packages
+        shell: pwsh
+        run: |
+          $iscc = Get-ChildItem "$env:ProgramFiles*\Inno Setup 7\ISCC.exe" | Select-Object -First 1
+          ./eng/packaging/windows/build.ps1 -InnoCompiler $iscc.FullName
+          Copy-Item artifacts/sbom/*.json artifacts/packages/
+
+      - name: Install, update and uninstall
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem artifacts/packages/*-setup.exe).FullName
+          $target = "$env:RUNNER_TEMP\mda"
+          function Invoke-Checked($file, $arguments) {
+            $p = Start-Process $file -ArgumentList $arguments -Wait -PassThru -RedirectStandardOutput "$env:RUNNER_TEMP\out.txt"
+            Get-Content "$env:RUNNER_TEMP\out.txt"
+            if ($p.ExitCode -ne 0) { throw "$file ended with $($p.ExitCode)" }
+          }
+          1..2 | ForEach-Object {
+            Invoke-Checked $setup @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', "/DIR=$target")
+            Invoke-Checked "$target\MyDataAdministrator.exe" @('--check-installation')
+          }
+          $data = "$env:LOCALAPPDATA\MyDataAdministrator"
+          New-Item -ItemType Directory -Force $data | Out-Null
+          Set-Content "$data\keep.txt" 'user data'
+          Invoke-Checked "$target\unins000.exe" @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART')
+          Start-Sleep -Seconds 10
+          if (Test-Path "$target\MyDataAdministrator.exe") { throw 'Uninstall left the application' }
+          if (-not (Test-Path "$data\keep.txt")) { throw 'Uninstall removed the user data' }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages-windows
+          path: artifacts/packages
+          if-no-files-found: error
+
+  linux:
+    name: Linux packages
+    needs: manual-images
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: manual-images
+          path: artifacts/manual-img
+
+      - name: Publish
+        shell: pwsh
+        run: ./eng/release/publish.ps1 -Rid linux-x64 -Sbom
+
+      - name: Publishing kept the lock files
+        run: git diff --exit-code -- '*packages.lock.json'
+
+      - name: Build the packages
+        run: |
+          bash eng/packaging/linux/build.sh
+          cp artifacts/sbom/*.json artifacts/packages/
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages-linux
+          path: artifacts/packages
+          if-no-files-found: error
+
+  linux-install:
+    name: Install on ${{ matrix.image }}
+    needs: linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['debian:12', 'ubuntu:24.04', 'fedora:42']
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages-linux
+          path: packages
+      - name: Install and check
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: |
+          case "$IMAGE" in
+            fedora:*) script='dnf install -y /p/*.rpm' ;;
+            *) script='apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y /p/*.deb' ;;
+          esac
+          docker run --rm -v "$PWD/packages:/p:ro" "$IMAGE" sh -c "$script && mydataadministrator --check-installation"
+      - name: AppImage and tarball
+        if: matrix.image == 'ubuntu:24.04'
+        run: |
+          docker run --rm -v "$PWD/packages:/p:ro" "$IMAGE" sh -c "apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y libicu74 libfontconfig1 && cp /p/*.AppImage /tmp/app && chmod +x /tmp/app && /tmp/app --appimage-extract-and-run --check-installation && tar -xzf /p/*.tar.gz -C /tmp && /tmp/MyDataAdministrator-*/MyDataAdministrator --check-installation"
+        env:
+          IMAGE: ${{ matrix.image }}
+
+  release:
+    name: Publish the release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, linux-install]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: packages-*
+          path: release
+          merge-multiple: true
+      - name: Check the version and write the checksums
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)"
+          test "$TAG" = "v$version"
+          cd release
+          sha256sum * > SHA256SUMS
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-checksums: release/SHA256SUMS
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" release/* --verify-tag --title "My Data Administrator ${TAG#v}" --notes-file "docs/release/${TAG#v}.md"

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=My Data Administrator
+Comment=Database administration, SQL development and data analysis
+Exec=mydataadministrator
+Icon=mydataadministrator
+Terminal=false
+Categories=Development;Database;
+StartupWMClass=MyDataAdministrator
