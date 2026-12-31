@@ -2,7 +2,7 @@
 
 Como instalar o My Data Administrator **0.9.0** no Windows 11 e no Linux.
 
-Os instaladores ficam na [página de versões](https://github.com/DiegoMendesRodrigues/My-Data-Administrator/releases/latest). Eles não são assinados e o aplicativo não está na Microsoft Store. Também é possível compilar a partir do código.
+Os instaladores ficam na [página de versões](https://github.com/DiegoMendesRodrigues/My-Data-Administrator/releases/latest). Eles não são assinados. A versão da [Microsoft Store](https://apps.microsoft.com/detail/9P3MJMSP6B92) depende da certificação da Microsoft; nela, desinstalar o aplicativo apaga também os dados locais. Também é possível compilar a partir do código.
 
 ## Instalar pelo pacote
 
