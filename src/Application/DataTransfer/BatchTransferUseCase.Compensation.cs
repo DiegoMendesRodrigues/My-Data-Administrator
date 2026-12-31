@@ -33,10 +33,11 @@ internal sealed partial class BatchTransferUseCase
             return UnitOutcome.Failed(before.IsCancelled ? Error.Cancelled : before.Error!);
         }
 
-        // Written before anything is created: if the process dies, the next start says which tables to check.
+        // Written before anything is created: if the process dies, the next start says which tables to check, also the ones that
+        // were already there and may have received rows.
         var record = new TransferUnit(
             Guid.NewGuid(), target.Context.ConnectionId, target.Context.DatabaseOrCatalog,
-            [.. unit.Where(i => i.Creates.Count > 0).Select(i => i.Table.Key)], timeProvider.GetUtcNow());
+            [.. unit.Select(i => i.Table.Key)], timeProvider.GetUtcNow());
         var noted = await leftovers.AddAsync(record, cancellationToken);
         if (noted.IsFailure)
         {
@@ -114,7 +115,7 @@ internal sealed partial class BatchTransferUseCase
                 failure = await RunAllAsync(target, unit.SelectMany(i => i.ForeignKeys).Where(k => k.Late).Select(k => k.Statement), cancellationToken);
             }
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException)
         {
             failure = Error.Cancelled;
         }
@@ -138,7 +139,11 @@ internal sealed partial class BatchTransferUseCase
         }
 
         progress?.Report(new OperationProgress(unit[0].Table.Target.Name, null, null, "undo"));
-        var left = await CompensateAsync(target, analysis, unit, created, committed, assessment);
+        var left = (await CompensateAsync(target, analysis, unit, created, committed, assessment)).ToList();
+
+        // Nothing drops a table that was already there, so the rows it was given stay. Said as undone, they would be copied again.
+        left.AddRange(unit.Where((item, i) => item.Creates.Count == 0 && committed[i] > 0)
+            .Select(item => $"{item.Table.Key} (it keeps the {committed[IndexOf(unit, item)]} rows copied)"));
         if (unanswered)
         {
             return new UnitOutcome(BatchUnitStatus.Unknown, 0, failure);
@@ -338,7 +343,7 @@ internal sealed partial class BatchTransferUseCase
                 }
             }
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException)
         {
             return [];
         }

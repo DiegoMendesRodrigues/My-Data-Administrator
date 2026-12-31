@@ -206,7 +206,7 @@ internal sealed class TransferTableUseCase(
                 {
                     outcome = await ApplyAsync(source, target, request, targetColumns.Value, mapped, analysis, transactional, progress, linked.Token);
                 }
-                catch (OperationCanceledException) when (linked.IsCancellationRequested)
+                catch (OperationCanceledException)
                 {
                     outcome = Result<TransferReportDto>.Cancelled();
                 }
@@ -419,6 +419,7 @@ internal sealed class TransferTableUseCase(
         new TransferReportDto(applied, sink.Read, inserted, transactional, code, message, failedRow, stopwatch.ElapsedMilliseconds, analysis, null)
         {
             RowsSkipped = sink.Skipped,
+            ZeroDates = sink.ZeroDates,
         };
 
     // Reads only the key columns of the target and keeps their hashes: 16 bytes each, never the values.

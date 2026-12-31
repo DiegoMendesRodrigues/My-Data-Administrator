@@ -341,8 +341,8 @@ internal sealed class SyncTableDataUseCase(
                                     continue;
                                 }
 
-                                var (value, code) = TransferValues.Convert(source![i], target.Compared[i].Kind);
-                                if (code is not null)
+                                var (value, code) = TransferValues.Convert(source![i], target.Compared[i].Kind, target.Compared[i].DataType);
+                                if (code is not null || TransferValues.IsUnreadable(source[i], sides.Source.Compared[i].Kind))
                                 {
                                     return answer(SyncDataStatus.Failed, $"A value does not fit the column {names[i]}. Nothing was kept.", null, null);
                                 }

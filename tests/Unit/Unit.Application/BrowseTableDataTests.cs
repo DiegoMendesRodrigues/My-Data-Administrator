@@ -122,7 +122,18 @@ public sealed class BrowseTableDataTests
     [InlineData("int", BrowseValueKind.Integer)]
     [InlineData("bigint", BrowseValueKind.Integer)]
     [InlineData("varchar(20)", BrowseValueKind.Text)]
-    public void SpatialTypes_AreNotReadAsNumbersOrText(string type, BrowseValueKind expected) =>
+    [InlineData("enum('interno','externo')", BrowseValueKind.Text)]
+    [InlineData("set('date','boolean')", BrowseValueKind.Text)]
+    [InlineData("BINARY_DOUBLE", BrowseValueKind.Decimal)]
+    [InlineData("BINARY_FLOAT", BrowseValueKind.Decimal)]
+    [InlineData("varbinary(16)", BrowseValueKind.Binary)]
+    [InlineData("NUMBER(10,2)", BrowseValueKind.Decimal)]
+    [InlineData("NUMBER", BrowseValueKind.Decimal)]
+    [InlineData("interval day to second", BrowseValueKind.Other)]
+    [InlineData("tinyint(1)", BrowseValueKind.Boolean)]
+    [InlineData("tinyint(4)", BrowseValueKind.Integer)]
+    [InlineData("", BrowseValueKind.Other)]
+    public void TheKindOfAColumn_ComesFromItsType(string type, BrowseValueKind expected) =>
         Assert.Equal(expected, BrowseTableDataUseCase.KindOf(Column("c", type)));
 
     [Fact]

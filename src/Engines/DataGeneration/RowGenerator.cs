@@ -22,7 +22,7 @@ internal sealed class RowGeneratorFactory : IRowGeneratorFactory
 /// <summary>
 /// Writes the rows of one table. Each column and each reference has its own random sequence, seeded from the seed, the table and
 /// the name, so that changing one column leaves the others as they were. Values that may not repeat carry the row number, so that
-/// nothing about the rows already written is kept in memory.
+/// nothing about the rows already written is kept in memory, except the keys that may not repeat together.
 /// </summary>
 internal sealed class RowGenerator : IRowGenerator
 {
@@ -36,6 +36,7 @@ internal sealed class RowGenerator : IRowGenerator
     private readonly IReadOnlyList<IReadOnlyList<object?>>?[] _keys;
     private readonly bool[] _empty;
     private readonly List<IReadOnlyList<object?>> _selfKeys = [];
+    private readonly HashSet<string> _combined = new(StringComparer.Ordinal);
     private int _selfReference = -1;
     private IReadOnlyList<int> _selfColumns = [];
     private long _row;
@@ -227,7 +228,9 @@ internal sealed class RowGenerator : IRowGenerator
                 values.AddRange(_recipe.References[r].Columns.Select(c => row[c]));
             }
 
-            if (!_recipe.UsedCombinations.Contains(CombinationOf(values)))
+            // A table written in rounds starts the walk again: what an earlier round took is not taken twice.
+            var combination = CombinationOf(values);
+            if (!_recipe.UsedCombinations.Contains(combination) && _combined.Add(combination))
             {
                 return true;
             }

@@ -81,13 +81,24 @@ internal sealed class ProjectRepository(MdaDbContext db, TimeProvider time) : IP
     public async Task<Result<Unit>> SetTrustedConfigurationAsync(Guid projectId, string? hash, CancellationToken cancellationToken)
     {
         var id = projectId.ToString("D");
-        await db.GitTrusts.Where(x => x.ProjectId == id).ExecuteDeleteAsync(cancellationToken);
+        var record = await db.GitTrusts.FirstOrDefaultAsync(x => x.ProjectId == id, cancellationToken);
         if (hash is null)
         {
-            return Result.Success();
+            if (record is not null)
+            {
+                db.GitTrusts.Remove(record);
+            }
+        }
+        else if (record is null)
+        {
+            db.GitTrusts.Add(new GitTrustRecord { ProjectId = id, ConfigHash = hash, ApprovedAtUtc = UtcText.Format(time.GetUtcNow()) });
+        }
+        else
+        {
+            record.ConfigHash = hash;
+            record.ApprovedAtUtc = UtcText.Format(time.GetUtcNow());
         }
 
-        db.GitTrusts.Add(new GitTrustRecord { ProjectId = id, ConfigHash = hash, ApprovedAtUtc = UtcText.Format(time.GetUtcNow()) });
         return await db.TrySaveAsync(Failed, cancellationToken);
     }
 }

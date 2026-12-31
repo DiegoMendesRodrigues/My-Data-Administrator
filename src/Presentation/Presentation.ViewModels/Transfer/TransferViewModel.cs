@@ -422,6 +422,11 @@ public sealed partial class TransferViewModel : PageViewModel
                 TransferExistingRows.Replace => Strings.Format(Strings.TransferDoneReplaced, report.RowsDeleted, report.RowsInserted, report.ElapsedMilliseconds),
                 _ => Strings.Format(Strings.TransferDone, report.RowsInserted, report.ElapsedMilliseconds),
             };
+            if (report.ZeroDates > 0)
+            {
+                done += " " + Strings.Format(Strings.CompareCopyZeroDates, report.ZeroDates);
+            }
+
             ForgetAnalysis();
             ShowStatus(done, error: false);
             UserNotices.Post(false, Status);

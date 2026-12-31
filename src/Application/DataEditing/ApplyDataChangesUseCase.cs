@@ -118,7 +118,7 @@ internal sealed class ApplyDataChangesUseCase(
             {
                 outcome = await RunAsync(handle, request, transactional, linked.Token);
             }
-            catch (OperationCanceledException) when (linked.IsCancellationRequested)
+            catch (OperationCanceledException)
             {
                 outcome = Result<DataChangesResultDto>.Cancelled();
             }
@@ -365,7 +365,7 @@ internal sealed class ApplyDataChangesUseCase(
                 return Error.Validation("edit.value_too_large", "A value is larger than 16 MiB.");
             }
 
-            var parsed = cell.Bytes is null ? EditValueParser.Parse(column.Kind, cell.Text)
+            var parsed = cell.Bytes is null ? EditValueParser.Parse(column.Kind, cell.Text, column.DataType)
                 : column.Kind == BrowseValueKind.Binary ? Result<object?>.Success(cell.Bytes)
                 : Error.Validation("edit.value_invalid", "A value does not fit the type of its column.");
             if (parsed.IsFailure)

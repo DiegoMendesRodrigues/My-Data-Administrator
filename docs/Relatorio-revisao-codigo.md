@@ -257,3 +257,77 @@ Todas as correções têm teste. O do PostgreSQL precisa de servidor e **ainda n
 - `dotnet build MyDataAdministrator.sln -c Release`: 0 avisos e 0 erros.
 - `dotnet format MyDataAdministrator.sln --verify-no-changes`: sem pendências.
 - `dotnet test --solution MyDataAdministrator.sln -c Release`: 3.727 testes (106 novos nesta seção, 42 deles na segunda rodada), 2.964 aprovados, 0 falhas e 763 pulados.
+
+## 5. Testes e casos de borda
+
+### O que foi analisado e como
+
+A suíte foi comparada com o código, começando pelo que grava ou destrói dados. Para cada caso de uso, a pergunta foi: que valor, erro, cancelamento ou resposta perdida faria este código gravar algo errado sem que nenhum teste falhasse? A lacuna virou teste. Quando o teste revelou um defeito, o defeito foi corrigido.
+
+- **Código e testes lidos por inteiro:** edição de dados, importação e seus leitores (CSV, JSON e XLSX), transferência de uma tabela, comparação e sincronização de dados, geração de dados, comparação de esquemas, `SessionManager`, `SessionTransactions`, sessões ADO.NET e repositórios de auditoria, perfis, rascunhos, projetos, favoritos, marcadores, tarefas, backup, sincronizações e transferências.
+- **Código lido, com os testes vistos só em parte ou pelo nome:** transferência em lote e sua compensação, `ExecuteQueryUseCase`, edição de documentos e chaves, geração de DDL (`RelationalSchemaDdl`), construtor de comandos de edição.
+- **Só os nomes e os casos dos testes:** divisor, classificador e análise de risco do SQL Engine, DDL de administração, cópia de banco e reconexão.
+- **Busca em toda a pasta `tests/`:** testes sem asserção, testes desligados no código, esperas fixas, medidas de tempo e uso do relógio real; e códigos de erro que nenhum teste cita.
+
+A cobertura já existente do SQL Engine, da edição, da importação, das sessões e da comparação de esquemas é ampla. As lacunas estavam sobretudo nos valores de borda, no cancelamento que parte do servidor, no que fica gravado depois de uma falha e no banco local.
+
+### O que foi encontrado e solucionado
+
+| Severidade | Achado (cenário) | Correção |
+|---|---|---|
+| Alta | **Número arredondado sem aviso.** Editar, importar, transferir ou sincronizar um número com mais dígitos do que o `decimal` do .NET guarda gravava outro valor. Na comparação de dados, dois números diferentes podiam ser dados como iguais | Número que não cabe com exatidão é recusado com erro. Coluna aproximada (`double`, `real`) continua aceitando. A comparação usa o texto do número |
+| Alta | **Linhas copiadas duas vezes na transferência em lote.** No MySQL, MariaDB, Oracle e Firebird, num ciclo com uma tabela já existente e outra nova, as linhas eram confirmadas antes da última chave. Se a chave falhasse, a unidade aparecia como desfeita, mas as linhas ficavam na tabela existente; uma nova tentativa as copiava de novo | A unidade aparece como incompleta, com a tabela e o número de linhas que ficaram, e continua no registro de pendências |
+| Alta | **Valor que o driver não leu era gravado como texto.** O marcador `<tipo>` ia para o destino na transferência e na sincronização | A linha é recusada com a mensagem "não pôde ser lido pelo driver", traduzida nos seis idiomas |
+| Média | **Mudança de tipo que perde dados sem o aviso de destrutiva** na comparação de esquemas: `integer` → `smallint`, `double` → `real`, `timestamp(6)` → `timestamp(0)`, `longtext` → `text`, `numeric` → `numeric(10,2)`, `integer` → `numeric(5,2)`, `nvarchar` → `varchar` | A comparação considera faixa, dígitos, precisão e capacidade de cada tipo. Na dúvida, marca como destrutiva |
+| Média | **Regra `CHECK` diferente tida como igual.** `(a OR b) AND c` e `a OR (b AND c)` só diferem nos parênteses, que eram ignorados | Só os parênteses que não mudam a regra são ignorados |
+| Média | **Tabela ignorada na comparação de esquemas.** `public`, `dbo` e `main` valiam como o mesmo esquema em qualquer banco. Com `public.t` e `main.t` no mesmo PostgreSQL, uma delas sumia do resultado | Cada banco tem só o seu esquema padrão |
+| Média | **Comando cancelado pelo servidor** (por exemplo, `statement_timeout`) virava exceção sem registro na auditoria em edição, importação, transferência, cópia e geração | É tratado como cancelamento, com a transação desfeita e a auditoria gravada |
+| Média | **Datas zero do MySQL** viravam `NULL` na transferência de uma tabela sem nenhum aviso | O relatório informa quantas foram |
+| Média | Leitores de importação: JSON com texto que não é UTF-8 ou com meio par substituto, CSV com byte inválido no limite de um bloco de leitura e XLSX com célula de erro na primeira linha lançavam exceção | Erro com código próprio. No XLSX, só a linha é recusada. JSON em Latin-1 agora pode ser escolhido |
+| Média | Gerador de dados: em tabelas um-para-um ou de ligação dentro de um ciclo, a segunda rodada podia repetir uma chave, e o banco recusava a gravação | As combinações já usadas são guardadas |
+| Baixa | `ENUM` e `SET` do MySQL e `NUMBER`, `BINARY_DOUBLE` e `BINARY_FLOAT` do Oracle eram classificados com o tipo errado ao abrir, filtrar e editar dados | Classificação corrigida |
+| Baixa | Comparação de dados por ODBC classificava o comando pelo conector, e não pelo dialeto escolhido | Usa `DialectKey` |
+| Baixa | Confiar duas vezes na configuração do Git no mesmo escopo lançava exceção do EF Core | O registro existente é atualizado |
+
+**Os testes que falharam antes da correção:** leitores de importação, cancelamento pelo servidor, gerador, tipos, `CHECK` e esquema padrão, transferência em lote e configuração do Git. Os de arredondamento, valor ilegível, datas zero, `ENUM`/`NUMBER` e ODBC foram escritos junto com a correção e não rodaram contra o código antigo; o defeito foi confirmado por leitura.
+
+**Testes acrescentados ou reforçados:**
+
+- **Comparação e sincronização de dados** e **geração de dados** não tinham testes dos casos de uso com falha, cancelamento e resposta perdida. Agora têm arquivos próprios.
+- **Banco local:** sincronizações, transferências em andamento, backups, tarefas, projetos, favoritos e marcadores não tinham teste do repositório contra um SQLite real. Agora têm, inclusive limpeza por idade e quantidade, exclusão da conexão e falha de gravação.
+- **Transferência em lote:** cancelamento no meio da cópia, tabela nova com linhas de outra pessoa (nunca excluída) e pedidos inválidos.
+- **Transferência de uma tabela:** tabela sobre ela mesma e destino grande demais para conferir as chaves.
+- **Importação:** o mapeamento inválido tinha um só caso e passou a ter seis. O relatório é testado contra sobrescrever o arquivo importado e contra deixar arquivo parcial.
+- **Asserção fraca:** o teste de CSV com UTF-8 inválido aceitava dois resultados diferentes. Agora exige um.
+
+### O que foi verificado e não precisou de mudança
+
+- **Testes sem asserção:** a busca achou nove. Seis conferem por função auxiliar ou pela própria operação (mover o arquivo depois de fechar a sessão, por exemplo). Dois são medições manuais. Um, `AnUnassignedRecordIsReported`, é da prova de conceito do depurador e só registra a resposta do servidor. O teste de alteração de tabela do Cassandra só confere que cada comando foi aceito, e não o estado final da tabela; os dois precisam de servidor e ficaram como estão.
+- **Esperas fixas:** as que foram abertas dão tempo para algo que não deve acontecer, ou para um comando começar. Uma máquina lenta não as faz falhar, mas pode fazê-las deixar passar um defeito. As dos testes que exigem servidor não foram avaliadas uma a uma.
+- **Limites de tempo:** os que protegem contra lentidão têm folga (3 a 60 segundos).
+- **Desligados no código:** nenhum teste usa `Skip` fixo. Os pulados dependem de servidor ou de sistema.
+
+### O que não foi solucionado e a solução possível
+
+| Item | Por que ficou | Solução possível |
+|---|---|---|
+| Transferência cancelada em banco sem transação não diz quantas linhas ficaram | O resultado de cancelamento não leva relatório | Devolver o relatório parcial, como na importação |
+| `BIGINT UNSIGNED` acima de 9.223.372.036.854.775.807 não pode ser editado | O valor é lido como inteiro com sinal; a edição é recusada, sem gravar errado | Tratar a coluna como decimal |
+| A exportação grava o marcador `<tipo>` como texto, sem aviso | O aviso atual só cobre tipos desconhecidos | Contar esses valores nos avisos do relatório |
+| Relatório de importação em XLSX para no limite de linhas do formato sem dizer | Só atinge arquivos com mais de 1.048.575 linhas | Avisar ou sugerir CSV |
+| Número de linha no CSV conta registros, e não linhas físicas, quando há quebra de linha entre aspas | Mudar altera o relatório atual | Contar as quebras no leitor |
+| JSON de uma só lista não tem limite de tamanho por registro | O arquivo tem limite geral, mas um registro enorme ocupa memória | Aplicar o limite do JSONL |
+| `SessionManager.OpenAsync` não fecharia a sessão se a leitura das capacidades lançasse exceção | Hipótese: não foi visto um caso em que isso aconteça | Ler as capacidades antes de abrir |
+| Códigos de erro sem teste próprio em permissões, catálogos, cópia de banco, Git, projetos, tarefas e SSH | O tempo foi para o que grava dados | Um caso negativo por código, começando por cópia de banco e permissões |
+
+### O que não foi analisado
+
+- `RelationalAdminBuilder`, a parte `Design` da geração de estrutura, o planejador da transferência em lote (só trechos), `CopyDatabaseUseCase` (só trechos) e o corpo do SQL Engine.
+- Testes de tela, de Git, de projetos, de IA, do host auxiliar, do depurador, do mapa e do diagrama, além das buscas gerais.
+- Testes de contrato e de integração que exigem servidor: foram pulados aqui. **Os efeitos das correções em bancos de servidor não foram exercitados**; o CI no Ubuntu cobre parte deles. Oracle e Db2 têm workflows próprios.
+
+### Verificação
+
+- `dotnet build MyDataAdministrator.sln -c Release`: 0 avisos e 0 erros.
+- `dotnet format MyDataAdministrator.sln --verify-no-changes`: sem pendências.
+- `dotnet test --solution MyDataAdministrator.sln -c Release`: 3.933 testes (206 novos nesta seção), 3.170 aprovados, 0 falhas e 763 pulados.

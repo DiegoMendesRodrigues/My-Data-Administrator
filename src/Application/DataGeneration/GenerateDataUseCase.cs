@@ -122,7 +122,7 @@ internal sealed class GenerateDataUseCase(
                 var results = await ApplyAsync(handle, context, prepared, transactional, assessment, hash, progress, linked.Token);
                 return new GenerationReportDto(plan, results, transactional, null, production);
             }
-            catch (OperationCanceledException) when (linked.IsCancellationRequested)
+            catch (OperationCanceledException)
             {
                 return Result<GenerationReportDto>.Cancelled();
             }
@@ -201,7 +201,7 @@ internal sealed class GenerateDataUseCase(
                     }
                 }, cancellationToken);
             }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            catch (OperationCanceledException)
             {
                 outcome = new GroupOutcome(GenerationStatus.Failed, Error.Cancelled, null);
             }

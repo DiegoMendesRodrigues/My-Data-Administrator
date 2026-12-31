@@ -107,7 +107,7 @@ internal sealed class CopyDatabaseUseCase(
         {
             result = await RunCopyAsync(request, progress, cancellationToken);
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException)
         {
             result = Result<CopyDatabaseReportDto>.Cancelled();
         }
@@ -257,7 +257,7 @@ internal sealed class CopyDatabaseUseCase(
                             }
                         }
                     }
-                    catch (OperationCanceledException) when (linked.IsCancellationRequested)
+                    catch (OperationCanceledException)
                     {
                         outcome = Result<CopyDatabaseReportDto>.Cancelled();
                     }
@@ -277,7 +277,7 @@ internal sealed class CopyDatabaseUseCase(
                     LogTables(details);
                     return outcome.IsSuccess ? outcome.Value with { Details = details } : outcome;
                 }
-                catch (OperationCanceledException) when (linked.IsCancellationRequested)
+                catch (OperationCanceledException)
                 {
                     return Result<CopyDatabaseReportDto>.Cancelled();
                 }

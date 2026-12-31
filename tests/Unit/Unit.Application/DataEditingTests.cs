@@ -441,4 +441,57 @@ public sealed class DataEditingTests
         Assert.NotNull(other.Value.Confirmation);
         Assert.Empty(_connector.Commands);
     }
+
+    // An administrator (pg_cancel_backend) or statement_timeout: the driver says "cancelled" and nobody asked for it here.
+    [Fact]
+    public async Task ACommandCancelledByTheServer_IsACancelledResult_AndIsAudited()
+    {
+        var (id, session) = Open();
+        _connector.OnExecute = (_, _) => Task.FromResult(Result<QueryExecutionResult>.Cancelled());
+
+        var result = await UseCase().ExecuteAsync(Request(id, null, Update(1, "Ana")), Ct);
+
+        Assert.True(result.IsCancelled);
+        Assert.False(session.InTransaction);
+        Assert.Equal(AuditOutcome.Cancelled, Assert.Single(_audit.Items).Outcome);
+    }
+
+    [Fact]
+    public async Task WithTheTransactionOfTheUserOpen_NothingRuns()
+    {
+        var (id, session) = Open();
+        _sessions.Handles.Values.Single().Transaction.Opened(DateTimeOffset.UnixEpoch);
+
+        var result = await UseCase().ExecuteAsync(Request(id, null, Update(1, "Ana")), Ct);
+
+        Assert.Equal("session.transaction_open", result.Error!.Code);
+        Assert.Empty(_connector.Commands);
+        Assert.Equal(0, session.Begins);
+    }
+
+    // The unit of the check is what the row had when it was read (ADR-MDA-094).
+    [Fact]
+    public async Task AnUpdateWithTheOriginalValues_ThatFindsNoRow_IsAConflict()
+    {
+        var (id, session) = Open();
+        _connector.OnExecute = (_, _) => Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 0, TimeSpan.Zero, null)));
+        var change = Update(1, "Ana") with { Originals = new Dictionary<string, object?> { ["name"] = "Before" } };
+
+        var result = await UseCase().ExecuteAsync(Request(id, null, change), Ct);
+
+        Assert.Equal(("edit.conflict", false, 0), (result.Value.ErrorCode, result.Value.Applied, result.Value.ChangesApplied));
+        Assert.Equal((0, 1), (session.Commits, session.Rollbacks));
+    }
+
+    [Fact]
+    public async Task ANumberWithMoreDigitsThanADecimal_IsRefused_NotRounded()
+    {
+        var (id, _) = Open();
+
+        var result = await UseCase().ExecuteAsync(
+            Request(id, null, new RowChangeDto(RowChangeKind.Update, [1L], [new CellEditDto("price", "12345678901234567890123456789.55")])), Ct);
+
+        Assert.Equal("edit.value_invalid", result.Error!.Code);
+        Assert.Empty(_connector.Commands);
+    }
 }

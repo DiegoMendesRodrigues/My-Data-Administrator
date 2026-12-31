@@ -69,4 +69,20 @@ public sealed class TransferValuesTests
         Assert.Equal(TransferValues.InvalidCode, TransferValues.Convert("abc", BrowseValueKind.Binary).ErrorCode);
         Assert.Equal(TransferValues.InvalidCode, TransferValues.Convert(2, BrowseValueKind.Boolean).ErrorCode);
     }
+
+    // Through a decimal, a small number became zero and a large one was refused.
+    [Theory]
+    [InlineData(1e-30)]
+    [InlineData(1.23456789012345e-20)]
+    [InlineData(1e300)]
+    [InlineData(double.NaN)]
+    public void ADouble_GoesToAnApproximateColumnAsItIs(double value) =>
+        Assert.Equal(value, TransferValues.Convert(value, BrowseValueKind.Decimal, "DOUBLE").Value);
+
+    [Fact]
+    public void ANumberTheTargetCannotHold_IsAnError_NotZero()
+    {
+        Assert.Equal(TransferValues.InvalidCode, TransferValues.Convert(1e-30, BrowseValueKind.Decimal, "NUMERIC(38,10)").ErrorCode);
+        Assert.Equal(TransferValues.InvalidCode, TransferValues.Convert("12345678901234567890123456789.55", BrowseValueKind.Decimal, "NUMERIC(38,2)").ErrorCode);
+    }
 }

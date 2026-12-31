@@ -315,15 +315,23 @@ public sealed class DataImportTests : IDisposable
     }
 
     [Theory]
-    [InlineData("nope", "import.mapping_invalid")]
-    public async Task ABadMapping_IsRefused(string column, string code)
+    [InlineData]
+    [InlineData("0:nope")]
+    [InlineData("0:id", "1:id")]
+    [InlineData("0:id", "1:ID")]
+    [InlineData("3:name")]
+    [InlineData("-1:name")]
+    public async Task ABadMapping_IsRefused(params string[] mapping)
     {
         var (id, _) = Open();
         var path = File("id,name,price\n1,Ana,1\n");
 
-        var result = await UseCase().ExecuteAsync(Request(id, path) with { Mapping = [new ImportColumnMapping(0, column)] }, null, Ct);
+        var result = await UseCase().ExecuteAsync(Request(id, path) with
+        {
+            Mapping = [.. mapping.Select(m => m.Split(':')).Select(m => new ImportColumnMapping(int.Parse(m[0], System.Globalization.CultureInfo.InvariantCulture), m[1]))],
+        }, null, Ct);
 
-        Assert.Equal(code, result.Error!.Code);
+        Assert.Equal("import.mapping_invalid", result.Error?.Code);
         Assert.Empty(_connector.Commands);
     }
 
@@ -504,5 +512,115 @@ public sealed class DataImportTests : IDisposable
         System.IO.File.AppendAllText(path, "5,e,5\n");
         var changed = await export.ExecuteAsync(new ImportReportExportRequest(id, request, report, ImportReportFormat.Txt, output, labels), Ct);
         Assert.Equal("import.report_file_changed", changed.Error!.Code);
+    }
+
+    [Fact]
+    public async Task TheReportOfAnImport_NeverReplacesTheImportedFile_NorLeavesAPartOfItself()
+    {
+        var (id, _) = Open();
+        var path = File("id,name,price\n1,a,1\n2,\"b\nc\td\",2\n");
+        var request = Request(id, path);
+        var report = await ConfirmAndRunAsync(request);
+        var labels = new ImportReportLabels(["total"], "line", "status", "reason", "in", "out", "unread");
+        var export = new ExportImportReportUseCase(_sessions, Readers, Writers);
+        Task<Result<Unit>> SaveAsync(string output, CancellationToken token) =>
+            export.ExecuteAsync(new ImportReportExportRequest(id, request, report, ImportReportFormat.Txt, output, labels), token);
+
+        foreach (var refused in new[] { path, Path.Combine(_dir, ".", Path.GetFileName(path)), "report.txt", " " })
+        {
+            Assert.Equal("import.report_path_invalid", (await SaveAsync(refused, Ct)).Error?.Code);
+        }
+
+        // A folder is where the report should go.
+        var folder = Directory.CreateDirectory(Path.Combine(_dir, "taken")).FullName;
+        Assert.Equal("import.report_unwritable", (await SaveAsync(folder, Ct)).Error?.Code);
+        var before = Directory.GetFiles(_dir);
+
+        var output = Path.Combine(_dir, "report.txt");
+        Assert.True((await SaveAsync(output, Ct)).IsSuccess);
+
+        // A line break or a tab inside a value does not make another line or column.
+        Assert.Equal(["total", "", "line\tstatus\treason\tid\tname\tprice"], (await System.IO.File.ReadAllLinesAsync(output, Ct))[..3]);
+        Assert.Equal(["1\ta\t1", "2\tb c d\t2"], (await System.IO.File.ReadAllLinesAsync(output, Ct))[3..].Select(l => string.Join('\t', l.Split('\t')[3..])));
+        Assert.Equal(before.Append(output).Order(), Directory.GetFiles(_dir).Order());
+    }
+
+    [Theory]
+    [InlineData(ImportErrorPolicy.Stop)]
+    [InlineData(ImportErrorPolicy.Partial)]
+    public async Task AnInsertCancelledByTheServer_IsNeverAnException_AndLeavesNoTransactionOpen(ImportErrorPolicy policy)
+    {
+        var (id, session) = Open();
+        var request = Request(id, File("id,name,price\n1,a,1\n2,b,2\n"), policy);
+        var asked = await UseCase().ExecuteAsync(request, null, Ct);
+        var calls = 0;
+        _connector.OnExecute = (_, _) => Task.FromResult(++calls == 2
+            ? Result<QueryExecutionResult>.Cancelled()
+            : Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 1, TimeSpan.Zero, null)));
+
+        var result = await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Value.Confirmation!.Token }, null, Ct);
+
+        if (policy == ImportErrorPolicy.Partial)
+        {
+            // The first row was committed on its own: the report has to say so.
+            Assert.Equal((false, "import.cancelled", 1L), (result.Value.Applied, result.Value.ErrorCode, result.Value.RowsInserted));
+        }
+        else
+        {
+            Assert.True(result.IsCancelled);
+        }
+
+        Assert.False(session.InTransaction);
+        Assert.Equal(AuditOutcome.Cancelled, Assert.Single(_audit.Items).Outcome);
+    }
+
+    [Fact]
+    public async Task APartialImport_WhoseCommitAnswerIsLost_StopsThere_AndNeverSendsTheRowsAgain()
+    {
+        _connector.InsertBatchRows = 2;
+        var (id, session) = Open();
+        session.FailCommitWith = new Error("db.connection_lost", "dropped", ErrorCategory.Network);
+
+        var report = await ConfirmAndRunAsync(Request(id, File("id,name,price\n1,a,1\n2,b,2\n3,c,3\n4,d,4\n"), ImportErrorPolicy.Partial));
+
+        Assert.Equal((false, "transaction.commit_unknown", 0L), (report.Applied, report.ErrorCode, report.RowsInserted));
+        Assert.Single(_connector.Commands);
+        Assert.False(session.InTransaction);
+    }
+
+    [Fact]
+    public async Task APartialImport_WithoutTransactions_SendsOneRowAtATime()
+    {
+        _connector.InsertBatchRows = 100;
+        var (id, _) = Open(transactions: false);
+
+        var report = await ConfirmAndRunAsync(Request(id, File("id,name,price\n1,a,1\n2,b,2\n3,c,3\n"), ImportErrorPolicy.Partial));
+
+        Assert.Equal((true, 3L), (report.Applied, report.RowsInserted));
+        Assert.Equal(3, _connector.Commands.Count);
+    }
+
+    [Fact]
+    public async Task ANumberWithMoreDigitsThanADecimal_IsAnError_NotRounded()
+    {
+        var (id, _) = Open();
+
+        var asked = await UseCase().ExecuteAsync(Request(id, File("id,name,price\n1,a,12345678901234567890123456789.55\n")), null, Ct);
+
+        Assert.Equal("import.rows_invalid", asked.Value.ErrorCode);
+        Assert.Equal(("price", "edit.value_invalid"), (asked.Value.Analysis!.Errors[0].Column, asked.Value.Analysis.Errors[0].Code));
+    }
+
+    [Theory]
+    [InlineData(0, 5, null)]
+    [InlineData(10_001, 5, null)]
+    [InlineData(2, -1, null)]
+    [InlineData(2, 5, 0L)]
+    public async Task ARequestOutOfTheLimits_IsRefused(int batch, int errors, long? rows)
+    {
+        var (id, _) = Open();
+        var request = Request(id, File("id,name,price\n1,a,1\n")) with { BatchSize = batch, MaxErrors = errors, MaxRows = rows };
+
+        Assert.Equal("import.request_invalid", (await UseCase().ExecuteAsync(request, null, Ct)).Error!.Code);
     }
 }

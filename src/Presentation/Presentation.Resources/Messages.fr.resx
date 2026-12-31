@@ -331,6 +331,9 @@ Dialecte cible : {0}.</value>
   <data name="A value does not fit the type of its column." xml:space="preserve">
     <value>Une valeur ne convient pas au type de sa colonne.</value>
   </data>
+  <data name="A value of the source could not be read by the driver and was not copied." xml:space="preserve">
+    <value>Le pilote n'a pas pu lire une valeur de la source et elle n'a pas été copiée.</value>
+  </data>
   <data name="A value does not fit the type of its target column; nothing was kept." xml:space="preserve">
     <value>Une valeur ne convient pas au type de sa colonne cible ; rien n'a été conservé.</value>
   </data>

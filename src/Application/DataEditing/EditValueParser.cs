@@ -19,8 +19,11 @@ internal static class EditValueParser
     /// <summary>Largest binary value accepted as hexadecimal text, in bytes (ADR-MDA-021).</summary>
     public const int MaxBinaryBytes = 8 * 1024;
 
-    /// <summary>Parses <paramref name="text"/>; <c>null</c> is SQL NULL.</summary>
-    public static Result<object?> Parse(BrowseValueKind kind, string? text)
+    /// <summary>
+    /// Parses <paramref name="text"/>; <c>null</c> is SQL NULL. <paramref name="dataType"/> tells a floating point column, which
+    /// takes numbers a decimal cannot hold.
+    /// </summary>
+    public static Result<object?> Parse(BrowseValueKind kind, string? text, string? dataType = null)
     {
         if (text is null)
         {
@@ -46,7 +49,7 @@ internal static class EditValueParser
 
                 return long.TryParse(whole, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var l) ? l : Invalid;
             case BrowseValueKind.Decimal:
-                return decimal.TryParse(text.AsSpan().Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : Invalid;
+                return ParseNumber(text.AsSpan().Trim(), dataType);
             case BrowseValueKind.Boolean:
                 return text.Trim().ToUpperInvariant() switch
                 {
@@ -73,6 +76,30 @@ internal static class EditValueParser
                 return Error.Validation("edit.column_not_editable", "This column cannot be edited.");
         }
     }
+
+    /// <summary>Whether the column keeps floating point numbers (the DECFLOAT of Db2 is a decimal one).</summary>
+    public static bool IsApproximate(string? dataType) =>
+        dataType is not null && !dataType.Contains("DECFLOAT", StringComparison.OrdinalIgnoreCase)
+        && (dataType.Contains("FLOAT", StringComparison.OrdinalIgnoreCase) || dataType.Contains("DOUBLE", StringComparison.OrdinalIgnoreCase)
+            || dataType.Contains("REAL", StringComparison.OrdinalIgnoreCase));
+
+    // A decimal rounds in silence what has more digits than it holds, and gives zero for 1e-30.
+    private static Result<object?> ParseNumber(ReadOnlySpan<char> text, string? dataType)
+    {
+        if (decimal.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
+            && (NumberText.IsExact(text, number) || (!IsApproximate(dataType) && IsOnlyNoise(text, number))))
+        {
+            return number;
+        }
+
+        return IsApproximate(dataType) && double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var real) && double.IsFinite(real)
+            ? real
+            : Invalid;
+    }
+
+    // Text with an exponent comes from floating point: losing what is past the 28th decimal place is not losing the number.
+    private static bool IsOnlyNoise(ReadOnlySpan<char> text, decimal number) =>
+        number != 0 && number.Scale == 28 && text.ContainsAny('e', 'E');
 
     private static bool LooksLocal(string text)
     {

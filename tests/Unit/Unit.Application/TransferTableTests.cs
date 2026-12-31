@@ -5,6 +5,7 @@ using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Schema;
 using MyDataAdministrator.Application.Abstractions.Security;
 using MyDataAdministrator.Application.Audit;
+using MyDataAdministrator.Application.Contracts.Comparison;
 using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.Application.Contracts.Transfer;
 using MyDataAdministrator.Application.DataTransfer;
@@ -167,6 +168,33 @@ public sealed class TransferTableTests
 
         Assert.True(report.Applied);
         Assert.Equal((2, 2), (report.RowsRead, report.RowsInserted));
+    }
+
+    [Fact]
+    public async Task ATableIsNeverCopiedOntoItself_AlsoThroughAnotherSessionOfTheSameConnection()
+    {
+        var one = _sessions.Add(_target, false, [Transfer, Transactions]);
+        var two = _sessions.AddFor(one.Context.ConnectionId, _target, false, [Transfer, Transactions]);
+        var request = new TransferRequest(one.Session.Descriptor.SessionId.Value, "table/main/t", two.Session.Descriptor.SessionId.Value, "table/main/t");
+
+        var result = await UseCase().ExecuteAsync(request, null, Ct);
+        var sameSession = await UseCase().ExecuteAsync(request with { TargetSessionId = request.SourceSessionId }, null, Ct);
+
+        Assert.Equal(("transfer.same_table", "transfer.same_session"), (result.Error?.Code, sameSession.Error?.Code));
+        Assert.Empty(_target.Commands);
+    }
+
+    [Fact]
+    public async Task TooManyRowsToCheckTheirKeys_IsRefusedBeforeAnythingIsRead()
+    {
+        _targetRows = DataCompareLimits.MaxRows + 1;
+        var (request, target) = Open();
+
+        var report = (await UseCase().ExecuteAsync(request with { ExistingRows = TransferExistingRows.SkipExisting }, null, Ct)).Value;
+
+        Assert.Equal(("transfer.target_too_large", null), (report.ErrorCode, report.Confirmation));
+        Assert.Equal(0, target.Begins);
+        Assert.DoesNotContain(_target.Commands, c => c.Text.StartsWith("insert", StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]
@@ -506,5 +534,101 @@ public sealed class TransferTableTests
 
         Assert.NotNull((await UseCase().ExecuteAsync(confirmed, null, Ct)).Value.Confirmation);
         Assert.Equal(sent, _target.Commands.Count);
+    }
+
+    [Fact]
+    public async Task AnInsertCancelledByTheServer_IsACancelledResult_AndIsAudited()
+    {
+        var (request, target) = Open();
+        var asked = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+        _target.OnExecute = (_, _) => Task.FromResult(Result<QueryExecutionResult>.Cancelled());
+
+        var result = await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct);
+
+        Assert.True(result.IsCancelled);
+        Assert.False(target.InTransaction);
+        Assert.Equal(AuditOutcome.Cancelled, Assert.Single(_audit.Items).Outcome);
+    }
+
+    [Theory]
+    [InlineData(1L)]
+    [InlineData(null)]
+    public async Task AnInsertThatDoesNotWriteEveryRow_UndoesEverything(long? affected)
+    {
+        var (request, target) = Open();
+        _target.OnExecute = (_, _) => Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], affected, TimeSpan.Zero, null)));
+
+        var report = await ConfirmAndRunAsync(request);
+
+        Assert.Equal((false, "transfer.row_not_inserted", 0L), (report.Applied, report.ErrorCode, report.RowsInserted));
+        Assert.Equal((0, 1), (target.Commits, target.Rollbacks));
+    }
+
+    [Fact]
+    public async Task ASourceThatReturnsOtherColumns_CopiesNothing()
+    {
+        var (request, target) = Open();
+        _source.StreamColumns = [new ColumnDefinition("a", "int", typeof(int), false)];
+
+        var report = await ConfirmAndRunAsync(request);
+
+        Assert.Equal((false, "transfer.columns_mismatch"), (report.Applied, report.ErrorCode));
+        Assert.Empty(_target.Commands);
+        Assert.False(target.InTransaction);
+    }
+
+    // What the driver could not read comes as "<type name>": it must never be written as if it were the value.
+    [Fact]
+    public async Task AValueTheDriverCouldNotRead_IsNotCopiedAsText()
+    {
+        _source.Objects = [Column("a", "INTEGER", key: true), Column("b", "ltree")];
+        _source.StreamRows = [[1, "<public.ltree>"]];
+        var (request, target) = Open();
+
+        var report = await ConfirmAndRunAsync(request);
+
+        Assert.Equal((false, "transfer.value_unreadable", 1L), (report.Applied, report.ErrorCode, report.FailedRow));
+        Assert.Empty(_target.Commands);
+        Assert.False(target.InTransaction);
+    }
+
+    [Theory]
+    [InlineData("VARCHAR(20)", "<b>")]
+    [InlineData("xml", "<a>1</a>")]
+    [InlineData("xml", "<a/>")]
+    public async Task TextThatOnlyLooksLikeIt_IsCopied(string type, string value)
+    {
+        _source.Objects = [Column("a", "INTEGER", key: true), Column("b", type)];
+        _source.StreamRows = [[1, value]];
+        var (request, _) = Open();
+
+        Assert.True((await ConfirmAndRunAsync(request)).Applied);
+    }
+
+    [Fact]
+    public async Task AZeroDate_IsWrittenAsNull_AndTheReportSaysHowMany()
+    {
+        _source.Objects = [Column("a", "INTEGER", key: true), Column("b", "DATETIME")];
+        _target.Objects = [Column("A", "INTEGER", key: true), Column("B", "TIMESTAMP")];
+        _source.StreamRows = [[1, "0000-00-00 00:00:00"], [2, new DateTime(2026, 1, 1)]];
+        var (request, _) = Open();
+
+        var report = await ConfirmAndRunAsync(request);
+
+        Assert.True(report.Applied);
+        Assert.Equal(1, report.ZeroDates);
+    }
+
+    [Fact]
+    public async Task WithTheTransactionOfTheUserOpen_NothingRuns()
+    {
+        var (request, target) = Open();
+        var asked = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+        _sessions.Handles.Values.Single(h => ReferenceEquals(h.Session, target)).Transaction.Opened(DateTimeOffset.UnixEpoch);
+
+        var result = await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct);
+
+        Assert.Equal("session.transaction_open", result.Error!.Code);
+        Assert.Empty(_target.Commands);
     }
 }

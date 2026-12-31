@@ -200,7 +200,7 @@ internal sealed partial class BatchTransferUseCase(
                     var reports = await ApplyAsync(source, target, analysis, intent, assessment, progress, linked.Token);
                     return Answer(analysis.Blocked.Count == 0 && reports.All(r => r.Status == BatchUnitStatus.Completed), reports, null);
                 }
-                catch (OperationCanceledException) when (linked.IsCancellationRequested)
+                catch (OperationCanceledException)
                 {
                     return Result<BatchTransferReportDto>.Cancelled();
                 }
@@ -606,7 +606,7 @@ internal sealed partial class BatchTransferUseCase(
                 ? await RunCompensatedAsync(source, target, analysis, unit, position, total, assessment, progress, cancellationToken)
                 : await RunUnitAsync(source, target, unit, position, total, progress, cancellationToken);
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException)
         {
             return UnitOutcome.Failed(Error.Cancelled);
         }

@@ -21,7 +21,7 @@ public enum ImportFormat
     Xlsx,
 }
 
-/// <summary>Text encoding of a CSV, TSV or JSON Lines file.</summary>
+/// <summary>Text encoding of a CSV, TSV or JSON file.</summary>
 public enum ImportEncoding
 {
     /// <summary>UTF-8, strict (a BOM for UTF-16 is detected).</summary>

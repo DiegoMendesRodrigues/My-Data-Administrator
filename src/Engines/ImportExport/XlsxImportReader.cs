@@ -15,7 +15,7 @@ internal sealed class XlsxImportReader : IImportReader
     private readonly ExcelDataReader _reader;
     private readonly List<string?> _current = [];
     private string[] _columns = [];
-    private bool _pendingFirst;
+    private ImportReadResult? _first;
     private long _line;
 
     private XlsxImportReader(ExcelDataReader reader) => _reader = reader;
@@ -170,13 +170,12 @@ internal sealed class XlsxImportReader : IImportReader
 
         if (options.HasHeader)
         {
-            result._columns = [.. Enumerable.Range(0, width).Select(i => reader.IsDBNull(i) || string.IsNullOrWhiteSpace(Text(reader, i)) ? "Column " + (i + 1) : Text(reader, i)!.Trim())];
+            result._columns = [.. Enumerable.Range(0, width).Select(i => reader.IsDBNull(i) || IsErrorCell(reader, i) || string.IsNullOrWhiteSpace(Text(reader, i)) ? "Column " + (i + 1) : Text(reader, i)!.Trim())];
         }
         else
         {
             result._columns = [.. Enumerable.Range(1, width).Select(i => "Column " + i)];
-            result._pendingFirst = true;
-            result.Fill();
+            result._first = result.CheckRow();
         }
 
         return result;
@@ -185,10 +184,10 @@ internal sealed class XlsxImportReader : IImportReader
     public ValueTask<Result<ImportReadResult>> ReadAsync(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (_pendingFirst)
+        if (_first is { } first)
         {
-            _pendingFirst = false;
-            return ValueTask.FromResult(Result<ImportReadResult>.Success(new ImportReadResult(ImportReadStatus.Row)));
+            _first = null;
+            return ValueTask.FromResult(Result<ImportReadResult>.Success(first));
         }
 
         try
@@ -209,6 +208,11 @@ internal sealed class XlsxImportReader : IImportReader
         }
 
         _line++;
+        return CheckRow();
+    }
+
+    private ImportReadResult CheckRow()
+    {
         if (_reader.RowFieldCount > _columns.Length)
         {
             return new ImportReadResult(ImportReadStatus.RowError, "import.field_count");
@@ -216,7 +220,7 @@ internal sealed class XlsxImportReader : IImportReader
 
         for (var i = 0; i < _reader.RowFieldCount; i++)
         {
-            if (!_reader.IsDBNull(i) && _reader.GetExcelDataType(i) == ExcelDataType.Error)
+            if (IsErrorCell(_reader, i))
             {
                 return new ImportReadResult(ImportReadStatus.RowError, "import.cell_error");
             }
@@ -246,6 +250,9 @@ internal sealed class XlsxImportReader : IImportReader
             _current.Add(i < _reader.RowFieldCount ? Text(_reader, i) : null);
         }
     }
+
+    private static bool IsErrorCell(ExcelDataReader reader, int i) =>
+        !reader.IsDBNull(i) && reader.GetExcelDataType(i) == ExcelDataType.Error;
 
     private static string? Text(ExcelDataReader reader, int i)
     {

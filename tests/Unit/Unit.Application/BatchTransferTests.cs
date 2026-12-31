@@ -42,6 +42,7 @@ public sealed class BatchTransferTests
     private readonly IServiceProvider _security;
     private readonly Planner _planner = new();
     private readonly Leftovers _leftovers = new();
+    private Tables? _tables;
 
     public BatchTransferTests()
     {
@@ -80,12 +81,22 @@ public sealed class BatchTransferTests
     // The parent first, the child after it, a free table last; each one in its own unit.
     private sealed class Planner : IBatchTransferPlanner
     {
+        /// <summary>A cycle of an empty table that exists and a new one, whose key to it is written after the rows.</summary>
+        public bool ExistingInACycle { get; set; }
+
         public Task<BatchPlan> PlanAsync(BatchPlanInput input, Func<SchemaProbe, CancellationToken, Task<long?>> probe, CancellationToken cancellationToken)
         {
             static BatchPlannedTable Planned(SchemaTable table, params string[] dependsOn) => new(
                 table, table, BatchTableAction.Create, ["a"], new CreateTableChange(table, new HashSet<SchemaForeignKey>()), [], [], dependsOn, null, null);
 
             var tables = input.Source.Tables;
+            if (ExistingInACycle)
+            {
+                var key = new SchemaForeignKey("fk", ["a"], null, "parent", ["a"], "NO ACTION", "NO ACTION");
+                return Task.FromResult(new BatchPlan(
+                    [[Planned(tables[0]) with { Action = BatchTableAction.UseExisting, Create = null }, Planned(tables[1]) with { ForeignKeys = [new AddForeignKeyChange(tables[1], key)] }]], [], []));
+            }
+
             return Task.FromResult(new BatchPlan([[Planned(tables[0])], [Planned(tables[1], "parent")], [Planned(tables[2])]], [], []));
         }
     }
@@ -115,10 +126,12 @@ public sealed class BatchTransferTests
     // The target lists what was created so far.
     private sealed class Tables(FakeConnector target, Func<Guid, bool> isTarget) : IListTablesUseCase
     {
+        public List<string> Existing { get; } = [];
+
         public Task<Result<IReadOnlyList<TableRefDto>>> ExecuteAsync(Guid sessionId, CancellationToken cancellationToken)
         {
             var names = isTarget(sessionId)
-                ? target.Commands.Where(c => c.Text.StartsWith("CREATE TABLE ", StringComparison.Ordinal)).Select(c => c.Text[13..]).Distinct()
+                ? Existing.Concat(target.Commands.Where(c => c.Text.StartsWith("CREATE TABLE ", StringComparison.Ordinal)).Select(c => c.Text[13..])).Distinct()
                 : ["parent", "child", "free"];
             return Task.FromResult(Result<IReadOnlyList<TableRefDto>>.Success([.. names.Select(n => new TableRefDto("table/main/" + n, "main", n))]));
         }
@@ -129,8 +142,9 @@ public sealed class BatchTransferTests
         var source = _sessions.Add(_source, false, All);
         var target = _sessions.Add(_target, readOnly, capabilities ?? All);
         var targetId = target.Session.Descriptor.SessionId.Value;
+        _tables = new Tables(_target, id => id == targetId);
         var useCase = new BatchTransferUseCase(
-            _sessions, new Tables(_target, id => id == targetId), _planner, SqlEngine.Classifier, SqlEngine.Splitter, SqlEngine.Dialects,
+            _sessions, _tables, _planner, SqlEngine.Classifier, SqlEngine.Splitter, SqlEngine.Dialects,
             _security.GetRequiredService<IRiskEvaluator>(), _security.GetRequiredService<IConfirmationTokens>(),
             new AuditRecorder(_audit, new AuditSettingsStore(_preferences), new AuditInsertCounter(), _time, NullLogger<AuditRecorder>.Instance),
             new MigrationRecorder(new InMemoryMigrationHistory(), _time, NullLogger<MigrationRecorder>.Instance),
@@ -265,6 +279,7 @@ public sealed class BatchTransferTests
         };
         _target.OnSchemaScript = (change, _) => new SchemaScript(
             [change is DropTableChange drop ? new SchemaScriptStatement("DROP TABLE " + drop.Table.Name, drop.Table.Name, true)
+                : change is AddForeignKeyChange key ? new SchemaScriptStatement("ALTER TABLE " + key.Table.Name + " ADD KEY", key.Table.Name, false)
                 : new SchemaScriptStatement("CREATE TABLE " + ((CreateTableChange)change).Table.Name, ((CreateTableChange)change).Table.Name, false)],
             []);
         return (request, target, useCase);
@@ -319,6 +334,88 @@ public sealed class BatchTransferTests
         Assert.Equal(BatchUnitStatus.Unknown, done.Units[0].Status);
         Assert.DoesNotContain(_target.Commands, c => c.Text.StartsWith("DROP", StringComparison.Ordinal));
         Assert.Empty(_leftovers.Removed);
+    }
+
+    // The rows of the empty table that was there are committed before the key that fails: they stay, and it has to be said. Taken for
+    // an undone unit, they would be copied a second time.
+    [Fact]
+    public async Task WithoutTransactionalDdl_RowsCommittedInAnExistingTable_AreReported_WhenALateKeyFails()
+    {
+        _planner.ExistingInACycle = true;
+        var (request, target, useCase) = OpenMySql(c => c.Text.StartsWith("ALTER", StringComparison.Ordinal));
+        _target.Schema = _target.Schema with { Tables = [Table("parent")] };
+        _tables!.Existing.Add("parent");
+        var asked = (await useCase.ExecuteAsync(request, null, Ct)).Value;
+
+        var done = (await useCase.ExecuteAsync(request with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct)).Value;
+
+        var unit = Assert.Single(done.Units);
+        Assert.Equal((BatchUnitStatus.Incomplete, "db.refused"), (unit.Status, unit.ErrorCode));
+        Assert.Contains("parent (it keeps the 2 rows copied)", unit.Message, StringComparison.Ordinal);
+        Assert.Equal(1, target.Commits);
+        Assert.Equal(["DROP TABLE child"], _target.Commands.Select(c => c.Text).Where(t => t.StartsWith("DROP", StringComparison.Ordinal)));
+        Assert.Equal(["parent", "child"], Assert.Single(_leftovers.Added).Tables);
+        Assert.Empty(_leftovers.Removed);
+    }
+
+    // Somebody else wrote in the new table in the meantime: dropping it would lose what is not ours.
+    [Fact]
+    public async Task WithoutTransactionalDdl_ANewTableWithRowsOfOthers_IsNotDropped()
+    {
+        var (request, _, useCase) = OpenMySql(_target_Fails);
+        var asked = (await useCase.ExecuteAsync(request, null, Ct)).Value;
+        var inner = _target.OnExecute!;
+        _target.OnExecute = (command, token) => command.Text.StartsWith("SELECT COUNT", StringComparison.Ordinal) ? Count(5) : inner(command, token);
+
+        _failInsert = true;
+        var done = (await useCase.ExecuteAsync(request with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct)).Value;
+
+        Assert.Equal(BatchUnitStatus.Incomplete, done.Units[0].Status);
+        Assert.Contains("it holds 5 rows", done.Units[0].Message, StringComparison.Ordinal);
+        Assert.DoesNotContain(_target.Commands, c => c.Text.StartsWith("DROP", StringComparison.Ordinal));
+        Assert.Empty(_leftovers.Removed);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task CancelledWhileARowIsWritten_UndoesTheUnit_AndStartsNoOther(bool transactionalDdl)
+    {
+        using var cancel = new CancellationTokenSource();
+        var (request, target, useCase) = transactionalDdl ? Open() : OpenMySql(_ => false);
+        var inner = _target.OnExecute!;
+        _target.OnExecute = (command, token) =>
+        {
+            if (command.Text.StartsWith("insert", StringComparison.OrdinalIgnoreCase))
+            {
+                cancel.Cancel();
+                throw new OperationCanceledException(cancel.Token);
+            }
+
+            return inner(command, token);
+        };
+        var asked = (await useCase.ExecuteAsync(request, null, Ct)).Value;
+
+        var done = (await useCase.ExecuteAsync(request with { ConfirmationToken = asked.Confirmation!.Token }, null, cancel.Token)).Value;
+
+        Assert.Equal([BatchUnitStatus.Failed, BatchUnitStatus.NotStarted, BatchUnitStatus.NotStarted], done.Units.Select(u => u.Status));
+        Assert.Equal((1, 0, 1), (target.Begins, target.Commits, target.Rollbacks));
+        Assert.Equal(AuditOutcome.Cancelled, _audit.Items.First(a => a.Operation == "data.transfer").Outcome);
+        Assert.Equal(!transactionalDdl, _target.Commands.Any(c => c.Text == "DROP TABLE parent"));
+        Assert.Equal(_leftovers.Added.Count, _leftovers.Removed.Count);
+    }
+
+    [Fact]
+    public async Task BadRequests_AreRefusedBeforeAnythingIsRead()
+    {
+        var (request, _, useCase) = Open();
+
+        var none = await useCase.ExecuteAsync(request with { Tables = [] }, null, Ct);
+        var same = await useCase.ExecuteAsync(request with { TargetSessionId = request.SourceSessionId }, null, Ct);
+        var closed = await useCase.ExecuteAsync(request with { TargetSessionId = Guid.NewGuid() }, null, Ct);
+
+        Assert.Equal(["transfer.request_invalid", "transfer.same_session", "session.not_found"], new[] { none, same, closed }.Select(r => r.Error!.Code));
+        Assert.Empty(_source.Commands);
     }
 
     // MySQL lists every database of the server: another one with a table of the same name must not hide the new one.

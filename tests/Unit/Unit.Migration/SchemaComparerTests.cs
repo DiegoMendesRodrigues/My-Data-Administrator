@@ -87,6 +87,20 @@ public sealed class SchemaComparerTests
     [InlineData("text", AdminColumnType.Text, null, "varchar(80)", AdminColumnType.Text, 80, true)]
     [InlineData("bigint", AdminColumnType.BigInteger, null, "integer", AdminColumnType.Integer, null, true)]
     [InlineData("integer", AdminColumnType.Integer, null, "text", AdminColumnType.Text, null, true)]
+    [InlineData("integer", AdminColumnType.Integer, null, "smallint", AdminColumnType.Integer, null, true)]
+    [InlineData("smallint", AdminColumnType.Integer, null, "integer", AdminColumnType.Integer, null, false)]
+    [InlineData("int", AdminColumnType.Integer, null, "int unsigned", AdminColumnType.BigInteger, null, true)]
+    [InlineData("int unsigned", AdminColumnType.BigInteger, null, "bigint", AdminColumnType.BigInteger, null, false)]
+    [InlineData("bigint unsigned", AdminColumnType.Decimal, null, "bigint", AdminColumnType.BigInteger, null, true)]
+    [InlineData("double precision", AdminColumnType.Double, null, "real", AdminColumnType.Double, null, true)]
+    [InlineData("real", AdminColumnType.Double, null, "double precision", AdminColumnType.Double, null, false)]
+    [InlineData("timestamp(6) without time zone", AdminColumnType.DateTime, null, "timestamp(0) without time zone", AdminColumnType.DateTime, null, true)]
+    [InlineData("datetime2(3)", AdminColumnType.DateTime, null, "datetime2(7)", AdminColumnType.DateTime, null, false)]
+    [InlineData("datetime2(7)", AdminColumnType.DateTime, null, "smalldatetime", AdminColumnType.DateTime, null, true)]
+    [InlineData("longtext", AdminColumnType.Text, null, "text", AdminColumnType.Text, null, true)]
+    [InlineData("text", AdminColumnType.Text, null, "longtext", AdminColumnType.Text, null, false)]
+    [InlineData("longblob", AdminColumnType.Binary, null, "blob", AdminColumnType.Binary, null, true)]
+    [InlineData("nvarchar(50)", AdminColumnType.Text, 50, "varchar(80)", AdminColumnType.Text, 80, true)]
     public void ATypeChangeIsDestructiveOnlyWhenItDoesNotWiden(string from, AdminColumnType fromType, int? fromLength, string to, AdminColumnType toType, int? toLength, bool destructive)
     {
         var current = Table("t", [Col("c", from, fromType, length: fromLength)]);
@@ -97,6 +111,56 @@ public sealed class SchemaComparerTests
         var alter = Change<AlterColumnChange>(comparison);
         Assert.Equal(destructive, alter.Destructive);
         Assert.Equal(destructive, comparison.Differences.Single().Destructive);
+    }
+
+    [Theory]
+    [InlineData("numeric", null, null, "numeric(10,2)", 10, 2, true)]
+    [InlineData("numeric(10,2)", 10, 2, "numeric", null, null, false)]
+    [InlineData("numeric(10,2)", 10, 2, "numeric(12,2)", 12, 2, false)]
+    [InlineData("numeric(10,2)", 10, 2, "numeric(10,4)", 10, 4, true)]
+    [InlineData("numeric(10,2)", 10, 2, "numeric(10,1)", 10, 1, true)]
+    [InlineData("integer", null, null, "numeric(5,2)", 5, 2, true)]
+    [InlineData("integer", null, null, "numeric(12,2)", 12, 2, false)]
+    [InlineData("bigint", null, null, "numeric(18,0)", 18, 0, true)]
+    [InlineData("bigint", null, null, "numeric(19,0)", 19, 0, false)]
+    public void ANumberKeepsItsDigits_OrTheChangeIsDestructive(string from, int? fromPrecision, int? fromScale, string to, int? precision, int? scale, bool destructive)
+    {
+        static AdminColumnType Of(string type) => type switch
+        {
+            "integer" => AdminColumnType.Integer,
+            "bigint" => AdminColumnType.BigInteger,
+            _ => AdminColumnType.Decimal,
+        };
+
+        var comparison = Compare(
+            Snap("postgresql", Table("t", [Col("c", to, AdminColumnType.Decimal, precision: precision, scale: scale)])),
+            Snap("postgresql", Table("t", [Col("c", from, Of(from), precision: fromPrecision, scale: fromScale)])));
+
+        Assert.Equal(destructive, Change<AlterColumnChange>(comparison).Destructive);
+    }
+
+    // "public", "dbo" and "main" are the default schema of one database each; in the others they are schemas like any other.
+    [Theory]
+    [InlineData("postgresql", "public", "main")]
+    [InlineData("sqlserver", "dbo", "public")]
+    public void AnotherSchemaWithTheNameOfADefaultOne_IsNotTheDefaultSchema(string dialect, string own, string other)
+    {
+        var comparison = Compare(Snap(dialect, Table("t", schema: own)), Snap(dialect, Table("t", schema: own), Table("t", schema: other)));
+
+        Assert.Equal(["table.drop"], Codes(comparison));
+        Assert.Equal(other, Change<DropTableChange>(comparison).Table.Schema);
+    }
+
+    // Without its parentheses the rule is another one, and nothing said so.
+    [Fact]
+    public void ChecksThatDifferOnlyByTheirParentheses_AreReported()
+    {
+        static SchemaSnapshot With(string expression) => Snap("postgresql", Table("t", [Col("a", "integer")], checks: [new SchemaCheck("ck", expression)]));
+
+        var comparison = Compare(With("((a > 0 OR a < -5) AND a <> 3)"), With("(a > 0 OR (a < -5 AND a <> 3))"));
+
+        Assert.Equal(["check.drop", "check.add"], Codes(comparison));
+        Assert.Empty(Compare(With("(((a > (0)) OR (a < (-5))) AND (a <> (3)))"), With("(a > 0 OR a < -5) AND a <> 3")).Differences);
     }
 
     [Fact]
@@ -235,6 +299,39 @@ public sealed class SchemaComparerTests
 
         Assert.Empty(Compare(Snap("postgresql", desired), Snap("postgresql", same)).Differences);
         Assert.Equal(["check.drop", "check.add"], Codes(Compare(Snap("postgresql", desired), Snap("postgresql", other))));
+    }
+
+    [Theory]
+    [InlineData("a - (b - c) > 0", "a - b - c > 0", false)]
+    [InlineData("(a - b) - c > 0", "a - b - c > 0", true)]
+    [InlineData("(a + b) * c > 0", "a + b * c > 0", false)]
+    [InlineData("a + (b * c) > (0)", "((a + b * c) > 0)", true)]
+    [InlineData("NOT (a = 1 OR b = 2)", "NOT a = 1 OR b = 2", false)]
+    [InlineData("(NOT (a = 1))", "NOT a = 1", true)]
+    [InlineData("length((name)) > 3", "length(name) > 3", true)]
+    [InlineData("status IN ('A', 'B')", "status IN ('A','b')", false)]
+    [InlineData("name <> 'A (b'", "(name <> 'A (b')", true)]
+    [InlineData("name <> 'It''s'", "name <> 'it''s'", false)]
+    [InlineData("[qty]>=(0) AND [qty]<=(10)", "(qty >= 0) AND (qty <= 10)", true)]
+    [InlineData("(name IS NOT NULL) AND (name NOT LIKE 'x%')", "name IS NOT NULL AND name NOT LIKE 'x%'", true)]
+    [InlineData("a > 0)", "(a > 0", false)]
+    public void Checks_AreTheSameOnlyWhenTheRuleIs(string a, string b, bool same)
+    {
+        static SchemaSnapshot With(string expression) => Snap("sqlserver", Table("t", [Col("a", "int")], checks: [new SchemaCheck("ck", expression)]));
+
+        Assert.Equal(same, Compare(With(a), With(b)).Differences.Count == 0);
+    }
+
+    // The model may come from a file somebody else wrote.
+    [Fact]
+    public void AnEndlessCheck_IsComparedWithoutExhaustingTheStack()
+    {
+        static SchemaSnapshot With(string expression) => Snap("sqlserver", Table("t", [Col("a", "int")], checks: [new SchemaCheck("ck", expression)]));
+        var deep = new string('(', 100_000) + "a" + new string(')', 100_000);
+        var wide = string.Join(" + ", Enumerable.Repeat("a", 20_000)) + " > 0";
+
+        Assert.Empty(Compare(With(deep), With(deep)).Differences);
+        Assert.Empty(Compare(With(wide), With("(" + wide + ")")).Differences);
     }
 
     [Fact]

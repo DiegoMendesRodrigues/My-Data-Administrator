@@ -62,7 +62,7 @@ internal static class ImportSupport
     }
 
     /// <summary>Converts one value of the file to the column's type; the error code is set on failure.</summary>
-    public static (object? Value, string? ErrorCode) ConvertValue(BrowseValueKind kind, string? text, bool emptyTextIsNull)
+    public static (object? Value, string? ErrorCode) ConvertValue(BrowseValueKind kind, string? dataType, string? text, bool emptyTextIsNull)
     {
         if (text is null)
         {
@@ -74,7 +74,7 @@ internal static class ImportSupport
             return kind == BrowseValueKind.Text && !emptyTextIsNull ? (string.Empty, null) : (null, null);
         }
 
-        var parsed = EditValueParser.Parse(kind, text);
+        var parsed = EditValueParser.Parse(kind, text, dataType);
         return parsed.IsSuccess ? (parsed.Value, null) : (null, parsed.Error!.Code);
     }
 

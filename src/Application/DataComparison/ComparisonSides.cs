@@ -223,7 +223,7 @@ internal static class ComparisonSides
             }
 
             var command = built.Value with { TimeoutSeconds = limits.DefaultCommandTimeoutSeconds };
-            if (classifier.Classify(side.Connector, command.Text) != StatementIntent.Read)
+            if (classifier.Classify(side.Handle.Context.DialectKey, command.Text) != StatementIntent.Read)
             {
                 return new Error("compare.generated_not_read", "The generated command is not a read and was not run.", ErrorCategory.Provider);
             }

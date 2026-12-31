@@ -11,6 +11,7 @@ using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Schema;
 using MyDataAdministrator.Application.Abstractions.Spatial;
 using MyDataAdministrator.Application.Contracts.Comparison;
+using MyDataAdministrator.BuildingBlocks;
 
 namespace MyDataAdministrator.Engines.Migration;
 
@@ -361,10 +362,12 @@ internal sealed partial class RowComparer : IRowComparer
 
             if (value is not decimal number)
             {
+                // What a decimal would round (or not take) is compared by its digits: two different numbers are never the same.
                 var raw = Invariant(value);
-                if (!decimal.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out number))
+                if (!decimal.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out number)
+                    || (decimals is null && !NumberText.IsExact(raw, number)))
                 {
-                    return raw;
+                    return NumberText.Normalize(raw);
                 }
             }
 

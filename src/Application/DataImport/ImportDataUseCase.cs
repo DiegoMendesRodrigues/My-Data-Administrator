@@ -133,7 +133,7 @@ internal sealed class ImportDataUseCase(
                 file.Position = 0;
                 outcome = await ApplyAsync(handle, request, columns.Value, file, transactional, progress, linked.Token);
             }
-            catch (OperationCanceledException) when (linked.IsCancellationRequested)
+            catch (OperationCanceledException)
             {
                 outcome = Result<ImportReportDto>.Cancelled();
             }
@@ -340,7 +340,7 @@ internal sealed class ImportDataUseCase(
                 ? Partial(pass.Value.Summary, false, fatal.Code, fatal.Message, fatal.Line)
                 : Partial(pass.Value.Summary, true, null, null, null);
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException)
         {
             // Given up between the rows of a batch and its commit, the transaction of the batch is still open.
             if (transactional)
@@ -549,7 +549,7 @@ internal sealed class ImportDataUseCase(
                 for (var i = 0; i < mapped.Length; i++)
                 {
                     var (source, column) = mapped[i];
-                    var (value, code) = ImportSupport.ConvertValue(column.Kind, reader.Current[source], request.Options.EmptyTextIsNull);
+                    var (value, code) = ImportSupport.ConvertValue(column.Kind, column.DataType, reader.Current[source], request.Options.EmptyTextIsNull);
                     if (code is not null)
                     {
                         NoteError(column.Name, code, line);

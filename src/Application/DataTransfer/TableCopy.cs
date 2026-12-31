@@ -331,7 +331,13 @@ internal sealed class TransferSink(
         var values = new object?[mapped.Count];
         for (var i = 0; i < values.Length; i++)
         {
-            var (value, code) = TransferValues.Convert(row[i], mapped[i].Target.Kind);
+            if (TransferValues.IsUnreadable(row[i], mapped[i].Source.Kind))
+            {
+                Fatal = new SinkFatal(TransferValues.UnreadableCode, "A value of the source could not be read by the driver and was not copied.", Read);
+                return false;
+            }
+
+            var (value, code) = TransferValues.Convert(row[i], mapped[i].Target.Kind, mapped[i].Target.DataType);
             if (code is not null)
             {
                 var reason = code == TransferValues.SpatialCode
@@ -387,6 +393,7 @@ internal sealed class TransferSink(
         var executed = await target.Connector.QueryExecutor.ExecuteAsync(target.Session, built.Value with { TimeoutSeconds = timeoutSeconds }, null, cancellationToken);
         if (executed.IsCancelled)
         {
+            // Also when the server cancelled it (statement_timeout, an administrator) and the token was never used.
             throw new OperationCanceledException(cancellationToken);
         }
 

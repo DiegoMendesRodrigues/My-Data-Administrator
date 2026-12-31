@@ -331,6 +331,9 @@ Dialeto de destino: {0}.</value>
   <data name="A value does not fit the type of its column." xml:space="preserve">
     <value>Um valor não é compatível com o tipo da coluna.</value>
   </data>
+  <data name="A value of the source could not be read by the driver and was not copied." xml:space="preserve">
+    <value>Um valor da origem não pôde ser lido pelo driver e não foi copiado.</value>
+  </data>
   <data name="A value does not fit the type of its target column; nothing was kept." xml:space="preserve">
     <value>Um valor não é compatível com o tipo da coluna de destino; nada foi mantido.</value>
   </data>

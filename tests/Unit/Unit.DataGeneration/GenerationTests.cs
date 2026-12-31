@@ -175,6 +175,29 @@ public sealed class GenerationTests
         Assert.Empty(mandatory.Steps);
     }
 
+    // A one-to-one table with an optional reference to itself is written in two rounds, and the keys are set again for the second.
+    [Theory]
+    [InlineData(6)]
+    [InlineData(9)]
+    public void KeysThatMayNotRepeat_DoNotRepeatInTheSecondRound(int secondCount)
+    {
+        var generator = Services.GetRequiredService<IRowGeneratorFactory>().Create(new RowRecipe(
+            "postgresql", "profiles", 1, [new GeneratedColumn(Column("customer_id", "INTEGER"), null, 0, null, true, 1)],
+            [new GeneratedReference([0], "?")], [0], new HashSet<string>()));
+        static List<IReadOnlyList<object?>> Keys(int count) => [.. Enumerable.Range(1, count).Select(i => new object?[] { (long)i })];
+
+        generator.SetKeys(0, Keys(6));
+        var written = Enumerable.Range(0, 3).Select(_ => generator.Next()![0]).ToList();
+        generator.SetKeys(0, Keys(secondCount));
+        while (generator.Next() is { } row)
+        {
+            written.Add(row[0]);
+        }
+
+        Assert.Equal(secondCount, written.Count);
+        Assert.Equal(secondCount, written.Distinct().Count());
+    }
+
     [Fact]
     public void OneToOneAndLinkTables_AreCappedToWhatTheKeysAllow()
     {
