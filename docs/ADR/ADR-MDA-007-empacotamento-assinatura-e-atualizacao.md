@@ -73,3 +73,10 @@ Fatos do estado atual:
 ## Decisões (2026-12-21)
 
 Aprovadas as recomendações: Inno Setup e ZIP no Windows, MSIX fora da primeira versão, `nfpm` no Linux, publicação autocontida com o host ao lado e hash conferido, SBOM, checksums e atestação, atualização só por aviso opcional e **SignPath Foundation** como origem da assinatura. Cadastrar o projeto no SignPath (ou outro serviço) exige conta e termos em nome do responsável e **não foi feito**: até lá as versões saem sem assinatura de código, com checksums, SBOM e atestação, e o SmartScreen avisa.
+
+## Complemento de 31/12/2026: o que a Fase 9 implementou
+
+- O host auxiliar fica na subpasta `connector-host/`, como o aplicativo espera, autocontido e com o manifesto calculado sobre a saída publicada.
+- A release por tag publica direto (não como rascunho), a pedido do responsável, na versão 0.9.0.
+- Não há passo de assinatura no pipeline: ele entra quando houver certificado.
+- Ferramentas fixadas por versão e hash: Inno Setup 7.1.1, nfpm 2.49.2, appimagetool 1.9.1, runtime AppImage 20251108 e CycloneDX 6.1.1.

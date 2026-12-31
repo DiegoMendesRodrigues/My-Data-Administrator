@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 # Situação atual (31/12/2026)
 
-Versão **0.9.0** (`src/Desktop/Desktop/Desktop.csproj`), ainda sem release publicada no GitHub. Instalação e publicação em `INSTALL.md`. O site institucional fica na pasta `website/`, que não é versionada.
+Versão **0.9.0** (`Directory.Build.props`), publicada como release no GitHub com instaladores (`.github/workflows/release.yml`, `eng/`). Instalação em `INSTALL.md`. O site institucional fica em `website/` e o material da Microsoft Store em `store/`, ambos não versionados.
 
 Projeto **My Data Administrator**: plataforma desktop open source (Apache 2.0) para administração, desenvolvimento SQL, exploração e análise de bancos de dados, em Windows 11 e Linux (Debian, MX Linux, Ubuntu, Linux Mint, Pop!_OS, Zorin OS, Fedora).
 
@@ -134,6 +134,8 @@ Detalhes que exigem ler vários arquivos:
 - Depurador (ADR-MDA-091, RF-MDA-028): porta `IDatabaseConnector.Debugger` (padrão `null`), só no `postgresql`; `PostgreSqlDebugRun` (cópia instrumentada em `pg_temp`, scanner em `Engines/Sql`) e `PostgreSqlExtensionDebugRun` (`pldebugger`, só com superusuário). `Application/Debugging` abre duas sessões próprias, exige confirmação em produção, bloqueia somente leitura e audita `debug.session` sem valores; valores de variáveis nunca vão para log, auditoria ou IA. A tela é `DebugViewModel`/`DebugView` (atalhos no escopo `Debug`). Os testes com `pldebugger` rodam no workflow `debugger.yml`. Fase 13 encerrada no código; aceite em `docs/plano/Fase-13-aceite.md`.
 
 - Manual do usuário (ADR-MDA-106, proposto): `docs/manual/<idioma>/*.md` (seis idiomas, mesma estrutura e identificadores, subconjunto de Markdown lido por `ManualParser`), janela `UserManualWindow` (Ajuda > Manual do usuário, F1). **Função nova exige texto nos seis idiomas e o id do `ShortcutRegistry` num `<!-- covers: -->`** (`ManualTests`). As capturas não são versionadas: `.github/scripts/generate-manual-screenshots.{sh,ps1}` (`ManualScreenshots`, um processo por idioma) grava em `artifacts/manual-img`, que o Desktop copia para `manual/img`.
+
+- Fase 9 (ADR-MDA-007 e 053): o banco local é cifrado com SQLite3 Multiple Ciphers; `LocalDatabaseProtection` roda antes das migrations, a chave fica no cofre e a referência em `mda.db.keyref`; nunca abra `mda.db` sem `LocalDatabaseKey` nem apague um banco cuja chave sumiu. `--check-installation` testa uma cópia publicada. Publicar usa `eng/release/publish.ps1`; os pacotes, `eng/packaging`; uma tag `vX.Y.Z` igual à versão de `Directory.Build.props` publica a release (notas em `docs/release/X.Y.Z.md`).
 
 # Convenções
 

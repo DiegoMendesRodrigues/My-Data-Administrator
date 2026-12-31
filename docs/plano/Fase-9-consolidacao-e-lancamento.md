@@ -1,6 +1,6 @@
 # Fase 9: consolidação e lançamento (Sprints 63 a 70, 126 e 127)
 
-**Estado:** plano proposto em 22/12/2026, depois do encerramento da Fase 8. Nenhuma sprint começou. As sprints foram renumeradas em 25/12/2026, porque 58 a 62 foram usadas na Fase 10, e o banco local cifrado (ADR-MDA-053) entrou como Sprint 63, antes da versão candidata. Também em 25/12/2026, o responsável decidiu executar esta fase depois da [Fase 11](Fase-11-ferramentas-de-dados.md), que entra na versão candidata.
+**Estado:** executada em 31/12/2026, a pedido do responsável pelo produto; aceite manual pendente ([Fase-9-aceite.md](Fase-9-aceite.md)). Complemento da mesma data: a primeira versão é a **0.9.0**, e não `1.0.0-rc.1` como a decisão 2 cita; `1.0.0` continua dependendo dos aceites manuais; e o responsável pediu a publicação da release com os instaladores, o que a decisão 1 deixava a seu cargo. As sprints foram renumeradas em 25/12/2026, porque 58 a 62 foram usadas na Fase 10.
 
 **Numeração:** esta é a Fase 9 do repositório e corresponde à fase 10 do roadmap da EFT §25 ("Consolidação e lançamento: compatibilidade, segurança, acessibilidade, documentação, instaladores e processo de releases"). É a última fase do roadmap.
 

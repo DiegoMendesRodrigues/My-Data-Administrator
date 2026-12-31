@@ -2,7 +2,7 @@
 
 ## Versões suportadas
 
-O projeto está em desenvolvimento e ainda não tem release pública. Depois da primeira release, só a versão mais recente recebe correções de segurança.
+A versão atual é a 0.9.0. Só a versão mais recente recebe correções de segurança.
 
 ## Como relatar uma vulnerabilidade
 
