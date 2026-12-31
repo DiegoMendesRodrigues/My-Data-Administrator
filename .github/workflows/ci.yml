@@ -46,6 +46,12 @@ jobs:
       - name: Build
         run: dotnet build MyDataAdministrator.sln -c Release --no-restore
 
+      - name: TEMP find the hung UI test
+        shell: bash
+        env:
+          MDA_SMOKE_SCREENSHOTS: ${{ github.workspace }}/TestResults/smoke-diag
+        run: timeout 300 tests/UI/UI.Smoke/bin/Release/net10.0/MyDataAdministrator.UI.Smoke -longRunning 40 -showLiveOutput -verbose
+
       - name: Start disposable databases
         # Service containers run only on Linux runners; on Windows the server tests are skipped.
         if: runner.os == 'Linux'
