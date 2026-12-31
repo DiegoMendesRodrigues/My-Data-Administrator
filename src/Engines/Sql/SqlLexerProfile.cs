@@ -82,7 +82,17 @@ internal sealed record SqlLexerProfile(string DialectId)
     /// <summary>Statements that only read, besides the usual ones (DuckDB: <c>FROM t</c>, <c>SUMMARIZE</c>, <c>PIVOT</c>...).</summary>
     public IReadOnlySet<string> ExtraReadStarts { get; init; } = new HashSet<string>();
 
-    /// <summary>Functions that a <c>SELECT</c> can call to change the server or leave the read-only mode (PostgreSQL).</summary>
+    /// <summary>A function can be called by its name between double quotes, <c>"set_config"(...)</c> (PostgreSQL).</summary>
+    public bool QuotedFunctionNames { get; init; }
+
+    /// <summary>
+    /// <c>"..."</c> is, or may be, a value and not a name: MySQL and MariaDB depend on a server mode, SQLite takes an unknown name as a
+    /// string, and the JSON commands and the document databases write their values this way.
+    /// </summary>
+    public bool DoubleQuotedValues => DialectId is not
+        (SqlDialectIds.TSql or SqlDialectIds.PgSql or SqlDialectIds.Oracle or SqlDialectIds.Firebird or SqlDialectIds.Db2 or SqlDialectIds.DuckDb);
+
+    /// <summary>Functions that a <c>SELECT</c> can call to change the server or leave the read-only mode (PostgreSQL, T-SQL).</summary>
     public IReadOnlySet<string> SideEffectFunctions { get; init; } = new HashSet<string>();
 
     /// <summary>The profile of a dialect, <c>ansi</c> when unknown.</summary>
@@ -102,12 +112,25 @@ internal sealed record SqlLexerProfile(string DialectId)
         _ => Ansi,
     };
 
+    /// <summary>
+    /// The profile that judges what a connection may run. An ODBC source of unknown dialect (key <c>odbc</c> or <c>ansi</c>) may be a
+    /// SQL Server, where <c>SELECT 1 EXEC p</c> is two statements, and nothing but this reading protects a read-only profile there.
+    /// </summary>
+    public static SqlLexerProfile ForConnection(ISqlDialectRegistry dialects, string connectorId)
+    {
+        var profile = For(dialects.Resolve(connectorId).Id);
+        return connectorId is "odbc" or SqlDialectIds.Ansi ? profile with { OptionalTerminator = true } : profile;
+    }
+
     private static readonly SqlLexerProfile TSql = new(SqlDialectIds.TSql)
     {
         NestedComments = true,
         Brackets = true,
         GoSeparator = true,
         OptionalTerminator = true,
+
+        // The text they carry runs on another server, and is not seen here.
+        SideEffectFunctions = new HashSet<string>(StringComparer.Ordinal) { "OPENQUERY", "OPENROWSET" },
     };
 
     private static readonly SqlLexerProfile PgSql = new(SqlDialectIds.PgSql)
@@ -119,13 +142,23 @@ internal sealed record SqlLexerProfile(string DialectId)
         CarriageReturnEndsComment = true,
         NonAsciiWords = true,
         AsciiSpacesOnly = true,
+        QuotedFunctionNames = true,
         SideEffectFunctions = new HashSet<string>(StringComparer.Ordinal)
         {
-            "SET_CONFIG", "SETVAL", "DBLINK", "DBLINK_EXEC", "LO_IMPORT", "LO_EXPORT", "LO_UNLINK",
+            "SET_CONFIG", "SETVAL", "DBLINK", "DBLINK_EXEC", "DBLINK_SEND_QUERY", "DBLINK_CONNECT", "DBLINK_CONNECT_U",
+            "LO_IMPORT", "LO_EXPORT", "LO_UNLINK", "LO_CREATE", "LO_CREAT", "LO_PUT", "LOWRITE", "LO_FROM_BYTEA", "LO_TRUNCATE", "LO_TRUNCATE64",
             "PG_TERMINATE_BACKEND", "PG_CANCEL_BACKEND", "PG_RELOAD_CONF", "PG_ROTATE_LOGFILE", "PG_SWITCH_WAL", "PG_PROMOTE",
             "PG_CREATE_RESTORE_POINT", "PG_BACKUP_START", "PG_BACKUP_STOP", "PG_WAL_REPLAY_PAUSE", "PG_WAL_REPLAY_RESUME",
             "PG_CREATE_PHYSICAL_REPLICATION_SLOT", "PG_CREATE_LOGICAL_REPLICATION_SLOT", "PG_DROP_REPLICATION_SLOT",
-            "PG_LOGICAL_EMIT_MESSAGE", "PG_STAT_RESET", "PG_STAT_STATEMENTS_RESET",
+            "PG_COPY_PHYSICAL_REPLICATION_SLOT", "PG_COPY_LOGICAL_REPLICATION_SLOT", "PG_REPLICATION_SLOT_ADVANCE", "PG_SYNC_REPLICATION_SLOTS",
+            "PG_LOGICAL_SLOT_GET_CHANGES", "PG_LOGICAL_SLOT_GET_BINARY_CHANGES", "PG_REPLICATION_ORIGIN_CREATE", "PG_REPLICATION_ORIGIN_DROP",
+            "PG_REPLICATION_ORIGIN_ADVANCE", "PG_REPLICATION_ORIGIN_SESSION_SETUP", "PG_REPLICATION_ORIGIN_SESSION_RESET",
+            "PG_REPLICATION_ORIGIN_XACT_SETUP", "PG_REPLICATION_ORIGIN_XACT_RESET",
+            "PG_START_BACKUP", "PG_STOP_BACKUP", "PG_LOG_STANDBY_SNAPSHOT", "PG_IMPORT_SYSTEM_COLLATIONS", "PG_NOTIFY",
+            "PG_FILE_WRITE", "PG_FILE_SYNC", "PG_FILE_RENAME", "PG_FILE_UNLINK",
+            "PG_LOGICAL_EMIT_MESSAGE", "PG_STAT_RESET", "PG_STAT_RESET_SHARED", "PG_STAT_RESET_SINGLE_TABLE_COUNTERS",
+            "PG_STAT_RESET_SINGLE_FUNCTION_COUNTERS", "PG_STAT_RESET_SLRU", "PG_STAT_RESET_REPLICATION_SLOT", "PG_STAT_RESET_SUBSCRIPTION_STATS",
+            "PG_STAT_RESET_BACKEND_STATS", "PG_STAT_STATEMENTS_RESET",
         },
     };
 

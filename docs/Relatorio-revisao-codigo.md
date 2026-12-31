@@ -182,3 +182,65 @@ As demais mudanças não foram medidas.
 - `dotnet format MyDataAdministrator.sln --verify-no-changes`: sem pendências.
 - `dotnet test --solution MyDataAdministrator.sln -c Release`: 3.621 testes (4 novos), 2.860 aprovados, 0 falhas e 761 pulados.
 - **Não verificado:** o novo driver do MongoDB contra um servidor real (não há um nesta máquina; o CI no Ubuntu roda os testes com MongoDB 8, e com FerretDB quando a imagem sobe), o ODBC e o Aurora DSQL contra servidores, e as chamadas autenticadas a GitHub, Anthropic e aos demais provedores de IA. O conteúdo dos downloads do MySQL, PostgreSQL e MongoDB Tools não foi conferido contra o hash.
+
+## 4. Segurança e permissões
+
+### O que foi analisado e como
+
+Leitura do código, com um cenário concreto para cada achado, a partir das revisões anteriores (PR #106 e `docs/revisao/`):
+
+- **Injeção.** Citação de identificadores e literais por dialeto, scripts de administração, estrutura, edição, busca, monitoramento, backup, catálogos e usuários, editores e administração dos bancos não relacionais, envelopes de MongoDB e Redis, CQL, Mango e SQL++, argumentos dos programas externos e do Git.
+- **Autorização e estado.** Classificador somente leitura, análise de risco, confirmação por token, sessões, transações, reconexão, depurador e edição de itens.
+- **Segredos.** Cofre no Windows e no Linux, `SecretLease`, segredos nos perfis, logs, auditoria, histórico e rascunhos.
+- **Rede.** TLS de cada fábrica de conexão, identidade da nuvem, túnel SSH, host auxiliar e seu pipe, GitHub e provedores de IA.
+- **Arquivos e conteúdo não confiável.** Projetos, Git (inclusive clone e envio), importação, exportação e seu relatório, scripts `.sql`, modelo de esquema, diagrama em SVG e PDF, manual e painel Valor.
+- **GitHub Actions.** Todos os workflows: permissões, gatilhos, ações fixadas e uso de segredos.
+
+### O que foi encontrado e solucionado
+
+| Severidade | Achado (cenário) | Correção |
+|---|---|---|
+| Alta | **Valores enviados à IA sem máscara.** Com a máscara de nomes desligada, só `'...'` era tratado como valor; em comandos de MongoDB e Redis, e nos dialetos em que `"..."` pode ser texto (SQLite, MySQL, Couchbase, Cosmos DB, ODBC), o valor entre aspas duplas ia para o provedor. A prévia mostrava o texto | `SqlLiteralMasker` trata `"..."` como valor nesses dialetos |
+| Média | **Classificação errada no SQL Server e no Oracle.** Um texto com `EXPLAIN` antes de uma escrita era tido como leitura no T-SQL, em que `EXPLAIN` não protege; no Oracle, `EXPLAIN PLAN` grava numa tabela. No SQL Server, a sessão somente leitura ainda desfaz o comando | T-SQL usa a instrução mais forte do texto; no Oracle é escrita |
+| Alta | **Função com efeito colateral entre aspas no PostgreSQL.** `SELECT "pg_terminate_backend"(...)` passava como leitura, e a lista de funções estava incompleta | Nomes entre aspas e `U&"..."` são reconhecidos; lista ampliada |
+| Média | `OPENQUERY` e `OPENROWSET` executam comandos em outro servidor e passavam como leitura | São tratadas como função com efeito colateral; `OPENROWSET(BULK ...)` continua leitura |
+| Média | `NEXTVAL`, `NEXT VALUE FOR` e `GEN_ID` avançam a sequência e passavam como leitura | São escrita em todos os dialetos |
+| Média | ODBC sem dialeto informado: num banco em que o `;` é opcional, a segunda instrução não era vista | O texto é avaliado como se o `;` fosse opcional |
+| Média | Comandos que apagam dados sem o aviso de destrutivo: `ALTER TABLE ... TRUNCATE PARTITION`, `CREATE OR REPLACE TABLE/DATABASE/SCHEMA` e `RECREATE TABLE` | São destrutivos e pedem confirmação |
+| Média | Comandos com credencial gravados no histórico: `PRAGMA key`, `ENCRYPTION_KEY`, tokens, `sp_addlogin`, `sp_setapprole` e semelhantes | O detector os reconhece, e o texto não é gravado |
+| Média | **Repositório preparado por outra pessoa.** `objects/info/alternates` ou `commondir` com `//servidor/pasta` faria o Git, no Windows, tentar entrar nesse servidor com a conta do usuário, antes da conferência da configuração | `GitStorageGuard` recusa o repositório antes do primeiro comando, sem opção de confiar (complemento do ADR-MDA-087) |
+| Média | **Senha na mensagem de um commit** não era vista na verificação antes do envio | As mensagens dos commits não enviados também são lidas |
+| Baixa | Alteração no GitHub sem resposta (queda, tempo esgotado, erro 5xx ou resposta ilegível) aparecia como falha ou cancelamento, embora pudesse ter sido feita | Erro próprio, `githost.result_unknown`, que pede para conferir antes de repetir |
+| Baixa | No Linux, `mda.db` e as cópias `.bak` eram criados com a permissão padrão. Numa pasta de dados escolhida pelo usuário e aberta a outros, o histórico de SQL podia ser lido por eles | O arquivo e a cópia ficam só para o dono (0600) |
+| Baixa | O plano medido classificava pelo conector, e não pelo dialeto da conexão (sem efeito hoje: o ODBC não tem planos) | Usa `DialectKey` |
+
+Todas têm teste, exceto a última. O teste do Git usa o programa real no repositório-armadilha; o do GitHub, respostas simuladas.
+
+Dos 64 testes novos, o da permissão no Linux é pulado no Windows e **ainda não rodou**: o CI no Ubuntu o executa.
+
+### O que não foi solucionado e a solução possível
+
+| Item | Por que ficou | Solução possível |
+|---|---|---|
+| Efeitos escondidos em funções do usuário e SQL dinâmico; `standard_conforming_strings=off` no PostgreSQL; comentário condicional do MySQL (`/*!99999 ... */`) | O classificador é léxico, sem parser | Parser por dialeto (ADR-MDA-008). A proteção real é um usuário do banco só com leitura |
+| "Testar conexão" envia a senha salva ao endereço que está no formulário, mesmo alterado | É o uso esperado ao corrigir um endereço, e mudar pede decisão de produto | Pedir a senha de novo quando o servidor mudar |
+| Tokens do Entra ID e do Google vão para o endereço digitado, com TLS verificado | Há nuvens soberanas e domínios próprios | Avisar quando o domínio não for do provedor |
+| DuckDB remoto não exige TLS | Exigir quebraria servidores locais | Exigir fora de `localhost` |
+| Banco local sem criptografia | Decisão registrada (ADR-MDA-053) | Criptografia de disco ou SQLCipher, por novo ADR |
+| Revogação de certificado de CA própria não é conferida | Muitas CAs internas não publicam a lista | Opção por conexão |
+| `host.sha256` fica ao lado do executável que confere | Protege contra corrupção, não contra quem pode gravar na pasta | Assinar os binários |
+| Pacote do MySQL conferido por MD5; imagens do CI por tag | Ver a seção 3 | Assinatura GPG; fixar por digest |
+| Diferença acima de 50 MB no Git é lida só em parte | Limite de memória; a tela diz que não foi lida | Ler em fluxo |
+| Limites do XLSX partem dos tamanhos declarados no arquivo | Não foi testado com um arquivo que mente sobre o tamanho | Contar os bytes durante a leitura |
+
+### O que não foi analisado
+
+- Consultas dos leitores de plano, repositórios do EF Core linha a linha, desenho do mapa, inicialização em `Program.cs`, partes `Design` e `Probe` da geração de estrutura e pesquisa de objetos do MongoDB.
+- Código das dependências. Não houve teste de invasão nem ferramenta de análise estática de segurança.
+- Nada foi exercitado contra servidores reais de banco, a API do GitHub, provedores de IA ou nuvens. Os cenários dos achados foram confirmados por leitura e por testes locais.
+
+### Verificação
+
+- `dotnet build MyDataAdministrator.sln -c Release`: 0 avisos e 0 erros.
+- `dotnet format MyDataAdministrator.sln --verify-no-changes`: sem pendências.
+- `dotnet test --solution MyDataAdministrator.sln -c Release`: 3.685 testes (64 novos), 2.923 aprovados, 0 falhas e 762 pulados.

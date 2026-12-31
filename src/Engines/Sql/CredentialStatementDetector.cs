@@ -21,6 +21,10 @@ internal sealed partial class CredentialStatementDetector : ISqlCredentialDetect
     [
         "PASSWORD", "PASSWD", "PWD", "SECRET", "CREDENTIAL", "IDENTIFIED", "PASSPHRASE", "ACCESS_KEY", "ACCESSKEY", "ACCOUNT_KEY", "ACCOUNTKEY",
         "API_KEY", "APIKEY", "PRIVATE_KEY", "PRIVATE KEY", "SESSION_TOKEN", "SHAREDACCESS", "SHARED_ACCESS", "BEARER ",
+        "ENCRYPTION_KEY", "ENCRYPTIONKEY", "ENCRYPTION KEY", "PARQUET_KEY", "ACCESS_TOKEN", "ACCESSTOKEN", "AUTH_TOKEN", "AUTHTOKEN", "REFRESH_TOKEN",
+
+        // These take the password by position, with no word that says so.
+        "SP_ADDLOGIN", "SP_ADDLINKEDSRVLOGIN", "SP_SETAPPROLE", "SP_ADDAPPROLE",
     ];
 
     /// <summary>The user part of a URL (<c>postgres://user:password@host</c>).</summary>
@@ -30,6 +34,9 @@ internal sealed partial class CredentialStatementDetector : ISqlCredentialDetect
     private static readonly HashSet<string> AccountObjects = new(StringComparer.Ordinal) { "LOGIN", "USER", "ROLE" };
 
     private static readonly HashSet<string> AccountVerbs = new(StringComparer.Ordinal) { "CREATE", "ALTER" };
+
+    /// <summary>The pragmas of the encrypted SQLite builds that take the key of the file.</summary>
+    private static readonly HashSet<string> KeyPragmas = new(StringComparer.Ordinal) { "KEY", "REKEY", "HEXKEY", "HEXREKEY", "TEXTKEY", "TEXTREKEY" };
 
     /// <summary>Whether the command may carry credentials.</summary>
     public bool MayContainCredentials(string sql)
@@ -64,6 +71,11 @@ internal sealed partial class CredentialStatementDetector : ISqlCredentialDetect
 
     private static bool ManagesAccounts(IReadOnlyList<SqlToken> statement)
     {
+        if (statement.Count > 1 && statement[0] is { IsWord: true, Text: "PRAGMA" })
+        {
+            return statement.Skip(1).Take(3).Any(t => t.IsWord && KeyPragmas.Contains(t.Text));
+        }
+
         if (statement.Count == 0 || !statement[0].IsWord || !AccountVerbs.Contains(statement[0].Text))
         {
             return false;

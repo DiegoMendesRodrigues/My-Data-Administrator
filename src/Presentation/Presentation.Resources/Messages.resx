@@ -796,6 +796,9 @@ Dialeto de destino: {0}.</value>
   <data name="GitHub refused the values, for example a name already in use." xml:space="preserve">
     <value>O GitHub recusou os valores, por exemplo um nome já em uso.</value>
   </data>
+  <data name="GitHub did not confirm the change; it may have been made. Check it on GitHub before trying again." xml:space="preserve">
+    <value>O GitHub não confirmou a alteração; ela pode ter sido feita. Confira no GitHub antes de repetir.</value>
+  </data>
   <data name="GitHub took too long to answer." xml:space="preserve">
     <value>O GitHub demorou demais para responder.</value>
   </data>

@@ -121,7 +121,7 @@ internal sealed class QueryAnalysisUseCases(
         var (handle, provider, script) = prepared.Value;
         var connectorId = handle.Context.ConnectorId.Value;
         var text = request.Statement.Trim();
-        var intent = classifier.Classify(connectorId, text);
+        var intent = classifier.Classify(handle.Context.DialectKey, text);
         var hash = TextHash.Sha256("measure\0" + text);
         var production = handle.Context.Environment == EnvironmentKind.Production;
 

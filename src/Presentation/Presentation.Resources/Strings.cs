@@ -6024,6 +6024,9 @@ public static class Strings
     /// <summary>Not checked</summary>
     public static string GitFindingNotRead => Get(nameof(GitFindingNotRead));
 
+    /// <summary>commit message</summary>
+    public static string GitFindingMessage => Get(nameof(GitFindingMessage));
+
     /// <summary>and {0} more findings</summary>
     public static string GitFindingMore => Get(nameof(GitFindingMore));
 

@@ -65,6 +65,27 @@ public sealed class LocalDatabaseTests : IDisposable
     }
 
     [Fact]
+    public async Task Initialize_OnLinux_KeepsTheDatabaseAndItsCopyToTheUser()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "Windows takes the permissions of the folder.");
+        if (!OperatingSystem.IsWindows())
+        {
+            const UnixFileMode onlyUser = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+            Directory.CreateDirectory(_directory);
+            await File.WriteAllBytesAsync(DatabasePath, [], Ct);
+            File.SetUnixFileMode(DatabasePath, onlyUser | UnixFileMode.GroupRead | UnixFileMode.OtherRead);
+            using var services = BuildServices();
+
+            Assert.True((await InitializeAsync(services)).IsSuccess);
+            var copy = Path.Combine(_directory, "copy.db");
+            LocalDatabaseCopy.Copy(DatabasePath, copy);
+
+            Assert.Equal(onlyUser, File.GetUnixFileMode(DatabasePath));
+            Assert.Equal(onlyUser, File.GetUnixFileMode(copy));
+        }
+    }
+
+    [Fact]
     public async Task Repository_RoundTripsProfileWithSecretReferenceOnly()
     {
         using var services = BuildServices();

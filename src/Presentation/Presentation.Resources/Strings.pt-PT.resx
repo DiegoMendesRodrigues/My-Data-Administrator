@@ -6662,6 +6662,9 @@ Restaurar substitui os dados atuais.</value>
   <data name="GitFindingNotRead" xml:space="preserve">
     <value>Não verificado</value>
   </data>
+  <data name="GitFindingMessage" xml:space="preserve">
+    <value>mensagem do commit</value>
+  </data>
   <data name="GitFindingMore" xml:space="preserve">
     <value>e mais {0} deteções</value>
   </data>

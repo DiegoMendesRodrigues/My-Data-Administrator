@@ -42,6 +42,7 @@ internal static class ErrorTexts
         "githost.rate_limited" => Strings.ErrorGitHubLimited,
         "githost.unreachable" => Strings.ErrorGitHubUnreachable,
         "githost.timeout" => Strings.ErrorGitHubUnreachable,
+        "githost.result_unknown" => Strings.ErrorGitHubUnreachable,
         "githost.name_invalid" => Strings.ErrorGitHubName,
         "githost.value_invalid" => Strings.ErrorGitHubRejected,
         "githost.name_mismatch" => Strings.ErrorGitHubNameMismatch,

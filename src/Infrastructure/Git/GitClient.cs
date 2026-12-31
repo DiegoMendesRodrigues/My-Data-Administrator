@@ -76,6 +76,18 @@ internal sealed partial class GitClient : IGitClient
             return new GitRepositoryDto(GitState.BlockedConfiguration, string.Empty, nested.Value, null, false);
         }
 
+        // Before the first command: even reading the configuration would follow them.
+        var storage = StorageProblems(location.Root);
+        if (storage.IsFailure)
+        {
+            return storage.Error!;
+        }
+
+        if (storage.Value.Count > 0)
+        {
+            return new GitRepositoryDto(GitState.BlockedConfiguration, string.Empty, storage.Value, null, false);
+        }
+
         var config = await ReadConfigurationAsync(location, cancellationToken).ConfigureAwait(false);
         if (config.IsFailure)
         {
@@ -295,7 +307,8 @@ internal sealed partial class GitClient : IGitClient
         List<string> arguments =
         [
             "log", "-p", "--full-index", "-U0", "--no-ext-diff", "--no-textconv", "--no-color", "--no-renames", "--no-show-signature",
-            "--ignore-submodules=all", "--diff-merges=first-parent", "--format=commit:%H", "HEAD",
+            // The message goes too, one space before each line, so that no line of it reads as the start of a file.
+            "--ignore-submodules=all", "--diff-merges=first-parent", "--format=commit:%H%n%w(0,1,1)%B", "HEAD",
         ];
 
         // What the remote already has is known only when the push goes to the address that is fetched from.
@@ -800,6 +813,18 @@ internal sealed partial class GitClient : IGitClient
         }
     }
 
+    private static Result<IReadOnlyList<string>> StorageProblems(string root)
+    {
+        try
+        {
+            return Result<IReadOnlyList<string>>.Success(GitStorageGuard.Blocked(root));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return Fail("project.io_failed", "The folder of the project could not be read.", ErrorCategory.Dependency);
+        }
+    }
+
     private static List<string> FindNested(string root)
     {
         var found = new List<string>();
@@ -839,6 +864,12 @@ internal sealed partial class GitClient : IGitClient
 
     private async Task<Result<IReadOnlyList<GitConfigEntry>>> ReadConfigurationAsync(GitLocation location, CancellationToken cancellationToken)
     {
+        var storage = StorageProblems(location.Root);
+        if (storage.IsFailure || storage.Value.Count > 0)
+        {
+            return storage.Error ?? Fail("git.blocked_configuration", "The configuration of the repository is not allowed.", ErrorCategory.Validation);
+        }
+
         var outcome = await ExecuteAsync(
             Request(location.Executable, location.Root, [], ["config", "--list", "--show-scope", "--includes", "-z"], write: false),
             cancellationToken).ConfigureAwait(false);

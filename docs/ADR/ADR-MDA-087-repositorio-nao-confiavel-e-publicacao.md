@@ -66,3 +66,8 @@ Teste do repositório-armadilha: programas-isca em todas as chaves conhecidas qu
 
 - Um `.git` abaixo da raiz (ou, no Windows, uma pasta vinculada) desliga o Git do projeto, sem opção de confiar: o Git obedeceria à configuração de um repositório que não é conferida. Projetos com submódulos inicializados são recusados.
 - O envio usa o endereço que o próprio Git resolve (`remote get-url --push --all`): tem de ser um só, https ou SSH, sem senha, e é ele que a confirmação mostra e liga ao token. Quando difere do endereço de busca, a verificação lê todo o histórico do branch.
+
+## Complemento (30/12/2026, revisão geral)
+
+- `.git/commondir`, `objects/info/alternates` com caminho de rede (direto ou por outra pasta) e link de `.git` para a rede desligam o Git do projeto, sem opção de confiar, antes do primeiro comando: no Windows, o Git entraria no servidor de outra pessoa com a conta do usuário. `alternates` para pasta local (`git clone --shared`) continua aceito.
+- A verificação antes do envio também lê as mensagens dos commits.

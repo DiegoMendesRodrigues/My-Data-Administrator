@@ -33,4 +33,14 @@ public sealed class PublicationScannerTests
 
         Assert.True(started.Elapsed < TimeSpan.FromSeconds(20), started.Elapsed.ToString());
     }
+
+    [Fact]
+    public void ThePasswordInAMessage_IsPointedOutAsTheMessage()
+    {
+        var outgoing = new GitOutgoingDto([new GitAddedLine(GitAddedLine.Message, 3, "use postgres://me:hidden@host/db")], [], [], 1, "digest");
+
+        var finding = Assert.Single(PublicationScanner.Scan(outgoing, SqlEngine.Detector));
+
+        Assert.Equal((PublicationRisk.Secret, GitAddedLine.Message, 3), (finding.Risk, finding.Path, finding.Line));
+    }
 }

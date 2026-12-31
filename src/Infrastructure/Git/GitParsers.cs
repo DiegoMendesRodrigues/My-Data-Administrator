@@ -88,26 +88,36 @@ internal static class GitParsers
         return files;
     }
 
-    /// <summary>The added lines of a unified diff with no context.</summary>
+    /// <summary>The added lines of a unified diff with no context, and the lines of the messages between a commit and its first file.</summary>
     public static GitOutgoingDto Added(string diff, bool truncated)
     {
         var lines = new List<GitAddedLine>();
         var files = new HashSet<string>(StringComparer.Ordinal);
         var notRead = new HashSet<string>(StringComparer.Ordinal);
-        var (path, number, commits, header) = (string.Empty, 0, 0, true);
+        var (path, number, commits, header, message) = (string.Empty, 0, 0, true, false);
         foreach (var raw in diff.Split('\n'))
         {
             var line = raw.TrimEnd('\r');
             if (line.StartsWith("commit:", StringComparison.Ordinal))
             {
                 commits++;
+                (message, number) = (true, 1);
             }
             else if (line.StartsWith("diff --git ", StringComparison.Ordinal))
             {
                 var at = line.LastIndexOf(" b/", StringComparison.Ordinal);
                 path = at < 0 ? line : line[(at + 3)..].TrimEnd('"');
                 files.Add(path);
-                header = true;
+                (header, message) = (true, false);
+            }
+            else if (message)
+            {
+                if (line.Length > 1)
+                {
+                    lines.Add(new GitAddedLine(GitAddedLine.Message, number, line[1..]));
+                }
+
+                number++;
             }
             else if (line.StartsWith("Binary files ", StringComparison.Ordinal))
             {

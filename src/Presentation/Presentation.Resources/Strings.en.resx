@@ -5852,6 +5852,9 @@ A restore replaces the current data.</value>
   <data name="GitFindingNotRead" xml:space="preserve">
     <value>Not checked</value>
   </data>
+  <data name="GitFindingMessage" xml:space="preserve">
+    <value>commit message</value>
+  </data>
   <data name="GitFindingMore" xml:space="preserve">
     <value>and {0} more findings</value>
   </data>

@@ -82,6 +82,38 @@ public sealed class GitHubApiClientTests
     }
 
     [Fact]
+    public async Task AChangeWithoutAnAnswer_IsUnknown_AndNeverSentAgain()
+    {
+        Func<HttpRequestMessage, HttpResponseMessage>[] answers =
+        [
+            _ => throw new TaskCanceledException(),
+            _ => throw new HttpRequestException(HttpRequestError.ResponseEnded),
+            _ => Answer("{}", HttpStatusCode.BadGateway),
+            _ => Answer("not json"),
+        ];
+        foreach (var answer in answers)
+        {
+            var stub = new Stub(answer);
+            using var client = new GitHubApiClient(stub);
+
+            var result = await client.CreateAsync(Token.AsMemory(), null, "app", "", true, Ct);
+
+            Assert.Equal("githost.result_unknown", result.Error!.Code);
+            Assert.Single(stub.Requests);
+        }
+    }
+
+    [Fact]
+    public async Task AChangeThatNeverLeft_AndAReading_AreNotUnknown()
+    {
+        using var offline = new GitHubApiClient(new Stub(_ => throw new HttpRequestException(HttpRequestError.NameResolutionError)));
+        Assert.Equal("githost.unreachable", (await offline.DeleteAsync(Token.AsMemory(), "me/app", Ct)).Error!.Code);
+
+        using var slow = new GitHubApiClient(new Stub(_ => throw new TaskCanceledException()));
+        Assert.Equal("githost.timeout", (await slow.GetLoginAsync(Token.AsMemory(), Ct)).Error!.Code);
+    }
+
+    [Fact]
     public void TheHandler_DoesNotFollowRedirects()
     {
         using var handler = GitHubApiClient.CreateHandler();

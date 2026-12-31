@@ -168,4 +168,56 @@ public sealed class DialectClassifierTests
         Assert.Equal(StatementIntent.Read, Classifier.Classify("something-new", "SELECT 1"));
         Assert.NotEqual(StatementIntent.Read, Classifier.Classify("something-new", "SELECT 'x\\'; DELETE FROM t; --'"));
     }
+
+    [Theory]
+    [InlineData("sqlserver", "EXPLAIN EXEC sp_who", StatementIntent.Administrative)]
+    [InlineData("sqlserver", "EXPLAIN DROP TABLE t", StatementIntent.SchemaChange)]
+    [InlineData("oracle", "EXPLAIN PLAN INTO other_table FOR SELECT 1 FROM dual", StatementIntent.Write)]
+    [InlineData("oracle", "EXPLAIN PLAN FOR SELECT 1 FROM dual", StatementIntent.Read)]
+    public void Explain_ThatRunsOrWrites_IsNotARead(string connector, string sql, StatementIntent expected) =>
+        Assert.Equal(expected, Classifier.Classify(connector, sql));
+
+    [Theory]
+    [InlineData("SELECT \"pg_terminate_backend\"(1)")]
+    [InlineData("SELECT pg_catalog.\"set_config\"('default_transaction_read_only', 'off', false)")]
+    [InlineData("SELECT U&\"\\0073et_config\"('a', 'b', false)")]
+    [InlineData("SELECT U&\"!0073et_config\" UESCAPE '!' ('a', 'b', false)")]
+    [InlineData("SELECT lo_from_bytea(0, 'x')")]
+    [InlineData("SELECT dblink_send_query('c', 'DELETE FROM t')")]
+    [InlineData("SELECT pg_logical_slot_get_changes('s', NULL, NULL)")]
+    public void PostgreSqlFunctions_ThatChangeTheServer_AreNotAReadUnderAnyQuoting(string sql) =>
+        Assert.Equal(StatementIntent.Administrative, Classifier.Classify("postgresql", sql));
+
+    [Theory]
+    [InlineData("SELECT \"set_config\" FROM \"t\"")]
+    [InlineData("SELECT U&\"d\\0061t\" FROM t")]
+    [InlineData("SELECT \"lower\"(a) FROM t")]
+    public void PostgreSqlQuotedNames_ThatCallNothingDangerous_StayRead(string sql) =>
+        Assert.Equal(StatementIntent.Read, Classifier.Classify("postgresql", sql));
+
+    [Theory]
+    [InlineData("SELECT * FROM OPENQUERY(srv, 'DELETE FROM t')", StatementIntent.Administrative)]
+    [InlineData("SELECT * FROM OPENROWSET('MSOLEDBSQL', 'x', 'DELETE FROM t')", StatementIntent.Administrative)]
+    [InlineData("SELECT * FROM OPENROWSET(BULK 'c:\\x.csv', SINGLE_CLOB) AS r", StatementIntent.Read)]
+    public void TSqlPassThrough_IsNotARead(string sql, StatementIntent expected) =>
+        Assert.Equal(expected, Classifier.Classify("sqlserver", sql));
+
+    [Theory]
+    [InlineData("oracle", "SELECT s.NEXTVAL FROM dual", StatementIntent.Write)]
+    [InlineData("db2", "SELECT NEXT VALUE FOR s FROM sysibm.sysdummy1", StatementIntent.Write)]
+    [InlineData("db2", "VALUES NEXTVAL FOR s", StatementIntent.Write)]
+    [InlineData("mariadb", "SELECT NEXTVAL(s)", StatementIntent.Write)]
+    [InlineData("firebird", "SELECT GEN_ID(g, 1) FROM RDB$DATABASE", StatementIntent.Write)]
+    [InlineData("firebird", "SELECT GEN_ID(g, 0) FROM RDB$DATABASE", StatementIntent.Read)]
+    [InlineData("oracle", "SELECT s.CURRVAL FROM dual", StatementIntent.Read)]
+    [InlineData("mysql", "SELECT nextval FROM t", StatementIntent.Read)]
+    public void MovingASequence_IsAWrite(string connector, string sql, StatementIntent expected) =>
+        Assert.Equal(expected, Classifier.Classify(connector, sql));
+
+    [Theory]
+    [InlineData("odbc", StatementIntent.Administrative)]
+    [InlineData("ansi", StatementIntent.Administrative)]
+    [InlineData("couchbase", StatementIntent.Read)]
+    public void OdbcOfUnknownDialect_MayBeASqlServer(string connector, StatementIntent expected) =>
+        Assert.Equal(expected, Classifier.Classify(connector, "SELECT 1 EXEC p"));
 }

@@ -136,4 +136,65 @@ public sealed partial class DesktopCompositionTests
         var preview = await RunAsync<IGitSyncUseCase, Result<GitPushPreview>>(u => u.PreparePushAsync(project.Id, Ct));
         Assert.Equal("https://elsewhere.invalid/x.git", preview.Value.Address);
     }
+
+    [Fact]
+    public async Task Git_StorageThatPointsToTheNetwork_IsRefusedBeforeAnyCommand()
+    {
+        var git = new GitClient();
+        var root = Path.Combine(_directory, "storage");
+        Directory.CreateDirectory(root);
+        var at = await LocationAsync(git, root);
+        Ok(await git.InitAsync(at, Ct));
+        SetIdentity(root);
+        Write(root, "a.sql", "SELECT 1;\n");
+        await CommitAllAsync(git, at, "first");
+        var alternates = Path.Combine(root, ".git", "objects", "info", "alternates");
+        Directory.CreateDirectory(Path.GetDirectoryName(alternates)!);
+        var chained = Path.Combine(_directory, "chained", "objects");
+        Write(chained, "info/alternates", "//server.invalid/share/objects\n");
+
+        // The last one is a local folder that points to the network by itself.
+        foreach (var line in new[] { "//server.invalid/share/objects", "\\\\server.invalid\\share", "/\\server.invalid/share", "\\??\\UNC\\server.invalid\\share", "\"x\"", "../../../chained/objects" })
+        {
+            await File.WriteAllTextAsync(alternates, "# comment\n" + line + "\n", Ct);
+            var inspected = (await git.InspectAsync(at, Ct)).Value;
+            Assert.Equal((GitState.BlockedConfiguration, null), (inspected.State, inspected.ConfigurationHash));
+            Assert.Equal(".git/objects/info/alternates", Assert.Single(inspected.BlockedEntries));
+            Assert.Equal("git.blocked_configuration", (await git.GetStatusAsync(at, Ct)).Error?.Code);
+            Assert.Equal("git.blocked_configuration", (await git.LogAsync(at, null, 0, Ct)).Error?.Code);
+        }
+
+        // Objects of a local folder (git clone --shared) are ordinary.
+        Directory.Delete(Path.Combine(chained, "info"), recursive: true);
+        Assert.Equal(GitState.Ready, (await git.InspectAsync(at, Ct)).Value.State);
+        File.Delete(alternates);
+
+        Write(root, ".git/commondir", "//server.invalid/share/.git\n");
+        Assert.Equal(".git/commondir", Assert.Single((await git.InspectAsync(at, Ct)).Value.BlockedEntries));
+        Assert.Equal("git.blocked_configuration", (await git.CommitAsync(at, "no", Ct)).Error?.Code);
+    }
+
+    [Fact]
+    public async Task Git_MessagesOfTheCommits_AreReadBeforeAPush()
+    {
+        var git = new GitClient { AllowLocalRemotes = true };
+        var root = Path.Combine(_directory, "messages");
+        var bare = Path.Combine(_directory, "messages.git");
+        Directory.CreateDirectory(root);
+        var at = await LocationAsync(git, root);
+        Prepare(at.Executable, _directory, "init", "--bare", "-b", "main", bare);
+        Ok(await git.InitAsync(at, Ct));
+        SetIdentity(root);
+        Write(root, "a.sql", "SELECT 1;\n");
+        await CommitAllAsync(git, at, "first\n\ndiff --git a/x b/x\npostgres://me:hidden@host/db");
+        Ok(await git.AddRemoteAsync(at, "origin", bare, Ct));
+
+        var outgoing = (await git.GetUnpushedAsync(at, "origin", Ct)).Value;
+
+        Assert.Equal((1, "a.sql"), (outgoing.Commits, Assert.Single(outgoing.Files)));
+        Assert.Equal(new GitAddedLine(GitAddedLine.Message, 1, "first"), outgoing.Lines[0]);
+        Assert.Contains(new GitAddedLine(GitAddedLine.Message, 3, "diff --git a/x b/x"), outgoing.Lines);
+        Assert.Contains(new GitAddedLine(GitAddedLine.Message, 4, "postgres://me:hidden@host/db"), outgoing.Lines);
+        Assert.Contains(new GitAddedLine("a.sql", 1, "SELECT 1;"), outgoing.Lines);
+    }
 }

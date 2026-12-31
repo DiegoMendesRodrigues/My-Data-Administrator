@@ -120,8 +120,7 @@ internal sealed class SqlLiteralMasker(ISqlDialectRegistry dialects) : ISqlLiter
             var first = sql[token.Start];
             if (token.Kind == SqlTokenKind.Opaque)
             {
-                var doubleQuotedString = first == '"' && profile.BackslashAmbiguous && profile.HashComments;
-                var identifier = !doubleQuotedString && first is '"' or '`' or '[';
+                var identifier = first is '`' or '[' || (first == '"' && !profile.DoubleQuotedValues);
                 spans.Add(new Span(token.Start, token.End, identifier));
             }
             else if (token.Kind == SqlTokenKind.Word)

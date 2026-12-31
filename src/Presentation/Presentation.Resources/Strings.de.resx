@@ -6662,6 +6662,9 @@ Bei einer Wiederherstellung werden die aktuellen Daten ersetzt.</value>
   <data name="GitFindingNotRead" xml:space="preserve">
     <value>Nicht geprüft</value>
   </data>
+  <data name="GitFindingMessage" xml:space="preserve">
+    <value>Commit-Nachricht</value>
+  </data>
   <data name="GitFindingMore" xml:space="preserve">
     <value>und {0} weitere Funde</value>
   </data>

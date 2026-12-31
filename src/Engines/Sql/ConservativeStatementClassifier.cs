@@ -61,7 +61,7 @@ internal sealed class ConservativeStatementClassifier(ISqlDialectRegistry dialec
             return KeyValueCommand.Parse(commandText).IsSuccess ? StatementIntent.Read : StatementIntent.Unknown;
         }
 
-        var profile = SqlLexerProfile.For(dialect);
+        var profile = SqlLexerProfile.ForConnection(dialects, connectorId);
 
         var plain = StatementScanner.Scan(commandText, profile, backslashEscapes: false, collectTokens: true);
         if (!profile.BackslashAmbiguous || !commandText.Contains('\\', StringComparison.Ordinal))
@@ -117,6 +117,18 @@ internal sealed class ConservativeStatementClassifier(ISqlDialectRegistry dialec
         var keyword = first.Text;
         if (keyword == "EXPLAIN")
         {
+            if (profile.OptionalTerminator)
+            {
+                // T-SQL has no EXPLAIN: the word is taken as the call of a procedure that does not exist, and what follows runs.
+                return StrongestInside(tokens);
+            }
+
+            if (profile.SlashTerminator && tokens.TakeWhile(t => t is not { IsWord: true, Text: "FOR" }).Any(t => t is { IsWord: true, Text: "INTO" }))
+            {
+                // EXPLAIN PLAN INTO t FOR ...: Oracle writes the plan in the table that is named.
+                return StatementIntent.Write;
+            }
+
             // EXPLAIN ANALYZE runs the statement in some dialects (PostgreSQL, MySQL).
             var rest = tokens.Skip(1).ToArray();
             if (rest.Length > 0 && rest[0].Text == "(" && rest.TakeWhile(t => t.Text != ")").Any(t => t is { IsWord: false, Text: "?" }))
@@ -132,7 +144,9 @@ internal sealed class ConservativeStatementClassifier(ISqlDialectRegistry dialec
 
         if (ReadStarts.Contains(keyword) || profile.ExtraReadStarts.Contains(keyword))
         {
-            var found = profile.OptionalTerminator ? StrongestInside(tokens) : ContainsWrite(tokens) ? StatementIntent.Write : StatementIntent.Read;
+            var found = profile.OptionalTerminator
+                ? StrongestInside(tokens)
+                : ContainsWrite(tokens) || MovesSequence(tokens) ? StatementIntent.Write : StatementIntent.Read;
             return found < StatementIntent.Administrative && CallsSideEffectFunction(profile, tokens) ? StatementIntent.Administrative : found;
         }
 
@@ -186,19 +200,13 @@ internal sealed class ConservativeStatementClassifier(ISqlDialectRegistry dialec
     /// </summary>
     private static StatementIntent StrongestInside(IReadOnlyList<SqlToken> tokens)
     {
-        var intent = ContainsWrite(tokens) ? StatementIntent.Write : StatementIntent.Read;
+        var intent = ContainsWrite(tokens) || MovesSequence(tokens) ? StatementIntent.Write : StatementIntent.Read;
         for (var i = 1; i < tokens.Count; i++)
         {
             var token = tokens[i];
             if (!token.IsWord)
             {
                 continue;
-            }
-
-            // NEXT VALUE FOR moves a sequence, and no rollback brings the number back (ADR-MDA-011).
-            if (token.Text == "NEXT" && i + 2 < tokens.Count && tokens[i + 1] is { IsWord: true, Text: "VALUE" } && tokens[i + 2] is { IsWord: true, Text: "FOR" })
-            {
-                intent = (StatementIntent)Math.Max((int)intent, (int)StatementIntent.Write);
             }
 
             if (SchemaStarts.Contains(token.Text))
@@ -225,9 +233,53 @@ internal sealed class ConservativeStatementClassifier(ISqlDialectRegistry dialec
 
         for (var i = 0; i + 1 < tokens.Count; i++)
         {
-            if (tokens[i].IsWord && tokens[i + 1].Text == "(" && profile.SideEffectFunctions.Contains(tokens[i].Text))
+            var name = tokens[i].QuotedName ?? (tokens[i].IsWord ? tokens[i].Text : null);
+            if (name is null)
+            {
+                continue;
+            }
+
+            if (tokens[i + 1].Text == "(" && profile.SideEffectFunctions.Contains(name))
+            {
+                // OPENROWSET(BULK ...) reads a file; the other forms send a text to another server.
+                if (name != "OPENROWSET" || i + 2 >= tokens.Count || tokens[i + 2] is not { IsWord: true, Text: "BULK" })
+                {
+                    return true;
+                }
+            }
+
+            // U&"\0073et_config"(...): the escapes hide the name of the function.
+            if (tokens[i].QuotedName is not null && i >= 2 && tokens[i - 1].Text == "&" && tokens[i - 2] is { IsWord: true, Text: "U" }
+                && (tokens[i + 1] is { IsWord: true, Text: "UESCAPE" } || (tokens[i + 1].Text == "(" && name.Contains('\\', StringComparison.Ordinal))))
             {
                 return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// <c>NEXT VALUE FOR s</c>, <c>s.NEXTVAL</c>, <c>NEXTVAL(s)</c>, <c>NEXTVAL FOR s</c> and Firebird's <c>GEN_ID(s, n)</c> move a sequence,
+    /// and no rollback brings the number back (ADR-MDA-011).
+    /// </summary>
+    private static bool MovesSequence(IReadOnlyList<SqlToken> tokens)
+    {
+        for (var i = 1; i < tokens.Count; i++)
+        {
+            if (!tokens[i].IsWord)
+            {
+                continue;
+            }
+
+            string At(int index) => index < tokens.Count ? tokens[index].Text : string.Empty;
+            switch (tokens[i].Text)
+            {
+                case "NEXT" when At(i + 1) == "VALUE" && At(i + 2) == "FOR":
+                case "NEXTVAL" when tokens[i - 1].Text == "." || At(i + 1) is "(" or "FOR":
+                // GEN_ID(s, 0) only reads the current number.
+                case "GEN_ID" when At(i + 1) == "(" && !(At(i + 3) == "," && At(i + 4) == "0" && At(i + 5) == ")"):
+                    return true;
             }
         }
 

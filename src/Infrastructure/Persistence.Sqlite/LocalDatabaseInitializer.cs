@@ -27,6 +27,8 @@ public sealed partial class LocalDatabaseInitializer(
                 Directory.CreateDirectory(directory);
             }
 
+            LocalDatabaseCopy.KeepToTheUser(options.DatabasePath);
+
             var pending = (await db.Database.GetPendingMigrationsAsync(cancellationToken)).ToArray();
             if (pending.Length == 0)
             {

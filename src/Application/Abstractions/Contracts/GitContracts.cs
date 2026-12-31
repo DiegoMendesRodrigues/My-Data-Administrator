@@ -113,7 +113,11 @@ public sealed record GitCloneDto(
     IReadOnlyList<string> InvalidNames);
 
 /// <summary>A line added by what is about to be committed or pushed.</summary>
-public sealed record GitAddedLine(string Path, int Line, string Text);
+public sealed record GitAddedLine(string Path, int Line, string Text)
+{
+    /// <summary>The path of the lines that come from the message of a commit; no file has a name with a line break in this list.</summary>
+    public const string Message = "\n";
+}
 
 /// <summary>What is about to leave: the added lines, what could not be read and a digest of the whole difference.</summary>
 public sealed record GitOutgoingDto(IReadOnlyList<GitAddedLine> Lines, IReadOnlyList<string> Files, IReadOnlyList<string> NotRead, int Commits, string Digest);

@@ -35,4 +35,20 @@ public sealed class CredentialStatementDetectorTests
     [InlineData("grant select on t to reader")]
     public void MayContainCredentials_IsFalseForOrdinaryCommands(string sql) =>
         Assert.False(Detector.MayContainCredentials(sql));
+
+    [Theory]
+    [InlineData("ATTACH 'x.db' AS x (ENCRYPTION_KEY 'k')")]
+    [InlineData("PRAGMA key = 'k'")]
+    [InlineData("PRAGMA main.rekey('k')")]
+    [InlineData("PRAGMA add_parquet_key('n', 'k')")]
+    [InlineData("SET auth_token = 'k'")]
+    [InlineData("EXEC sp_addlogin 'ana', 'x'")]
+    [InlineData("EXEC sp_setapprole 'app', 'x'")]
+    [InlineData("EXEC sp_addlinkedsrvlogin 'srv', 'false', NULL, 'ana', 'x'")]
+    public void KeysAndPasswordsWithoutTheUsualWords_AreSeen(string sql) => Assert.True(Detector.MayContainCredentials(sql));
+
+    [Theory]
+    [InlineData("PRAGMA foreign_key_list(t)")]
+    [InlineData("PRAGMA table_info(t)")]
+    public void OrdinaryPragmas_AreKept(string sql) => Assert.False(Detector.MayContainCredentials(sql));
 }

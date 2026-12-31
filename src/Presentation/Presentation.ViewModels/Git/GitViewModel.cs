@@ -752,7 +752,8 @@ public sealed partial class GitViewModel(IUseCaseRunner useCases, IPathPickerSer
                 PublicationRisk.Data => Strings.GitFindingData,
                 _ => Strings.GitFindingNotRead,
             };
-            yield return finding.Line > 0 ? $"{risk}: {finding.Path}:{finding.Line}" : $"{risk}: {finding.Path}";
+            var path = finding.Path == GitAddedLine.Message ? Strings.GitFindingMessage : finding.Path;
+            yield return finding.Line > 0 ? $"{risk}: {path}:{finding.Line}" : $"{risk}: {path}";
         }
 
         if (findings.Count > 20)

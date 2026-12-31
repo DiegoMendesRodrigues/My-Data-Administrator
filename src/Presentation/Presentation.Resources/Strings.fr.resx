@@ -6662,6 +6662,9 @@ Une restauration remplace les données actuelles.</value>
   <data name="GitFindingNotRead" xml:space="preserve">
     <value>Non vérifié</value>
   </data>
+  <data name="GitFindingMessage" xml:space="preserve">
+    <value>message du commit</value>
+  </data>
   <data name="GitFindingMore" xml:space="preserve">
     <value>et {0} autres détections</value>
   </data>

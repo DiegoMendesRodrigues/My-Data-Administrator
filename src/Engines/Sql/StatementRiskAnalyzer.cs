@@ -5,7 +5,7 @@ namespace MyDataAdministrator.Engines.Sql;
 
 /// <summary>
 /// Finds destructive commands from the tokens of each statement (ADR-MDA-015): DROP, TRUNCATE, DELETE and UPDATE
-/// without WHERE, and ALTER ... DROP. There is no parser, so the heuristic is conservative: a DELETE that joins
+/// without WHERE, ALTER ... DROP, ALTER ... TRUNCATE PARTITION and the CREATE that replaces a table or a database. There is no parser, so the heuristic is conservative: a DELETE that joins
 /// tables without a WHERE of its own counts as destructive, and a T-SQL statement (where the semicolon is optional)
 /// with DROP or TRUNCATE anywhere inside counts too. Dynamic SQL inside strings is not seen.
 /// </summary>
@@ -14,7 +14,7 @@ internal sealed class StatementRiskAnalyzer(ISqlDialectRegistry dialects) : ISta
     public SqlRiskFacts Analyze(string connectorId, string commandText)
     {
         ArgumentNullException.ThrowIfNull(commandText);
-        var profile = SqlLexerProfile.For(dialects.Resolve(connectorId).Id);
+        var profile = SqlLexerProfile.ForConnection(dialects, connectorId);
 
         var plain = AnalyzeReading(commandText, profile, backslashEscapes: false);
         if (!profile.BackslashAmbiguous)
@@ -57,8 +57,11 @@ internal sealed class StatementRiskAnalyzer(ISqlDialectRegistry dialects) : ISta
                 return Destructive(TargetAfterObjectWords(tokens, 1));
             case "TRUNCATE":
                 return Destructive(TargetAfter(tokens, 1, skip: ["TABLE"]));
-            case "ALTER" when tokens.Any(t => t.IsWord && t.Text == "DROP"):
+            case "ALTER" when tokens.Any(t => t.IsWord && t.Text is "DROP" or "TRUNCATE"):
                 return Destructive(TargetAfterObjectWords(tokens, 1));
+            case "CREATE" or "RECREATE" when ReplacedObject(tokens) is { } name:
+                // CREATE OR REPLACE TABLE (MariaDB, DuckDB) and RECREATE TABLE (Firebird) drop the table and its rows first.
+                return Destructive(TargetAfterObjectWords(tokens, name));
             case "ALTER" or "CREATE" or "RECREATE" when !profile.OptionalTerminator:
                 // The body of a routine or trigger is only stored, not run.
                 return None;
@@ -82,6 +85,14 @@ internal sealed class StatementRiskAnalyzer(ISqlDialectRegistry dialects) : ISta
         }
 
         return None;
+    }
+
+    /// <summary>The position after <c>CREATE OR REPLACE</c> or <c>RECREATE</c>, when what is replaced holds data.</summary>
+    private static int? ReplacedObject(IReadOnlyList<SqlToken> tokens)
+    {
+        var at = tokens[0].Text == "RECREATE" ? 1 : tokens.Count > 3 && tokens[1].Text == "OR" && tokens[2].Text == "REPLACE" ? 3 : 0;
+        var kind = tokens.Skip(at).Take(3).FirstOrDefault(t => t.Text is not ("TEMP" or "TEMPORARY" or "GLOBAL"));
+        return at > 0 && kind is { IsWord: true, Text: "TABLE" or "DATABASE" or "SCHEMA" } ? at : null;
     }
 
     private static SqlRiskFacts None { get; } = new(StatementRisk.None, null);
