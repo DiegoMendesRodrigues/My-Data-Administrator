@@ -37,3 +37,9 @@ desktop.ini
 *.p12
 *.snk
 appsettings.*.local.json
+
+# Website (não versionado)
+/website/
+
+# Material da Microsoft Store (não versionado)
+/store/
