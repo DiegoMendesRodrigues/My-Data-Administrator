@@ -14,7 +14,8 @@ public sealed class MultiCaretTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private static void Run(string text, Action<SqlEditorHost, Window, AvaloniaEditDocument> test) =>
+    // Never block on the session: it completes a dispatch on its own thread, where the next test may then start.
+    private static Task Run(string text, Action<SqlEditorHost, Window, AvaloniaEditDocument> test) =>
         HeadlessSession.Current.Dispatch(
             () =>
             {
@@ -35,7 +36,7 @@ public sealed class MultiCaretTests
                     window.Close();
                 }
             },
-            Ct).GetAwaiter().GetResult();
+            Ct);
 
     private static void Press(Window window, PhysicalKey key, RawInputModifiers modifiers = RawInputModifiers.None)
     {
@@ -93,7 +94,7 @@ public sealed class MultiCaretTests
     }
 
     [Fact]
-    public void PlaceOf_SaysTheLineAndColumn() => Run("a\r\nbcd\n", (_, _, document) =>
+    public Task PlaceOf_SaysTheLineAndColumn() => Run("a\r\nbcd\n", (_, _, document) =>
     {
         Assert.Equal((1, 1), document.PlaceOf(0));
         Assert.Equal((2, 3), document.PlaceOf(5));
@@ -101,7 +102,7 @@ public sealed class MultiCaretTests
     });
 
     [Fact]
-    public void QuotesAndCommas_OnTwentyLines_UndoneAtOnce() => Run(
+    public Task QuotesAndCommas_OnTwentyLines_UndoneAtOnce() => Run(
         string.Join('\n', Enumerable.Range(1, 20).Select(n => "x" + n)),
         (host, window, document) =>
         {
@@ -131,7 +132,7 @@ public sealed class MultiCaretTests
 
     // Column selection is the editor's own (stage 1): a zero-width column over several lines takes what is typed.
     [Fact]
-    public void ColumnSelection_WritesOnEveryLine_AndUndoesAtOnce() => Run(
+    public Task ColumnSelection_WritesOnEveryLine_AndUndoesAtOnce() => Run(
         "aa\nbb\ncc",
         (host, window, document) =>
         {
@@ -147,7 +148,7 @@ public sealed class MultiCaretTests
         });
 
     [Fact]
-    public void NextOccurrence_ThenTyping_RenamesEveryOne() => Run(
+    public Task NextOccurrence_ThenTyping_RenamesEveryOne() => Run(
         "select Nome, nome from t where nome = 'a'",
         (host, window, document) =>
         {
@@ -170,7 +171,7 @@ public sealed class MultiCaretTests
         });
 
     [Fact]
-    public void AllOccurrences_DeleteAndSelectWithShift() => Run(
+    public Task AllOccurrences_DeleteAndSelectWithShift() => Run(
         "a1 a2 a3",
         (host, window, document) =>
         {
@@ -190,7 +191,7 @@ public sealed class MultiCaretTests
         });
 
     [Fact]
-    public void AnythingElse_GoesBackToOneCursor() => Run(
+    public Task AnythingElse_GoesBackToOneCursor() => Run(
         "ab ab",
         (host, window, document) =>
         {

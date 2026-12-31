@@ -699,3 +699,7 @@ Reúne as pendências das seções 1 a 8. O número entre parênteses indica a s
 - **Linux.** O teste da permissão do banco local só roda lá (4), e o desempenho não foi medido (6).
 - **Uso prolongado** com um analisador de memória (6).
 - **Áreas não analisadas:** estão no fim das seções, quando houver.
+
+## Correção depois do CI
+
+No primeiro CI do PR 108, os jobs de Ubuntu e Windows estouraram 30 minutos sem nenhuma falha de teste: o `UI.Smoke` travava. A sessão headless do Avalonia completa o `Dispatch` na própria thread, o xUnit podia começar ali o teste seguinte, e os testes de `MultiCaretTests` bloqueavam essa thread com `GetAwaiter().GetResult()`, à espera de uma fila que só ela esvaziaria. Eles passaram a ser assíncronos. Regra para novos testes de tela: nunca bloquear esperando o `Dispatch`.
