@@ -22,13 +22,14 @@ internal sealed class GitCommitUseCase(
             projectId,
             async location =>
             {
-                var staged = await git.GetStagedAsync(location, cancellationToken).ConfigureAwait(false);
+                var scanner = new PublicationScanner(credentials);
+                var staged = await git.GetStagedAsync(location, scanner.Add, cancellationToken).ConfigureAwait(false);
                 if (staged.IsFailure)
                 {
                     return staged.Error!;
                 }
 
-                var findings = PublicationScanner.Scan(staged.Value, credentials);
+                var findings = scanner.Finish(staged.Value);
                 var ticket = tokens.Issue(projectId, GitProject.HashOf(GitProject.Lines(staged.Value, findings)));
                 return new GitCommitPreview(findings, ticket.Token);
             },
@@ -44,13 +45,14 @@ internal sealed class GitCommitUseCase(
                     return Result.Failure(Error.Validation("git.message_required", "Write what changed."));
                 }
 
-                var staged = await git.GetStagedAsync(location, cancellationToken).ConfigureAwait(false);
+                var scanner = new PublicationScanner(credentials);
+                var staged = await git.GetStagedAsync(location, scanner.Add, cancellationToken).ConfigureAwait(false);
                 if (staged.IsFailure)
                 {
                     return staged.Error!;
                 }
 
-                var hash = GitProject.HashOf(GitProject.Lines(staged.Value, PublicationScanner.Scan(staged.Value, credentials)));
+                var hash = GitProject.HashOf(GitProject.Lines(staged.Value, scanner.Finish(staged.Value)));
                 return tokens.TryConsume(token, projectId, hash)
                     ? await git.CommitAsync(location, message, cancellationToken).ConfigureAwait(false)
                     : Result.Failure(GitProject.ConfirmationRequired());

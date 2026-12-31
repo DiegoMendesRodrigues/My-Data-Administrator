@@ -20,6 +20,10 @@ internal static class ApplicationErrors
     public static Error SecretRequired { get; } =
         Error.Validation("connection.secret_required", "Type the new password, or keep the stored one.");
 
+    public static Error SecretForOtherServer { get; } = Error.Validation(
+        "connection.secret_other_server",
+        "The server, the user or the way to the server changed, and the saved password was not used: type the password again, or remove the saved one.");
+
     public static Error ObjectIdRequired { get; } =
         Error.Validation("metadata.object_required", "Choose an object.");
 

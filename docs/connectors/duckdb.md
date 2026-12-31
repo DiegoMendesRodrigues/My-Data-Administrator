@@ -41,7 +41,7 @@ Todas as ações geram DDL do dialeto. **Renomear tabela** é Parcial: falha se 
 
 ## Servidor (ADR-MDA-065)
 
-Com autenticação "Usuário e senha", o perfil é o host e a porta (5432) de um servidor DuckDB que fala o protocolo do PostgreSQL. O SQL continua o do DuckDB. Somente leitura é garantido só pelo aplicativo (não há `ACCESS_MODE`), e extensões e arquivos são os do servidor. **Não verificado contra um servidor real.**
+Com autenticação "Usuário e senha", o perfil é o host e a porta (5432) de um servidor DuckDB que fala o protocolo do PostgreSQL. O SQL continua o do DuckDB. Somente leitura é garantido só pelo aplicativo (não há `ACCESS_MODE`), e extensões e arquivos são os do servidor. A conexão só é aberta com TLS quando o servidor está em outro computador, mesmo sem "Exigir TLS", que também confere o certificado; em `localhost` o TLS é usado se o servidor oferecer. **Não verificado contra um servidor real.**
 
 ## Vacuum
 

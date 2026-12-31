@@ -112,6 +112,14 @@ internal sealed class PostgreSqlConnectionFactory(PostgreSqlProvider provider, T
         try
         {
             await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
+            if (connection.PostgresParameters.GetValueOrDefault("standard_conforming_strings") == "off")
+            {
+                // With it off a backslash escapes the quote, and the server would see other statements than the ones checked here.
+                await using var conforming = connection.CreateCommand();
+                conforming.CommandText = "SET standard_conforming_strings = on";
+                await conforming.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+            }
+
             await using var command = connection.CreateCommand();
             command.CommandText = "SELECT current_database(), current_setting('server_version')";
             await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);

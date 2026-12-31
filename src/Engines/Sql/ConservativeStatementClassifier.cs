@@ -103,7 +103,17 @@ internal sealed class ConservativeStatementClassifier(ISqlDialectRegistry dialec
             return StatementIntent.Unknown;
         }
 
-        return scan.Statements.Select(s => ClassifyStatement(profile, s.Tokens)).Max();
+        return scan.Statements.Select(s => ClassifyVersioned(profile, s.Tokens)).Max();
+    }
+
+    /// <summary>
+    /// <c>/*!99999 EXPLAIN */ DELETE ...</c>: a server older than the version skips the word that makes the statement a read, so a
+    /// statement that starts inside such a comment is never one.
+    /// </summary>
+    private static StatementIntent ClassifyVersioned(SqlLexerProfile profile, IReadOnlyList<SqlToken> tokens)
+    {
+        var intent = ClassifyStatement(profile, tokens);
+        return intent == StatementIntent.Read && tokens[0].MayBeSkipped ? StatementIntent.Unknown : intent;
     }
 
     private static StatementIntent ClassifyStatement(SqlLexerProfile profile, IReadOnlyList<SqlToken> tokens)

@@ -100,14 +100,11 @@ internal sealed partial class TestConnectionSettingsUseCase(
                 }
 
                 // A stored password of the route only goes to the server and user it was saved for.
-                if (saved.Value.Route is { } old && old.Host == profile.Route.Host && old.Port == profile.Route.Port
-                    && old.UserName == profile.Route.UserName)
+                if (SecretDestination.SameRoute(saved.Value.Route, profile.Route) && saved.Value.Route is { } old)
                 {
                     profile.ReplaceRouteSecrets(
                         old.Secret,
-                        old.Proxy is { } oldProxy && profile.Route.Proxy is { } newProxy && oldProxy with { Secret = null } == newProxy
-                            ? oldProxy.Secret
-                            : null,
+                        SecretDestination.SameProxy(old.Proxy, profile.Route.Proxy) ? old.Proxy!.Secret : null,
                         timeProvider.GetUtcNow());
                 }
             }
@@ -131,6 +128,12 @@ internal sealed partial class TestConnectionSettingsUseCase(
 
                     if (saved.Value.Secret is { } stored)
                     {
+                        // A stored password only goes to the server and user it was saved for.
+                        if (SecretDestination.Of(saved.Value) != SecretDestination.Of(profile))
+                        {
+                            return ApplicationErrors.SecretForOtherServer;
+                        }
+
                         profile.ReplaceSecret(stored, timeProvider.GetUtcNow());
                     }
                 }

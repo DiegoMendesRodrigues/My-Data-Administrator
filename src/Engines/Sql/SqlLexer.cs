@@ -46,6 +46,9 @@ internal sealed class SqlLexer(string sql, SqlLexerProfile profile, bool backsla
         set => _position = value;
     }
 
+    /// <summary>Whether the last token read is inside an executable comment.</summary>
+    public bool InExecutableComment => _executableCommentDepth > 0;
+
     /// <summary>Reads the next token.</summary>
     public LexToken Next()
     {

@@ -243,4 +243,37 @@ public sealed class ConnectionUseCaseTests
         Assert.DoesNotContain("hunter2", text, StringComparison.Ordinal);
         Assert.Contains("HasSecret = True", text, StringComparison.Ordinal);
     }
+
+    [Theory]
+    [InlineData("evil.example:5432", "ana", "sa-east-1", false)]
+    [InlineData("db.local:6543", "ana", "sa-east-1", false)]
+    [InlineData("db.local:5432", "bia", "sa-east-1", false)]
+    [InlineData("db.local:5432", "ana", "us-east-1", false)]
+    [InlineData(" db.local:5432 ", "ana", "sa-east-1", true)]
+    public async Task TheSavedPassword_GoesOnlyToTheServerAndUserItWasSavedFor(string endpoint, string user, string region, bool sent)
+    {
+        var saved = Request() with { ProviderOptions = new Dictionary<string, string> { ["region"] = "sa-east-1" } };
+        var id = (await CreateUseCase().ExecuteAsync(saved, Ct)).Value.Id;
+        var options = new Dictionary<string, string> { ["region"] = region };
+
+        var tested = await SettingsUseCase().ExecuteAsync(
+            Request(secret: "") with { Endpoint = endpoint, UserName = user, ProviderOptions = options, Name = "Other name", DatabaseOrCatalog = "other" }, id, Ct);
+        var update = new UpdateConnectionUseCase(
+            _profiles, new FakeConnectorRegistry(_connector), _secrets, _time, NullLogger<UpdateConnectionUseCase>.Instance);
+        var edit = new UpdateConnectionRequest(
+            id, "Other name", "Production", "UsernamePassword", endpoint, "other", user, SecretUpdate.Keep, null, true, true, 15, Group: null, ProviderOptions: options);
+        var kept = await update.ExecuteAsync(edit, Ct);
+
+        Assert.Equal(sent, tested.IsSuccess);
+        Assert.Equal(sent, kept.IsSuccess);
+        if (!sent)
+        {
+            Assert.Null(_connector.SecretSeenDuringTest);
+            Assert.Equal("connection.secret_other_server", tested.Error!.Code);
+            Assert.Equal("connection.secret_other_server", kept.Error!.Code);
+            Assert.True((await update.ExecuteAsync(edit with { Secret = SecretUpdate.Replace, SecretValue = "new" }, Ct)).IsSuccess);
+        }
+
+        Assert.Equal(sent ? "p@ss" : "new", Assert.Single(_secrets.Secrets).Value);
+    }
 }

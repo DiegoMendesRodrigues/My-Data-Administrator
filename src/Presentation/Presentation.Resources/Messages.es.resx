@@ -3346,4 +3346,10 @@ Dialecto de destino: {0}.</value>
   <data name="{0}.dll was not found in the client folder." xml:space="preserve">
     <value>No se encontró {0}.dll en la carpeta del cliente.</value>
   </data>
+  <data name="The server, the user or the way to the server changed, and the saved password was not used: type the password again, or remove the saved one." xml:space="preserve">
+    <value>El servidor, el usuario o el camino hasta el servidor cambió, y no se usó la contraseña guardada: escriba la contraseña de nuevo o quite la guardada.</value>
+  </data>
+  <data name="The access token is sent only to the official addresses of the cloud service: use the DNS name the provider gives to the server, not an IP address or a name of your own." xml:space="preserve">
+    <value>El token de acceso solo se envía a las direcciones oficiales del servicio en la nube: use el nombre DNS que el proveedor da al servidor, no una dirección IP ni un nombre propio.</value>
+  </data>
 </root>

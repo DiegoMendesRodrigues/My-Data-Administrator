@@ -46,10 +46,10 @@ public interface IGitClient
     Task<Result<byte[]>> ReadFileAsync(GitLocation location, string commit, string path, CancellationToken cancellationToken);
 
     /// <summary>What the stage adds.</summary>
-    Task<Result<GitOutgoingDto>> GetStagedAsync(GitLocation location, CancellationToken cancellationToken);
+    Task<Result<GitOutgoingDto>> GetStagedAsync(GitLocation location, Action<GitAddedLine> added, CancellationToken cancellationToken);
 
     /// <summary>What the commits not yet on the remote add.</summary>
-    Task<Result<GitOutgoingDto>> GetUnpushedAsync(GitLocation location, string remote, CancellationToken cancellationToken);
+    Task<Result<GitOutgoingDto>> GetUnpushedAsync(GitLocation location, string remote, Action<GitAddedLine> added, CancellationToken cancellationToken);
 
     /// <summary>The one address a push to a remote reaches, as Git resolves it; fails when there is none, more than one or one not accepted.</summary>
     Task<Result<string>> GetPushAddressAsync(GitLocation location, string remote, CancellationToken cancellationToken);

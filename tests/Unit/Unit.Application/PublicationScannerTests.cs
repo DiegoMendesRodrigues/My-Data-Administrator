@@ -8,7 +8,18 @@ namespace MyDataAdministrator.UnitTests.Application;
 public sealed class PublicationScannerTests
 {
     private static IReadOnlyList<PublicationFinding> Scan(string line) =>
-        PublicationScanner.Scan(new GitOutgoingDto([new GitAddedLine("a.txt", 1, line)], ["a.txt"], [], 1, "digest"), SqlEngine.Detector);
+        Scan(new GitOutgoingDto(["a.txt"], [], 1, "digest"), new GitAddedLine("a.txt", 1, line));
+
+    private static IReadOnlyList<PublicationFinding> Scan(GitOutgoingDto outgoing, params GitAddedLine[] lines)
+    {
+        var scanner = new PublicationScanner(SqlEngine.Detector);
+        foreach (var line in lines)
+        {
+            scanner.Add(line);
+        }
+
+        return scanner.Finish(outgoing);
+    }
 
     [Theory]
     [InlineData("postgres://me:hidden@host/db", "address_password")]
@@ -37,10 +48,23 @@ public sealed class PublicationScannerTests
     [Fact]
     public void ThePasswordInAMessage_IsPointedOutAsTheMessage()
     {
-        var outgoing = new GitOutgoingDto([new GitAddedLine(GitAddedLine.Message, 3, "use postgres://me:hidden@host/db")], [], [], 1, "digest");
-
-        var finding = Assert.Single(PublicationScanner.Scan(outgoing, SqlEngine.Detector));
+        var finding = Assert.Single(Scan(
+            new GitOutgoingDto([], [], 1, "digest"), new GitAddedLine(GitAddedLine.Message, 3, "use postgres://me:hidden@host/db")));
 
         Assert.Equal((PublicationRisk.Secret, GitAddedLine.Message, 3), (finding.Risk, finding.Path, finding.Line));
+    }
+
+    [Fact]
+    public void TheMostSeriousFindingsComeFirst_AndTheListIsLimited()
+    {
+        var data = Enumerable.Range(0, 300).Select(i => $"f{i}.csv").ToArray();
+
+        var findings = Scan(
+            new GitOutgoingDto(data, ["b.bin"], 1, "digest"),
+            [.. Enumerable.Range(1, 150).Select(i => new GitAddedLine("a.sql", i, "INSERT INTO t VALUES (1);")), new GitAddedLine("a.sql", 151, "postgres://me:hidden@host/db")]);
+
+        Assert.Equal(200, findings.Count);
+        Assert.Equal((PublicationRisk.Secret, 151), (findings[0].Risk, findings[0].Line));
+        Assert.DoesNotContain(findings, f => f.Risk == PublicationRisk.NotChecked);
     }
 }

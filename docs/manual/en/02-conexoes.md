@@ -30,7 +30,7 @@ On the **Main** tab:
 - **Hostname (FQDN)** and **Port**, for server databases. A blank port uses the default one, shown as a hint.
 - **File**, for SQLite and DuckDB, with the **Browse...** button.
 - **Database (optional)**: the initial database. In Redis and Valkey it is the **Database number (optional)**, from 0 to 255.
-- **User name** and **Password**. When editing, leave the password blank to keep the saved one, or check **Remove the saved password**.
+- **User name** and **Password**. When editing, leave the password blank to keep the saved one, or check **Remove the saved password**. If you change the server, the user or the way to it (tunnel, proxy or driver options), the saved password is not used, not even to test: type it again.
 
 The **Advanced** tab holds the **Environment**, the **Group (optional)**, the **Read-only** option and **Require TLS**. The environment can be **Local**, **Development**, **Test**, **Staging**, **Production**, **Cloud** or **Other**. In **Production**, the application asks for more confirmations (see [Security](#seguranca)).
 
@@ -51,7 +51,7 @@ SELECT * FROM 'sales.csv';
 
 ## Certificates (SSL) {#ssl}
 
-The **SSL** tab, when present, has the **SSL mode** and, depending on the database, **CA certificate**, **Server certificate**, **Client certificate** and **Client private key**. The files are PEM, optional, and the key cannot have a password. The application stores only the path. If you choose a mode that does not fully validate the server, a warning appears.
+The **SSL** tab, when present, has the **SSL mode** and, depending on the database, **CA certificate**, **Server certificate**, **Client certificate** and **Client private key**. The files are PEM, optional, and the key cannot have a password. The application stores only the path. If you choose a mode that does not fully validate the server, a warning appears. With DuckDB on a server, a connection to another computer always uses TLS; **Require TLS** also checks the certificate.
 
 ## SSH tunnel and proxy {#tunel-ssh}
 
@@ -65,7 +65,7 @@ On the first connection, the application shows the fingerprint of the SSH server
 
 ## Cloud identity {#identidade-nuvem}
 
-Some services accept **External identity**: AWS IAM, Microsoft Entra ID or Google IAM. The application requests a short-lived token at each opening, using the credentials the computer already has (for example, `aws sso login` or `az login`). No token is stored. Turn on **Require TLS**.
+Some services accept **External identity**: AWS IAM, Microsoft Entra ID or Google IAM. The application requests a short-lived token at each opening, using the credentials the computer already has (for example, `aws sso login` or `az login`). No token is stored. Turn on **Require TLS**. With Entra ID and Google, the token is sent only to the official addresses of the service: use the DNS name the provider gives to the server, not an IP address or a name of your own.
 
 ## ODBC and Db2 {#odbc-db2}
 

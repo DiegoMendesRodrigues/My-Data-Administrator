@@ -305,4 +305,15 @@ public sealed class PostgreSqlConnectorTests : IAsyncLifetime
 
         return rows;
     }
+
+    // The checks before a command read a backslash as an ordinary character; the server must read it the same way.
+    [Fact]
+    public async Task ADatabaseThatEscapesWithTheBackslash_IsReadTheStandardWay()
+    {
+        await _server.SeedAsync($"ALTER DATABASE {_server.Database} SET standard_conforming_strings = off");
+
+        var result = (await ExecuteAsync(await OpenAsync(), "SELECT 'a\\' AS v")).Value;
+
+        Assert.Equal("a\\", Assert.Single(await ReadAsync(result.ResultSets.Single()))[0]);
+    }
 }

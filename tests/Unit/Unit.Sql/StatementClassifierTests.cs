@@ -220,4 +220,20 @@ public sealed class DialectClassifierTests
     [InlineData("couchbase", StatementIntent.Read)]
     public void OdbcOfUnknownDialect_MayBeASqlServer(string connector, StatementIntent expected) =>
         Assert.Equal(expected, Classifier.Classify(connector, "SELECT 1 EXEC p"));
+
+    // A server older than 9.99.99 skips the comment and runs what is after it.
+    [Theory]
+    [InlineData("/*!99999 EXPLAIN */ DELETE FROM t WHERE id = 1")]
+    [InlineData("/*!99999 SELECT */ FLUSH TABLES")]
+    [InlineData("/*!99999 EXPLAIN */ /*!40000 DELETE FROM t */")]
+    [InlineData("SELECT 1 /*!99999 ; SELECT */ FLUSH TABLES")]
+    public void AStatementThatStartsInAVersionedComment_IsNeverARead(string sql)
+    {
+        Assert.NotEqual(StatementIntent.Read, Classifier.Classify("mysql", sql));
+        Assert.NotEqual(StatementIntent.Read, Classifier.Classify("mariadb", sql));
+    }
+
+    [Fact]
+    public void AVersionedComment_InsideARead_StaysARead() =>
+        Assert.Equal(StatementIntent.Read, Classifier.Classify("mysql", "SELECT /*!40001 SQL_NO_CACHE */ * FROM t"));
 }

@@ -24,6 +24,33 @@ internal sealed class CredentialSource(ISecretStore secrets, IEnumerable<IAccess
         ["azure-sql-mi"] = (AccessTokenKinds.AzureEntra, "sql", 1433),
     };
 
+    /// <summary>
+    /// The domains where the services of a provider answer. A token of Microsoft or Google is not tied to a server: whoever receives
+    /// it can use it, so it goes nowhere else. The AWS token is signed for one host, port and user, and is worth nothing at another.
+    /// </summary>
+    private static readonly Dictionary<string, string[]> Domains = new(StringComparer.Ordinal)
+    {
+        [AccessTokenKinds.AzureEntra] =
+        [
+            ".database.windows.net", ".database.usgovcloudapi.net", ".database.chinacloudapi.cn", ".sql.azuresynapse.net",
+            ".database.fabric.microsoft.com", ".datawarehouse.fabric.microsoft.com",
+        ],
+        [AccessTokenKinds.GoogleIam] = [".sql.goog", ".sql-psa.goog", ".sql-psc.goog", ".alloydb.goog", ".alloydb-psc.goog"],
+    };
+
+    internal static bool IsServiceHost(string kind, string host)
+    {
+        if (!Domains.TryGetValue(kind, out var domains))
+        {
+            return true;
+        }
+
+        // Only the characters of a DNS name: a driver could read anything else as another server ("evil.example\x.database.windows.net").
+        var name = host.EndsWith('.') ? host[..^1] : host;
+        return name.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-')
+            && domains.Any(d => name.Length > d.Length && name.EndsWith(d, StringComparison.OrdinalIgnoreCase));
+    }
+
     public async Task<Result<SecretLease?>> AcquireAsync(ConnectionProfile profile, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(profile);
@@ -58,6 +85,13 @@ internal sealed class CredentialSource(ISecretStore secrets, IEnumerable<IAccess
         if (!TrySplit(profile.Endpoint, identity.Port, out var host, out var port))
         {
             return Error.Validation("connection.endpoint_invalid", "The server address is not valid (host or host:port).");
+        }
+
+        if (!IsServiceHost(identity.Kind, host))
+        {
+            return Error.Validation(
+                "connection.identity_host_refused",
+                "The access token is sent only to the official addresses of the cloud service: use the DNS name the provider gives to the server, not an IP address or a name of your own.");
         }
 
         var issued = await provider

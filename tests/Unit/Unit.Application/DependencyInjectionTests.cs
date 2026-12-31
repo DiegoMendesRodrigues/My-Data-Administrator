@@ -203,8 +203,8 @@ public sealed class DependencyInjectionTests
         public Task<Result<IReadOnlyList<GitCommitDto>>> LogAsync(GitLocation location, string? path, int skip, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<Result<IReadOnlyList<GitCommitFileDto>>> GetCommitFilesAsync(GitLocation location, string commit, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<Result<byte[]>> ReadFileAsync(GitLocation location, string commit, string path, CancellationToken cancellationToken) => throw new NotSupportedException();
-        public Task<Result<GitOutgoingDto>> GetStagedAsync(GitLocation location, CancellationToken cancellationToken) => throw new NotSupportedException();
-        public Task<Result<GitOutgoingDto>> GetUnpushedAsync(GitLocation location, string remote, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<GitOutgoingDto>> GetStagedAsync(GitLocation location, Action<GitAddedLine> added, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<GitOutgoingDto>> GetUnpushedAsync(GitLocation location, string remote, Action<GitAddedLine> added, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<Result<string>> GetPushAddressAsync(GitLocation location, string remote, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<Result<string>> ResolveCommitAsync(GitLocation location, string revision, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<Result<IReadOnlyList<GitBranchDto>>> GetBranchesAsync(GitLocation location, CancellationToken cancellationToken) => throw new NotSupportedException();

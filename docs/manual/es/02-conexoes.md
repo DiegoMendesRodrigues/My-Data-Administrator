@@ -30,7 +30,7 @@ En la pestaña **Principal**:
 - **Nombre de host (FQDN)** y **Puerto**, para bases de datos en servidor. Si el puerto está en blanco se usa el predeterminado, mostrado como sugerencia.
 - **Archivo**, para SQLite y DuckDB, con el botón **Examinar...**.
 - **Base de datos (opcional)**: la base de datos inicial. En Redis y Valkey es el **Número de base de datos (opcional)**, de 0 a 255.
-- **Usuario** y **Contraseña**. Al editar, deje la contraseña en blanco para conservar la guardada, o marque **Quitar la contraseña guardada**.
+- **Usuario** y **Contraseña**. Al editar, deje la contraseña en blanco para conservar la guardada, o marque **Quitar la contraseña guardada**. Si cambia el servidor, el usuario o el camino hasta él (túnel, proxy u opciones del controlador), la contraseña guardada no se usa, ni siquiera para probar: escríbala de nuevo.
 
 En la pestaña **Avanzado** están el **Entorno**, el **Grupo (opcional)**, la opción **Solo lectura** y **Exigir TLS**. El entorno puede ser **Local**, **Desarrollo**, **Pruebas**, **Preproducción**, **Producción**, **Nube** u **Otro**. En **Producción**, la aplicación pide más confirmaciones (consulte [Seguridad](#seguranca)).
 
@@ -51,7 +51,7 @@ SELECT * FROM 'ventas.csv';
 
 ## Certificados (SSL) {#ssl}
 
-La pestaña **SSL**, cuando existe, tiene el **Modo SSL** y, según la base de datos, **Certificado de CA**, **Certificado del servidor**, **Certificado de cliente** y **Clave privada de cliente**. Los archivos son PEM, opcionales, y la clave no puede tener contraseña. La aplicación guarda solo la ruta. Si elige un modo que no valida completamente el servidor, aparece un aviso.
+La pestaña **SSL**, cuando existe, tiene el **Modo SSL** y, según la base de datos, **Certificado de CA**, **Certificado del servidor**, **Certificado de cliente** y **Clave privada de cliente**. Los archivos son PEM, opcionales, y la clave no puede tener contraseña. La aplicación guarda solo la ruta. Si elige un modo que no valida completamente el servidor, aparece un aviso. Con DuckDB en servidor, la conexión a otro equipo siempre usa TLS; **Exigir TLS** también comprueba el certificado.
 
 ## Túnel SSH y proxy {#tunel-ssh}
 
@@ -65,7 +65,7 @@ En la primera conexión, la aplicación muestra la huella digital de la clave de
 
 ## Identidad en la nube {#identidade-nuvem}
 
-Algunos servicios admiten **Identidad externa**: AWS IAM, Microsoft Entra ID o Google IAM. La aplicación pide un token de corta duración en cada apertura, con las credenciales que el equipo ya tiene (por ejemplo, `aws sso login` o `az login`). No se guarda ningún token. Active **Exigir TLS**.
+Algunos servicios admiten **Identidad externa**: AWS IAM, Microsoft Entra ID o Google IAM. La aplicación pide un token de corta duración en cada apertura, con las credenciales que el equipo ya tiene (por ejemplo, `aws sso login` o `az login`). No se guarda ningún token. Active **Exigir TLS**. Con Entra ID y Google, el token solo se envía a las direcciones oficiales del servicio: use el nombre DNS que el proveedor da al servidor, no una IP ni un nombre propio.
 
 ## ODBC y Db2 {#odbc-db2}
 

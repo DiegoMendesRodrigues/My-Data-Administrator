@@ -82,4 +82,23 @@ public sealed class RouteSecretUseCaseTests
         Assert.True(deleted.IsSuccess);
         Assert.Equal(2, _secrets.Secrets.Count);
     }
+
+    [Fact]
+    public async Task Update_DoesNotKeepAPassword_ForAnotherSshServerOrProxy()
+    {
+        foreach (var route in new[]
+        {
+            Route with { Host = "other" }, Route with { UserName = "root" }, Route with { Proxy = Route.Proxy! with { Host = "other" } },
+        })
+        {
+            var other = await CreateAsync();
+            Assert.Equal("connection.secret_other_server", (await Update().ExecuteAsync(Edit(other.Id, route), Ct)).Error?.Code);
+        }
+
+        _secrets.Secrets.Clear();
+        var created = await CreateAsync();
+        var typed = Edit(created.Id, Route with { Host = "other" }) with { RouteSecret = SecretUpdate.Replace, RouteSecretValue = "new" };
+        Assert.True((await Update().ExecuteAsync(typed, Ct)).IsSuccess);
+        Assert.Equal(["new", "proxy-pass"], _secrets.Secrets.Values.Order(StringComparer.Ordinal));
+    }
 }

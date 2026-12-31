@@ -216,22 +216,35 @@ Leitura do código, com um cenário concreto para cada achado, a partir das revi
 
 Todas têm teste, exceto a última. O teste do Git usa o programa real no repositório-armadilha; o do GitHub, respostas simuladas.
 
-Dos 64 testes novos, o da permissão no Linux é pulado no Windows e **ainda não rodou**: o CI no Ubuntu o executa.
+Dos 64 testes novos da primeira rodada, o da permissão no Linux é pulado no Windows e **ainda não rodou**: o CI no Ubuntu o executa.
+
+### Pontos em aberto corrigidos na segunda rodada
+
+Em cada ponto foi adotada a opção mais restritiva que não tira uma função essencial.
+
+| Severidade | Ponto | Decisão tomada | Efeito para o usuário |
+|---|---|---|---|
+| Média | "Testar conexão" enviava a senha salva ao endereço alterado no formulário; salvar mantendo a senha faria o mesmo na abertura seguinte | A senha salva só vale para o mesmo servidor, usuário, caminho (túnel ou proxy) e opções do driver, exceto as de TLS. A regra vale também para as senhas do túnel e do proxy ao salvar | Ao mudar um desses campos, é preciso digitar a senha de novo ou removê-la. Mudar nome, grupo, ambiente, banco ou TLS não pede |
+| Média | Tokens do Entra ID e do Google iam para qualquer endereço digitado; quem os recebe pode usá-los | Só vão para os domínios oficiais dos serviços, inclusive os das nuvens do governo dos EUA e da China (complemento do ADR-MDA-031) | IP e nome DNS próprio são recusados com identidade da nuvem; use o nome que o provedor dá. O token da AWS não mudou: é assinado para um só servidor |
+| Média | DuckDB em servidor aceitava conexão sem TLS | TLS exigido fora deste computador; o certificado só é conferido com "Exigir TLS" (complemento do ADR-MDA-065) | Um servidor DuckDB remoto sem TLS deixa de conectar. `localhost` não muda |
+| Média | Comentário condicional do MySQL e do MariaDB: `/*!99999 EXPLAIN */ DELETE ...` passava como leitura, e um `WHERE` dentro do comentário escondia um `DELETE` sem filtro | Instrução que começa dentro do comentário nunca é leitura; `WHERE` dentro dele não conta | Em conexão somente leitura, esse texto é bloqueado; nas demais, pode pedir confirmação a mais |
+| Média | Diferença acima de 50 MB no Git era verificada só em parte, e a confirmação não cobria o resto | Leitura em fluxo até o fim (complemento do ADR-MDA-087) | A verificação cobre tudo. Só fica como "não verificado" o arquivo binário ou a linha acima de 16 milhões de caracteres |
+| Baixa | PostgreSQL com `standard_conforming_strings=off` lê a contrabarra de outra forma que o classificador | A sessão liga a opção ao abrir, se o servidor informar que está desligada | Num banco assim, a contrabarra em `'...'` passa a ser um caractere comum no aplicativo |
+| Baixa | Certificado revogado de uma CA própria era aceito | Recusado quando a lista da CA o declara revogado. Lista ausente ou fora do alcance não recusa (complemento do ADR-MDA-063) | A conexão pode esperar até 3 segundos por lista fora do alcance |
+| Sem falha | Limites do XLSX partem dos tamanhos declarados no arquivo | Nada a corrigir: o .NET nunca entrega mais bytes que o tamanho declarado, e há um teste com um arquivo que mente | Nenhum |
+
+Todas as correções têm teste. O do PostgreSQL precisa de servidor e **ainda não rodou**: foi pulado aqui e deve rodar no CI. A lista de domínios foi conferida em parte na documentação dos provedores; nenhuma conexão real à nuvem foi feita.
 
 ### O que não foi solucionado e a solução possível
 
 | Item | Por que ficou | Solução possível |
 |---|---|---|
-| Efeitos escondidos em funções do usuário e SQL dinâmico; `standard_conforming_strings=off` no PostgreSQL; comentário condicional do MySQL (`/*!99999 ... */`) | O classificador é léxico, sem parser | Parser por dialeto (ADR-MDA-008). A proteção real é um usuário do banco só com leitura |
-| "Testar conexão" envia a senha salva ao endereço que está no formulário, mesmo alterado | É o uso esperado ao corrigir um endereço, e mudar pede decisão de produto | Pedir a senha de novo quando o servidor mudar |
-| Tokens do Entra ID e do Google vão para o endereço digitado, com TLS verificado | Há nuvens soberanas e domínios próprios | Avisar quando o domínio não for do provedor |
-| DuckDB remoto não exige TLS | Exigir quebraria servidores locais | Exigir fora de `localhost` |
-| Banco local sem criptografia | Decisão registrada (ADR-MDA-053) | Criptografia de disco ou SQLCipher, por novo ADR |
-| Revogação de certificado de CA própria não é conferida | Muitas CAs internas não publicam a lista | Opção por conexão |
-| `host.sha256` fica ao lado do executável que confere | Protege contra corrupção, não contra quem pode gravar na pasta | Assinar os binários |
-| Pacote do MySQL conferido por MD5; imagens do CI por tag | Ver a seção 3 | Assinatura GPG; fixar por digest |
-| Diferença acima de 50 MB no Git é lida só em parte | Limite de memória; a tela diz que não foi lida | Ler em fluxo |
-| Limites do XLSX partem dos tamanhos declarados no arquivo | Não foi testado com um arquivo que mente sobre o tamanho | Contar os bytes durante a leitura |
+| Efeitos escondidos em funções do usuário e SQL dinâmico | Nem um parser saberia o que a função faz no servidor | Usar um usuário do banco só com leitura |
+| Banco local sem criptografia | Decisão registrada (ADR-MDA-053), e exigiria um pacote novo | Criptografia de disco ou SQLCipher, por novo ADR |
+| Revogação de certificado no PostgreSQL, no SQL Server, no Db2 e no MySQL sem túnel | Quem confere é o driver. A opção do Npgsql recusa também quando a lista não está disponível, o que derrubaria servidores com CA interna | Opção por conexão |
+| `host.sha256` fica ao lado do executável que confere | Gravar o resumo dentro do aplicativo não ajuda: quem pode trocar o host pode trocar o aplicativo, na mesma pasta | Assinar os binários (exige um certificado) |
+| Pacote do MySQL conferido por MD5 | A Oracle só publica MD5 e assinatura GPG. O endereço HTTPS e o tamanho também são fixos, e trocar o arquivo exigiria uma segunda pré-imagem, que o MD5 ainda resiste | Baixar o pacote, conferir a assinatura GPG e fixar o SHA-256 |
+| Imagens do CI por tag | Os digests vêm dos registros, e a troca só pode ser validada rodando o CI | Fixar por digest num PR próprio |
 
 ### O que não foi analisado
 
@@ -243,4 +256,4 @@ Dos 64 testes novos, o da permissão no Linux é pulado no Windows e **ainda nã
 
 - `dotnet build MyDataAdministrator.sln -c Release`: 0 avisos e 0 erros.
 - `dotnet format MyDataAdministrator.sln --verify-no-changes`: sem pendências.
-- `dotnet test --solution MyDataAdministrator.sln -c Release`: 3.685 testes (64 novos), 2.923 aprovados, 0 falhas e 762 pulados.
+- `dotnet test --solution MyDataAdministrator.sln -c Release`: 3.727 testes (106 novos nesta seção, 42 deles na segunda rodada), 2.964 aprovados, 0 falhas e 763 pulados.

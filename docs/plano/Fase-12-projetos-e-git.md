@@ -306,7 +306,7 @@ Conclusão: desligar opções conhecidas não basta. A defesa principal é uma *
 | Segredo provável | Chave privada, token de formato conhecido, `://usuario:senha@`, `PASSWORD '…'`, `IDENTIFIED BY '…'`, `pwd=` em texto de conexão | Confirmação própria, com arquivo e linha, sem mostrar o valor |
 | Possível credencial | `ISqlCredentialDetector` em `.sql` | Aviso na confirmação (o detector é amplo: uma coluna `password` já o aciona) |
 | Possíveis dados | 100 ou mais linhas em `INSERT`, arquivo de dados ou de banco, arquivo acima de 5 MiB | Aviso na confirmação |
-| Não verificado | Binário ou acima de 50 MiB no total | Dito com clareza, nunca como "limpo" |
+| Não verificado | Binário ou com linha acima de 16 Mi caracteres | Dito com clareza, nunca como "limpo" |
 
 - Enviar confirma sempre: remoto, branch, commits e achados. O token fica ligado ao SHA-256 do remoto, do branch, do commit e dos achados; se algo mudar, pede de novo.
 - A verificação reduz enganos e não garante ausência de segredos; a tela diz isso.

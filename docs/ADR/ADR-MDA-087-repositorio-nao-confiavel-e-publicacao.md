@@ -71,3 +71,4 @@ Teste do repositório-armadilha: programas-isca em todas as chaves conhecidas qu
 
 - `.git/commondir`, `objects/info/alternates` com caminho de rede (direto ou por outra pasta) e link de `.git` para a rede desligam o Git do projeto, sem opção de confiar, antes do primeiro comando: no Windows, o Git entraria no servidor de outra pessoa com a conta do usuário. `alternates` para pasta local (`git clone --shared`) continua aceito.
 - A verificação antes do envio também lê as mensagens dos commits.
+- A diferença é lida em fluxo, até o fim, qualquer que seja o tamanho (antes, só os primeiros 50 MiB). Só fica como não verificado o arquivo binário ou a linha com mais de 16 Mi caracteres. O resumo que liga a confirmação cobre a diferença inteira.

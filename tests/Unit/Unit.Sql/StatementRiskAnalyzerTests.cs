@@ -156,4 +156,18 @@ public sealed class StatementRiskAnalyzerTests
     [InlineData("firebird", "RECREATE VIEW v AS SELECT 1 FROM t")]
     public void ReplacingWhatHoldsNoRows_IsNotDestructive(string connector, string sql) =>
         Assert.Equal(StatementRisk.None, Analyze(connector, sql).Risk);
+
+    // What is inside the comment runs only on a server of that version or newer.
+    [Theory]
+    [InlineData("DELETE FROM orders /*!99999 WHERE id = 1 */", StatementRisk.Destructive)]
+    [InlineData("UPDATE orders SET a = 1 /*!99999 WHERE id = 1 */", StatementRisk.Destructive)]
+    [InlineData("/*!99999 SELECT */ DROP TABLE orders", StatementRisk.Destructive)]
+    [InlineData("/*!99999 ( */ DROP TABLE orders", StatementRisk.Destructive)]
+    [InlineData("DELETE /*!40000 QUICK */ FROM orders WHERE id = 1", StatementRisk.None)]
+    [InlineData("SELECT /*!40001 SQL_NO_CACHE */ * FROM orders", StatementRisk.None)]
+    public void AVersionedComment_DoesNotHideADestructiveCommand(string sql, StatementRisk risk)
+    {
+        Assert.Equal(risk, Analyze("mysql", sql).Risk);
+        Assert.Equal(risk, Analyze("mariadb", sql).Risk);
+    }
 }

@@ -30,7 +30,7 @@ Auf dem Tab **Allgemein**:
 - **Hostname (FQDN)** und **Port** für Serverdatenbanken. Ein leerer Port verwendet den Standardport, der als Hinweis angezeigt wird.
 - **Datei** für SQLite und DuckDB, mit der Schaltfläche **Durchsuchen...**.
 - **Datenbank (optional)**: die Anfangsdatenbank. Bei Redis und Valkey ist es die **Datenbanknummer (optional)** von 0 bis 255.
-- **Benutzer** und **Passwort**. Lassen Sie beim Bearbeiten das Passwort leer, um das gespeicherte beizubehalten, oder aktivieren Sie **Gespeichertes Passwort entfernen**.
+- **Benutzer** und **Passwort**. Lassen Sie beim Bearbeiten das Passwort leer, um das gespeicherte beizubehalten, oder aktivieren Sie **Gespeichertes Passwort entfernen**. Wenn Sie den Server, den Benutzer oder den Weg dorthin (Tunnel, Proxy oder Treiberoptionen) ändern, wird das gespeicherte Passwort nicht verwendet, auch nicht zum Testen: Geben Sie es erneut ein.
 
 Auf dem Tab **Erweitert** befinden sich die **Umgebung**, die **Gruppe (optional)**, die Option **Schreibgeschützt** und **TLS erzwingen**. Die Umgebung kann **Lokal**, **Entwicklung**, **Test**, **Staging**, **Produktion**, **Cloud** oder **Sonstige** sein. Bei **Produktion** verlangt die Anwendung mehr Bestätigungen (siehe [Sicherheit](#seguranca)).
 
@@ -51,7 +51,7 @@ SELECT * FROM 'verkaeufe.csv';
 
 ## Zertifikate (SSL) {#ssl}
 
-Der Tab **SSL**, sofern vorhanden, enthält den **SSL-Modus** und je nach Datenbank **CA-Zertifikat**, **Serverzertifikat**, **Clientzertifikat** und **Privater Clientschlüssel**. Die Dateien sind im PEM-Format und optional, und der Schlüssel darf kein Passwort haben. Die Anwendung speichert nur den Pfad. Wenn Sie einen Modus wählen, der den Server nicht vollständig prüft, erscheint eine Warnung.
+Der Tab **SSL**, sofern vorhanden, enthält den **SSL-Modus** und je nach Datenbank **CA-Zertifikat**, **Serverzertifikat**, **Clientzertifikat** und **Privater Clientschlüssel**. Die Dateien sind im PEM-Format und optional, und der Schlüssel darf kein Passwort haben. Die Anwendung speichert nur den Pfad. Wenn Sie einen Modus wählen, der den Server nicht vollständig prüft, erscheint eine Warnung. Bei DuckDB auf einem Server verwendet die Verbindung zu einem anderen Computer immer TLS; **TLS erzwingen** prüft auch das Zertifikat.
 
 ## SSH-Tunnel und Proxy {#tunel-ssh}
 
@@ -65,7 +65,7 @@ Bei der ersten Verbindung zeigt die Anwendung den Fingerabdruck des Schlüssels 
 
 ## Cloud-Identität {#identidade-nuvem}
 
-Einige Dienste akzeptieren **Externe Identität**: AWS IAM, Microsoft Entra ID oder Google IAM. Die Anwendung fordert bei jedem Öffnen ein kurzlebiges Token an und nutzt dabei die Anmeldedaten, die der Computer bereits hat (zum Beispiel `aws sso login` oder `az login`). Es wird kein Token gespeichert. Aktivieren Sie **TLS erzwingen**.
+Einige Dienste akzeptieren **Externe Identität**: AWS IAM, Microsoft Entra ID oder Google IAM. Die Anwendung fordert bei jedem Öffnen ein kurzlebiges Token an und nutzt dabei die Anmeldedaten, die der Computer bereits hat (zum Beispiel `aws sso login` oder `az login`). Es wird kein Token gespeichert. Aktivieren Sie **TLS erzwingen**. Bei Entra ID und Google wird das Token nur an die offiziellen Adressen des Dienstes gesendet: Verwenden Sie den DNS-Namen, den der Anbieter dem Server gibt, keine IP-Adresse und keinen eigenen Namen.
 
 ## ODBC und Db2 {#odbc-db2}
 

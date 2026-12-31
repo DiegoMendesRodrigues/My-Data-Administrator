@@ -101,7 +101,7 @@ public sealed partial class DesktopCompositionTests
         // Another address to push to: it is the one told, and what is checked is everything that would be new there.
         Prepare(at.Executable, root, "config", "remote.origin.pushurl", other);
         Assert.Equal(other, (await git.GetPushAddressAsync(at, "origin", Ct)).Value);
-        Assert.Equal(1, (await git.GetUnpushedAsync(at, "origin", Ct)).Value.Commits);
+        Assert.Equal(1, (await git.GetUnpushedAsync(at, "origin", _ => { }, Ct)).Value.Commits);
 
         // Two addresses: a push would reach both.
         Prepare(at.Executable, root, "config", "--unset", "remote.origin.pushurl");
@@ -189,12 +189,60 @@ public sealed partial class DesktopCompositionTests
         await CommitAllAsync(git, at, "first\n\ndiff --git a/x b/x\npostgres://me:hidden@host/db");
         Ok(await git.AddRemoteAsync(at, "origin", bare, Ct));
 
-        var outgoing = (await git.GetUnpushedAsync(at, "origin", Ct)).Value;
+        var lines = new List<GitAddedLine>();
+        var outgoing = (await git.GetUnpushedAsync(at, "origin", lines.Add, Ct)).Value;
 
         Assert.Equal((1, "a.sql"), (outgoing.Commits, Assert.Single(outgoing.Files)));
-        Assert.Equal(new GitAddedLine(GitAddedLine.Message, 1, "first"), outgoing.Lines[0]);
-        Assert.Contains(new GitAddedLine(GitAddedLine.Message, 3, "diff --git a/x b/x"), outgoing.Lines);
-        Assert.Contains(new GitAddedLine(GitAddedLine.Message, 4, "postgres://me:hidden@host/db"), outgoing.Lines);
-        Assert.Contains(new GitAddedLine("a.sql", 1, "SELECT 1;"), outgoing.Lines);
+        Assert.Equal(new GitAddedLine(GitAddedLine.Message, 1, "first"), lines[0]);
+        Assert.Contains(new GitAddedLine(GitAddedLine.Message, 3, "diff --git a/x b/x"), lines);
+        Assert.Contains(new GitAddedLine(GitAddedLine.Message, 4, "postgres://me:hidden@host/db"), lines);
+        Assert.Contains(new GitAddedLine("a.sql", 1, "SELECT 1;"), lines);
+    }
+
+    [Fact]
+    public async Task Git_ADifferenceOfManyMegabytes_IsReadToTheEnd()
+    {
+        var git = new GitClient { AllowLocalRemotes = true };
+        var root = Path.Combine(_directory, "large");
+        Directory.CreateDirectory(root);
+        var at = await LocationAsync(git, root);
+        Ok(await git.InitAsync(at, Ct));
+        SetIdentity(root);
+        var filler = new string('x', 1024 * 1024 - 1) + "\n";
+        Write(root, "big.txt", string.Concat(Enumerable.Repeat(filler, 60)) + "postgres://me:hidden@host/db\n");
+        Prepare(at.Executable, root, "add", "big.txt");
+
+        var (count, last) = (0, (GitAddedLine?)null);
+        var first = (await git.GetStagedAsync(at, l => (count, last) = (count + 1, l), Ct)).Value;
+
+        Assert.Equal((61, new GitAddedLine("big.txt", 61, "postgres://me:hidden@host/db")), (count, last));
+        Assert.Empty(first.NotRead);
+
+        // A change after the first 50 MiB is another content, so an earlier confirmation is not worth for it.
+        Write(root, "big.txt", string.Concat(Enumerable.Repeat(filler, 60)) + "postgres://me:changed@host/db\n");
+        Prepare(at.Executable, root, "add", "big.txt");
+        Assert.NotEqual(first.Digest, (await git.GetStagedAsync(at, _ => { }, Ct)).Value.Digest);
+
+        // A reader that fails ends the program instead of waiting for it.
+        await Assert.ThrowsAsync<InvalidOperationException>(() => git.GetStagedAsync(at, _ => throw new InvalidOperationException(), Ct));
+    }
+
+    [Fact]
+    public void Git_ALineLongerThanTheLimit_IsReportedAsNotRead()
+    {
+        var lines = new List<GitAddedLine>();
+        using var reader = new GitDiffReader(lines.Add, lineLimit: 40);
+        var text = "diff --git a/a.sql b/a.sql\n@@ -0,0 +1,3 @@\n+é1\n+" + new string('x', 100) + "\n+last";
+
+        // One byte at a time: the pieces of a pipe end anywhere, in the middle of a character too.
+        foreach (var part in System.Text.Encoding.UTF8.GetBytes(text))
+        {
+            reader.Read([part]);
+        }
+
+        var outgoing = reader.Finish();
+        Assert.Equal(["é1", new string('x', 39), "last"], lines.Select(l => l.Text));
+        Assert.Equal([1, 2, 3], lines.Select(l => l.Line));
+        Assert.Equal("a.sql", Assert.Single(outgoing.NotRead));
     }
 }

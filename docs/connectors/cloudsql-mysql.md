@@ -21,3 +21,4 @@ O manifesto próprio está na matriz de [README.md](README.md).
 - Credenciais: só as que a máquina já tem, por `gcloud auth application-default login`. Sem credencial, o erro diz como entrar.
 - Opções do conector (campo "Opções do conector", `chave=valor`): nenhuma.
 - Exige "Exigir TLS" ligado. O usuário é o usuário do banco ligado à identidade.
+- O token só é enviado aos domínios do Google: `*.sql.goog`, `*.sql-psa.goog`, `*.sql-psc.goog`, `*.alloydb.goog` e `*.alloydb-psc.goog`. IP e nome próprio são recusados (`connection.identity_host_refused`); com usuário e senha continuam aceitos.

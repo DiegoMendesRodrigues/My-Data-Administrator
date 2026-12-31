@@ -124,12 +124,12 @@ public sealed partial class DesktopCompositionTests
 
         Ok(await git.AddRemoteAsync(at, "origin", remotes[0], Ct));
         Ok(await git.PushAsync(at, "origin", "main", null, Ct));
-        Assert.Equal(0, (await git.GetUnpushedAsync(at, "origin", Ct)).Value.Commits);
+        Assert.Equal(0, (await git.GetUnpushedAsync(at, "origin", _ => { }, Ct)).Value.Commits);
 
         Ok(await git.ReplaceRemoteAsync(at, "origin", remotes[1], Ct));
 
         Assert.Equal(remotes[1], Assert.Single((await git.GetStatusAsync(at, Ct)).Value.Remotes).Url);
-        Assert.Equal(1, (await git.GetUnpushedAsync(at, "origin", Ct)).Value.Commits);
+        Assert.Equal(1, (await git.GetUnpushedAsync(at, "origin", _ => { }, Ct)).Value.Commits);
     }
 
     [Theory]
@@ -163,7 +163,7 @@ public sealed partial class DesktopCompositionTests
         }
 
         Ok(await git.AddRemoteAsync(at, "origin", bare, Ct));
-        Assert.Equal(1, (await git.GetUnpushedAsync(at, "origin", Ct)).Value.Commits);
+        Assert.Equal(1, (await git.GetUnpushedAsync(at, "origin", _ => { }, Ct)).Value.Commits);
         Ok(await git.PushAsync(at, "origin", "main", null, Ct));
 
         var second = Path.Combine(_directory, "second");

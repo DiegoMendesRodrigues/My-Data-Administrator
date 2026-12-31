@@ -45,7 +45,12 @@ internal sealed class StatementRiskAnalyzer(ISqlDialectRegistry dialects) : ISta
 
     private static SqlRiskFacts AnalyzeStatement(SqlLexerProfile profile, IReadOnlyList<SqlToken> tokens)
     {
-        if (tokens.Count == 0 || !tokens[0].IsWord)
+        if (tokens.Count > 0 && tokens[0].MayBeSkipped)
+        {
+            // The server may skip the first word (/*!99999 SELECT */ DROP TABLE t): any other one may be where the statement starts.
+            profile = profile with { OptionalTerminator = true };
+        }
+        else if (tokens.Count == 0 || !tokens[0].IsWord)
         {
             return new SqlRiskFacts(StatementRisk.None, null);
         }
@@ -148,6 +153,12 @@ internal sealed class StatementRiskAnalyzer(ISqlDialectRegistry dialects) : ISta
             {
                 if (token.Text == "WHERE")
                 {
+                    // Inside /*!99999 ... */ it limits nothing on a server that skips it.
+                    if (token.MayBeSkipped)
+                    {
+                        continue;
+                    }
+
                     return true;
                 }
 

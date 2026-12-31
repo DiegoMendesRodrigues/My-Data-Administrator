@@ -3346,4 +3346,10 @@ Dialecte cible : {0}.</value>
   <data name="{0}.dll was not found in the client folder." xml:space="preserve">
     <value>{0}.dll est introuvable dans le dossier du client.</value>
   </data>
+  <data name="The server, the user or the way to the server changed, and the saved password was not used: type the password again, or remove the saved one." xml:space="preserve">
+    <value>Le serveur, l'utilisateur ou le chemin vers le serveur a changé, et le mot de passe enregistré n'a pas été utilisé : saisissez à nouveau le mot de passe ou supprimez celui qui est enregistré.</value>
+  </data>
+  <data name="The access token is sent only to the official addresses of the cloud service: use the DNS name the provider gives to the server, not an IP address or a name of your own." xml:space="preserve">
+    <value>Le jeton d'accès n'est envoyé qu'aux adresses officielles du service cloud : utilisez le nom DNS que le fournisseur donne au serveur, et non une adresse IP ou un nom personnalisé.</value>
+  </data>
 </root>

@@ -8,7 +8,7 @@ namespace MyDataAdministrator.Application.Git;
 /// Looks at what is about to be published (ADR-MDA-087). It prevents mistakes and guarantees nothing: it has false positives and
 /// false negatives. The value found is never returned.
 /// </summary>
-internal static partial class PublicationScanner
+internal sealed partial class PublicationScanner(ISqlCredentialDetector credentials)
 {
     private const int DataRows = 100;
     private const int LargeFile = 5 * 1024 * 1024;
@@ -36,54 +36,71 @@ internal static partial class PublicationScanner
     [GeneratedRegex(@"^\s*(INSERT\s+INTO\b|\(.*\)\s*[,;]\s*$)", RegexOptions.IgnoreCase)]
     private static partial Regex DataRow();
 
-    public static IReadOnlyList<PublicationFinding> Scan(GitOutgoingDto outgoing, ISqlCredentialDetector credentials)
+    private readonly Dictionary<string, (bool Sql, int Rows, long Size)> _sizes = new(StringComparer.Ordinal);
+    private readonly Dictionary<PublicationRisk, List<PublicationFinding>> _findings = [];
+
+    /// <summary>Checks one line; the lines come as the difference is read, so nothing of them is kept.</summary>
+    public void Add(GitAddedLine line)
     {
-        var findings = new List<PublicationFinding>();
+        var file = _sizes.TryGetValue(line.Path, out var known) ? known : (Sql: line.Path.EndsWith(".sql", StringComparison.OrdinalIgnoreCase), Rows: 0, Size: 0L);
+        _sizes[line.Path] = (file.Sql, file.Rows + (DataRow().IsMatch(line.Text) ? 1 : 0), file.Size + line.Text.Length + 1);
+
+        var rule = PrivateKey().IsMatch(line.Text) ? "private_key"
+            : Token().IsMatch(line.Text) ? "token"
+            : AddressWithPassword.IsMatch(line.Text) ? "address_password"
+            : SqlPassword.IsMatch(line.Text) ? "sql_password"
+            : ConnectionPassword.IsMatch(line.Text) ? "connection_password"
+            : null;
+        if (rule is not null)
+        {
+            Found(new PublicationFinding(PublicationRisk.Secret, line.Path, line.Line, rule));
+        }
+        else if (file.Sql && credentials.MayContainCredentials(line.Text))
+        {
+            Found(new PublicationFinding(PublicationRisk.Credential, line.Path, line.Line, "credential"));
+        }
+    }
+
+    /// <summary>What was found, the most serious first.</summary>
+    public IReadOnlyList<PublicationFinding> Finish(GitOutgoingDto outgoing)
+    {
         foreach (var path in outgoing.Files.Where(p => DataExtensions.Contains(Path.GetExtension(p), StringComparer.OrdinalIgnoreCase)))
         {
-            findings.Add(new PublicationFinding(PublicationRisk.Data, path, 0, "data_file"));
+            Found(new PublicationFinding(PublicationRisk.Data, path, 0, "data_file"));
         }
 
-        foreach (var file in outgoing.Lines.GroupBy(l => l.Path))
+        foreach (var (path, (_, rows, size)) in _sizes)
         {
-            var sql = file.Key.EndsWith(".sql", StringComparison.OrdinalIgnoreCase);
-            var (rows, size) = (0, 0L);
-            foreach (var line in file)
-            {
-                size += line.Text.Length + 1;
-                if (DataRow().IsMatch(line.Text))
-                {
-                    rows++;
-                }
-
-                var rule = PrivateKey().IsMatch(line.Text) ? "private_key"
-                    : Token().IsMatch(line.Text) ? "token"
-                    : AddressWithPassword.IsMatch(line.Text) ? "address_password"
-                    : SqlPassword.IsMatch(line.Text) ? "sql_password"
-                    : ConnectionPassword.IsMatch(line.Text) ? "connection_password"
-                    : null;
-                if (rule is not null)
-                {
-                    findings.Add(new PublicationFinding(PublicationRisk.Secret, file.Key, line.Line, rule));
-                }
-                else if (sql && credentials.MayContainCredentials(line.Text))
-                {
-                    findings.Add(new PublicationFinding(PublicationRisk.Credential, file.Key, line.Line, "credential"));
-                }
-            }
-
             if (rows >= DataRows)
             {
-                findings.Add(new PublicationFinding(PublicationRisk.Data, file.Key, 0, "rows"));
+                Found(new PublicationFinding(PublicationRisk.Data, path, 0, "rows"));
             }
 
             if (size > LargeFile)
             {
-                findings.Add(new PublicationFinding(PublicationRisk.Data, file.Key, 0, "large_file"));
+                Found(new PublicationFinding(PublicationRisk.Data, path, 0, "large_file"));
             }
         }
 
-        findings.AddRange(outgoing.NotRead.Select(p => new PublicationFinding(PublicationRisk.NotChecked, p, 0, "not_read")));
-        return [.. findings.OrderBy(f => f.Risk).Take(MaxFindings)];
+        foreach (var path in outgoing.NotRead)
+        {
+            Found(new PublicationFinding(PublicationRisk.NotChecked, path, 0, "not_read"));
+        }
+
+        return [.. _findings.OrderBy(f => f.Key).SelectMany(f => f.Value).Take(MaxFindings)];
+    }
+
+    // No more than can be shown is kept of each kind.
+    private void Found(PublicationFinding finding)
+    {
+        if (!_findings.TryGetValue(finding.Risk, out var list))
+        {
+            _findings[finding.Risk] = list = [];
+        }
+
+        if (list.Count < MaxFindings)
+        {
+            list.Add(finding);
+        }
     }
 }

@@ -30,7 +30,7 @@ Na aba **Principal**:
 - **Hostname (FQDN)** e **Porta**, para bancos em servidor. A porta em branco usa a padrão, mostrada como dica.
 - **Arquivo**, para SQLite e DuckDB, com o botão **Procurar...**.
 - **Banco de dados (opcional)**: o banco inicial. No Redis e no Valkey é o **Número do banco (opcional)**, de 0 a 255.
-- **Usuário** e **Senha**. Ao editar, deixe a senha em branco para manter a salva, ou marque **Remover a senha salva**.
+- **Usuário** e **Senha**. Ao editar, deixe a senha em branco para manter a salva, ou marque **Remover a senha salva**. Se você mudar o servidor, o usuário ou o caminho até ele (túnel, proxy ou opções do driver), a senha salva não é usada, nem para testar: digite-a de novo.
 
 Na aba **Avançado** ficam o **Ambiente**, o **Grupo (opcional)**, a opção **Somente leitura** e **Exigir TLS**. O ambiente pode ser **Local**, **Desenvolvimento**, **Teste**, **Homologação**, **Produção**, **Nuvem** ou **Outro**. Em **Produção**, o aplicativo pede mais confirmações (veja [Segurança](#seguranca)).
 
@@ -51,7 +51,7 @@ SELECT * FROM 'vendas.csv';
 
 ## Certificados (SSL) {#ssl}
 
-A aba **SSL**, quando existe, tem o **Modo SSL** e, conforme o banco, **Certificado CA**, **Certificado do servidor**, **Certificado de cliente** e **Chave privada de cliente**. Os arquivos são PEM, opcionais, e a chave não pode ter senha. O aplicativo guarda só o caminho. Se você escolher um modo que não valida o servidor por completo, aparece um aviso.
+A aba **SSL**, quando existe, tem o **Modo SSL** e, conforme o banco, **Certificado CA**, **Certificado do servidor**, **Certificado de cliente** e **Chave privada de cliente**. Os arquivos são PEM, opcionais, e a chave não pode ter senha. O aplicativo guarda só o caminho. Se você escolher um modo que não valida o servidor por completo, aparece um aviso. No DuckDB em servidor, a conexão com outro computador sempre usa TLS; **Exigir TLS** também confere o certificado.
 
 ## Túnel SSH e proxy {#tunel-ssh}
 
@@ -65,7 +65,7 @@ Na primeira conexão, o aplicativo mostra a impressão digital da chave do servi
 
 ## Identidade da nuvem {#identidade-nuvem}
 
-Alguns serviços aceitam **Identidade externa**: AWS IAM, Microsoft Entra ID ou Google IAM. O aplicativo pede um token curto a cada abertura, usando as credenciais que o computador já tem (por exemplo, `aws sso login` ou `az login`). Nenhum token é gravado. Ligue **Exigir TLS**.
+Alguns serviços aceitam **Identidade externa**: AWS IAM, Microsoft Entra ID ou Google IAM. O aplicativo pede um token curto a cada abertura, usando as credenciais que o computador já tem (por exemplo, `aws sso login` ou `az login`). Nenhum token é gravado. Ligue **Exigir TLS**. No Entra ID e no Google, o token só é enviado aos endereços oficiais do serviço: use o nome DNS que o provedor dá ao servidor, e não um IP ou um nome próprio.
 
 ## ODBC e Db2 {#odbc-db2}
 

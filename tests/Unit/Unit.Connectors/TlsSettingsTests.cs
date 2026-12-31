@@ -1,4 +1,6 @@
+using System.Net;
 using System.Net.Security;
+using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using MyDataAdministrator.Application.Abstractions.Connectors;
@@ -82,7 +84,7 @@ public sealed class TlsSettingsTests : IDisposable
         return request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-2), DateTimeOffset.UtcNow.AddDays(2));
     }
 
-    private static X509Certificate2 Signed(X509Certificate2 authority, string name, string? purpose = null)
+    private static X509Certificate2 Signed(X509Certificate2 authority, string name, string? purpose = null, string? list = null)
     {
         using var key = RSA.Create(2048);
         var request = new CertificateRequest(name, key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
@@ -91,6 +93,61 @@ public sealed class TlsSettingsTests : IDisposable
             request.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension([new Oid(purpose)], false));
         }
 
-        return request.Create(authority, DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1), [1, 2, 3, 4]);
+        if (list is not null)
+        {
+            request.CertificateExtensions.Add(CertificateRevocationListBuilder.BuildCrlDistributionPointExtension([list]));
+        }
+
+        var serial = RandomNumberGenerator.GetBytes(8);
+        serial[0] = 1;
+        return request.Create(authority, DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1), serial);
+    }
+
+    [Fact]
+    public void ARevokedCertificate_IsRefused_AndAListThatCannotBeReachedDoesNotRefuse()
+    {
+        using var authority = Authority("CN=Test CA " + Guid.NewGuid().ToString("N"));
+        using var listener = new HttpListener();
+        var address = $"http://localhost:{FreePort()}/{Guid.NewGuid():N}/";
+        listener.Prefixes.Add(address);
+        using var revoked = Signed(authority, "CN=db.example.com", list: address + "ca.crl");
+        using var good = Signed(authority, "CN=db.example.com", list: address + "ca.crl");
+        using var unreachable = Signed(authority, "CN=db.example.com", list: $"http://localhost:{FreePort()}/ca.crl");
+        var builder = new CertificateRevocationListBuilder();
+        builder.AddEntry(revoked);
+        var list = builder.Build(authority, 1, DateTimeOffset.UtcNow.AddHours(1), HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        listener.Start();
+        _ = Task.Run(
+            async () =>
+        {
+            try
+            {
+                while (true)
+                {
+                    var context = await listener.GetContextAsync();
+                    context.Response.ContentType = "application/pkix-crl";
+                    context.Response.Close(list, willBlock: true);
+                }
+            }
+            catch (Exception ex) when (ex is HttpListenerException or ObjectDisposedException or InvalidOperationException)
+            {
+                // The test ended.
+            }
+        },
+            TestContext.Current.CancellationToken);
+        var tls = TlsMaterial.Load(Options((TlsOptionKeys.Ca, Write("ca.pem", authority.ExportCertificatePem())))).Value;
+        var tunnel = TlsMaterial.ServerNameValidator("db.example.com", checkName: false, tls.Authorities);
+
+        Assert.False(tls.ValidationCallback!(this, revoked, null, SslPolicyErrors.RemoteCertificateChainErrors));
+        Assert.False(tunnel(this, revoked, null, SslPolicyErrors.RemoteCertificateChainErrors));
+        Assert.True(tls.ValidationCallback!(this, good, null, SslPolicyErrors.RemoteCertificateChainErrors));
+        Assert.True(tls.ValidationCallback!(this, unreachable, null, SslPolicyErrors.RemoteCertificateChainErrors));
+    }
+
+    private static int FreePort()
+    {
+        using var socket = new TcpListener(IPAddress.Loopback, 0);
+        socket.Start();
+        return ((IPEndPoint)socket.LocalEndpoint).Port;
     }
 }

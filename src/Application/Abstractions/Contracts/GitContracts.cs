@@ -119,8 +119,8 @@ public sealed record GitAddedLine(string Path, int Line, string Text)
     public const string Message = "\n";
 }
 
-/// <summary>What is about to leave: the added lines, what could not be read and a digest of the whole difference.</summary>
-public sealed record GitOutgoingDto(IReadOnlyList<GitAddedLine> Lines, IReadOnlyList<string> Files, IReadOnlyList<string> NotRead, int Commits, string Digest);
+/// <summary>What is about to leave: the files, what could not be read and a digest of the whole difference. The added lines are handed over as they are read.</summary>
+public sealed record GitOutgoingDto(IReadOnlyList<string> Files, IReadOnlyList<string> NotRead, int Commits, string Digest);
 
 /// <summary>How serious a finding of the publication check is.</summary>
 public enum PublicationRisk
