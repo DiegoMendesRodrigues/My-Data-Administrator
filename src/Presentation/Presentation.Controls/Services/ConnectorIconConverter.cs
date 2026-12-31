@@ -17,9 +17,12 @@ public sealed class ConnectorIconConverter : IValueConverter
     /// <summary>The shared instance.</summary>
     public static ConnectorIconConverter Instance { get; } = new();
 
+    /// <summary>Set by the screenshot generator of the store listing, which may not show third-party logos.</summary>
+    internal static bool HideLogos { get; set; }
+
     /// <inheritdoc />
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        value is string id ? _cache.GetOrAdd(id, Load) : null;
+        value is string id && !HideLogos ? _cache.GetOrAdd(id, Load) : null;
 
     /// <inheritdoc />
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();

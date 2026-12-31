@@ -12,6 +12,7 @@ using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.Desktop;
 using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
+using MyDataAdministrator.Presentation.Controls.Services;
 using MyDataAdministrator.Presentation.Controls.Views;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels;
@@ -68,6 +69,7 @@ public sealed class ManualScreenshots
         CultureInfo.CurrentCulture = culture;
         CultureInfo.CurrentUICulture = culture;
         Strings.Culture = culture;
+        ConnectorIconConverter.HideLogos = Environment.GetEnvironmentVariable("MDA_SCREENSHOTS_WITHOUT_LOGOS") == "1";
 
         var repository = RepositoryFolder.Find();
         var folder = Path.Combine(Path.GetFullPath(output, repository), name);
