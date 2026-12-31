@@ -40,7 +40,7 @@ O editor aceita **um comando JSON de leitura** (não é SQL). O Security Engine 
 
 ## Bancos, coleções, índices, views e validadores (`data.container_admin` e `data.index_admin`, parciais)
 
-- Pelo menu da árvore: novo banco (com a primeira coleção) e excluir banco; nova coleção, renomear (nunca sobre outra) e excluir; novo índice e excluir índice; nova view e editar view; validador ([ADR-MDA-096](../ADR/ADR-MDA-096-escrita-nao-relacional.md), [ADR-MDA-097](../ADR/ADR-MDA-097-edicao-mongodb-e-ferretdb-v2.md)).
+- Pelo menu da árvore: novo banco (com a primeira coleção) e excluir banco; nova coleção, renomear (nunca sobre outra) e excluir; novo índice e excluir índice; nova view e editar view; validador ([ADR-MDA-096](../ADR/ADR-MDA-096-contrato-de-escrita-nao-relacional.md), [ADR-MDA-097](../ADR/ADR-MDA-097-edicao-mongodb-e-ferretdb-v2.md)).
 - Toda ação mostra o comando, é confirmada, é enviada uma única vez, é bloqueada em perfil somente leitura e auditada sem texto.
 - Definições em JSON com chaves de uma lista fechada; `$out`, `$merge`, `$function`, `$accumulator` e `$where` são recusados. `admin`, `local`, `config`, coleções `system.` e o índice `_id_` não mudam.
 - Para alterar um índice, exclua e crie de novo.

@@ -72,6 +72,8 @@ Acrescentada em 31/12/2026 a pedido do responsável pelo produto. É a **última
 
 **Pronto quando:** cada arquivo da lista foi revisado, com um relatório do que mudou e do que ficou igual, os links relativos funcionam e os testes que leem a documentação passam.
 
+**Relatório (31/12/2026).** Feito nos 319 arquivos: conferência automática dos links relativos (um quebrado, corrigido em `docs/connectors/mongodb.md`) e busca por afirmações vencidas sobre release, instaladores, versão, criptografia do banco local e situação das fases. Corrigidos: README, INSTALL, SECURITY, CLAUDE.md, `docs/connectors/README.md`, índice de ADRs, ADR-MDA-007 e 105 (complementos), Interface-v1, situação da Fase 14 e o manual (capítulos de interface e preferências, nos seis idiomas). Criados: compatibilidade, diagramas, ADR-MDA-054, notas da 0.9.0 e aceite da Fase 9. Sem alteração: revisões e relatórios datados e a EFT, a EAS e o DADS. **Não foi feita** a releitura linha a linha dos 319 arquivos contra o código.
+
 ## Decisões de desenho
 
 1. **Nenhuma sprint publica nada.** Criar tag, publicar release, cadastrar o projeto no SignPath, comprar certificado ou enviar pacote a repositórios é ato do responsável.

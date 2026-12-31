@@ -1,6 +1,6 @@
 # Fase 14 — Criação, edição e usuários em todos os bancos
 
-**Status:** ADRs 092 a 104 aprovados em 27/12/2026; não implementada. Depois da Fase 13 (grade e ações respeitam a transação manual).
+**Status:** ADRs 092 a 104 aprovados em 27/12/2026; executada depois da Fase 13 e **encerrada no código**, com o aceite manual pendente (`Fase-14-aceite.md`).
 
 ## O que significa "completa"
 
