@@ -7724,4 +7724,16 @@ Restaurar substitui os dados atuais.</value>
   <data name="DatabaseUnprotected" xml:space="preserve">
     <value>Base de dados local sem encriptação: o cofre de palavras-passe não está disponível</value>
   </data>
+  <data name="UpdateAvailable" xml:space="preserve">
+    <value>Nova versão {0} disponível</value>
+  </data>
+  <data name="UpdateNone" xml:space="preserve">
+    <value>Já utiliza a versão mais recente</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>Não foi possível verificar se há uma versão nova</value>
+  </data>
+  <data name="PrefCheckUpdates" xml:space="preserve">
+    <value>Avisar quando houver uma versão nova</value>
+  </data>
 </root>

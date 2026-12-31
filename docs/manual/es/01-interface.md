@@ -18,7 +18,7 @@ Los menús son:
 - **Ventana**: mostrar u ocultar partes de la ventana y pantalla completa.
 - **Ayuda**: manual, atajos de teclado, búsqueda de actualizaciones y acerca de.
 
-> En **Archivo**, los elementos **Importar datos…** y **Exportar datos…** todavía están desactivados, igual que **Ayuda** › **Buscar actualizaciones**. Para importar y exportar, use los menús del árbol y la cuadrícula de resultados (consulte [Importar y exportar](#importar-exportar)).
+> En **Archivo**, los elementos **Importar datos…** y **Exportar datos…** todavía están desactivados. Para importar y exportar, use los menús del árbol y la cuadrícula de resultados (consulte [Importar y exportar](#importar-exportar)).
 
 ## Barra de herramientas y barras de estado {#barras}
 

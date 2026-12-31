@@ -24,6 +24,15 @@ Quand vous choisissez un autre dossier, la base locale y est copiée à la proch
 
 Les mots de passe ne sont pas dans ce dossier : ils sont dans le coffre du système. Les journaux n'enregistrent pas les mots de passe.
 
+## Chiffrement de la base locale {#banco-cifrado}
+
+La base locale de l’application (connexions, historique, brouillons et audit) est chiffrée. La clé se trouve uniquement dans le coffre de mots de passe du système. Au premier lancement de cette version, la base existante est convertie. **Copiez d’abord le dossier de données** si vous ne voulez pas compter sur la seule conversion. Sans coffre disponible, la base reste non chiffrée et la barre d’état le signale. Si la clé est perdue, l’application ne supprime rien et propose de commencer une nouvelle base en conservant l’ancienne.
+
+## Nouvelles versions {#atualizacoes}
+<!-- covers: checkUpdates -->
+
+**Aide** › **Rechercher des mises à jour** interroge la page des versions sur GitHub et l’indique dans la barre d’état ; rien n’est téléchargé ni installé. La recherche automatique, une fois par jour, est désactivée et s’active dans les **Préférences**.
+
 ## Raccourcis clavier {#atalhos}
 <!-- covers: shortcuts -->
 
@@ -39,4 +48,4 @@ Sont acceptées les touches F1 à F24 (seules ou avec Maj) et Ctrl ou Alt avec u
 
 ## Limitations connues {#limitacoes-conhecidas}
 
-L'application n'a pas encore de version publiée. L'accessibilité de l'éditeur SQL avec les lecteurs d'écran est limitée (il n'indique pas la ligne, le caractère ni la sélection). Plusieurs fonctions n'ont pas été vérifiées sur toutes les bases et tous les systèmes ; testez sur une base jetable avant de les utiliser en production.
+L'accessibilité de l'éditeur SQL avec les lecteurs d'écran est limitée (il n'indique pas la ligne, le caractère ni la sélection). Plusieurs fonctions n'ont pas été vérifiées sur toutes les bases et tous les systèmes ; testez sur une base jetable avant de les utiliser en production.

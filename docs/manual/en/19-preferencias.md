@@ -24,6 +24,15 @@ When you choose another folder, the local database is copied to it the next time
 
 Passwords are not kept in this folder: they are in the system vault. The logs do not record passwords.
 
+## Encryption of the local database {#banco-cifrado}
+
+The local database of the application (connections, history, drafts and audit) is encrypted. The key is kept only in the secret store of the system. The first time this version opens, the existing database is converted. **Copy the data folder first** if you do not want to rely on the conversion alone. Without a secret store the database stays unencrypted and the status bar says so. If the key is lost, the application deletes nothing and offers to start a new database, keeping the old one.
+
+## New versions {#atualizacoes}
+<!-- covers: checkUpdates -->
+
+**Help** › **Check for updates** asks the releases page on GitHub and tells you in the status bar; nothing is downloaded or installed. The automatic check, once a day, is off by default and is turned on in **Preferences**.
+
 ## Keyboard shortcuts {#atalhos}
 <!-- covers: shortcuts -->
 
@@ -39,4 +48,4 @@ The accepted keys are F1 to F24 (alone or with Shift) and Ctrl or Alt with anoth
 
 ## Known limitations {#limitacoes-conhecidas}
 
-The application does not have a published release yet. The accessibility of the SQL editor with screen readers is limited (it does not report line, character and selection). Several functions have not been verified on all databases and systems; test on a disposable database before using it in production.
+The accessibility of the SQL editor with screen readers is limited (it does not report line, character and selection). Several functions have not been verified on all databases and systems; test on a disposable database before using it in production.

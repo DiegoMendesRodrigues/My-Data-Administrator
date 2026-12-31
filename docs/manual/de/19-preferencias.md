@@ -24,6 +24,15 @@ Wenn Sie einen anderen Ordner wählen, wird die lokale Datenbank beim nächsten 
 
 Passwörter liegen nicht in diesem Ordner: Sie befinden sich im Tresor des Systems. Die Protokolle erfassen keine Passwörter.
 
+## Verschlüsselung der lokalen Datenbank {#banco-cifrado}
+
+Die lokale Datenbank der Anwendung (Verbindungen, Verlauf, Entwürfe und Protokoll) ist verschlüsselt. Der Schlüssel liegt nur im Kennwortspeicher des Systems. Beim ersten Start dieser Version wird die vorhandene Datenbank umgewandelt. **Kopieren Sie vorher den Datenordner**, wenn Sie sich nicht allein auf die Umwandlung verlassen wollen. Ohne Kennwortspeicher bleibt die Datenbank unverschlüsselt, und die Statusleiste weist darauf hin. Geht der Schlüssel verloren, löscht die Anwendung nichts und bietet an, eine neue Datenbank zu beginnen; die alte bleibt erhalten.
+
+## Neue Versionen {#atualizacoes}
+<!-- covers: checkUpdates -->
+
+**Hilfe** › **Nach Updates suchen** fragt die Versionsseite auf GitHub ab und meldet das Ergebnis in der Statusleiste; nichts wird heruntergeladen oder installiert. Die automatische Suche einmal am Tag ist ausgeschaltet und wird in den **Einstellungen** eingeschaltet.
+
 ## Tastenkombinationen {#atalhos}
 <!-- covers: shortcuts -->
 
@@ -39,4 +48,4 @@ Zulässig sind die Tasten F1 bis F24 (allein oder mit Shift) sowie Ctrl oder Alt
 
 ## Bekannte Einschränkungen {#limitacoes-conhecidas}
 
-Von der Anwendung wurde noch keine Version veröffentlicht. Die Barrierefreiheit des SQL-Editors mit Screenreadern ist eingeschränkt (Zeile, Zeichen und Auswahl werden nicht mitgeteilt). Viele Funktionen wurden nicht auf allen Datenbanken und Systemen überprüft; testen Sie sie in einer entbehrlichen Datenbank, bevor Sie sie in der Produktion verwenden.
+Die Barrierefreiheit des SQL-Editors mit Screenreadern ist eingeschränkt (Zeile, Zeichen und Auswahl werden nicht mitgeteilt). Viele Funktionen wurden nicht auf allen Datenbanken und Systemen überprüft; testen Sie sie in einer entbehrlichen Datenbank, bevor Sie sie in der Produktion verwenden.

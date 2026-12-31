@@ -6914,4 +6914,16 @@ A restore replaces the current data.</value>
   <data name="DatabaseUnprotected" xml:space="preserve">
     <value>Local database not encrypted: the secret store is not available</value>
   </data>
+  <data name="UpdateAvailable" xml:space="preserve">
+    <value>New version {0} available</value>
+  </data>
+  <data name="UpdateNone" xml:space="preserve">
+    <value>You already use the latest version</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>Could not check for a new version</value>
+  </data>
+  <data name="PrefCheckUpdates" xml:space="preserve">
+    <value>Tell me when there is a new version</value>
+  </data>
 </root>

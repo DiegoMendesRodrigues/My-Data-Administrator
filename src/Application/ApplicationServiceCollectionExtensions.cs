@@ -53,6 +53,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IQueryAnalysisUseCases, Monitoring.QueryAnalysisUseCases>();
         services.AddSingleton<IMetricsCollectionLoop, Monitoring.MetricsCollectionLoop>();
         services.AddScoped<IAppearanceUseCases, Appearance.AppearanceUseCases>();
+        services.AddScoped<IUpdateCheckUseCases, Updates.UpdateCheckUseCases>();
         services.AddScoped<IShortcutUseCases, Appearance.ShortcutUseCases>();
         services.AddScoped<IQueryHistoryUseCases, QueryHistoryUseCases>();
         services.AddScoped<IEditorDraftUseCases, Editor.EditorDraftUseCases>();

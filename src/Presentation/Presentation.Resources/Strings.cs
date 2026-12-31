@@ -1522,6 +1522,18 @@ public static class Strings
     /// <summary>Verificar atualizações</summary>
     public static string MenuCheckUpdates => Get(nameof(MenuCheckUpdates));
 
+    /// <summary>UpdateAvailable</summary>
+    public static string UpdateAvailable => Get(nameof(UpdateAvailable));
+
+    /// <summary>UpdateNone</summary>
+    public static string UpdateNone => Get(nameof(UpdateNone));
+
+    /// <summary>UpdateCheckFailed</summary>
+    public static string UpdateCheckFailed => Get(nameof(UpdateCheckFailed));
+
+    /// <summary>PrefCheckUpdates</summary>
+    public static string PrefCheckUpdates => Get(nameof(PrefCheckUpdates));
+
     /// <summary>Disponível em uma versão futura.</summary>
     public static string MenuSoon => Get(nameof(MenuSoon));
 

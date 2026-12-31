@@ -7724,4 +7724,16 @@ Restaurar sustituye los datos actuales.</value>
   <data name="DatabaseUnprotected" xml:space="preserve">
     <value>Base de datos local sin cifrar: el almacén de contraseñas no está disponible</value>
   </data>
+  <data name="UpdateAvailable" xml:space="preserve">
+    <value>Nueva versión {0} disponible</value>
+  </data>
+  <data name="UpdateNone" xml:space="preserve">
+    <value>Ya usa la versión más reciente</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>No se pudo comprobar si hay una versión nueva</value>
+  </data>
+  <data name="PrefCheckUpdates" xml:space="preserve">
+    <value>Avisar cuando haya una versión nueva</value>
+  </data>
 </root>

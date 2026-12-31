@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using MyDataAdministrator.Application.Abstractions.GitHosting;
+using MyDataAdministrator.Application.Abstractions.Updates;
 
 namespace MyDataAdministrator.Infrastructure.GitHosting;
 
@@ -11,6 +12,7 @@ public static class GitHostingServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddSingleton<IGitHostingClient>(_ => new GitHubApiClient(GitHubApiClient.CreateHandler()));
+        services.AddSingleton<IReleaseFeed>(_ => new ReleaseFeedClient(GitHubApiClient.CreateHandler()));
         return services;
     }
 }

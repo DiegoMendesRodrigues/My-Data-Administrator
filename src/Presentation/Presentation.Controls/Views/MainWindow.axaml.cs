@@ -397,6 +397,9 @@ public partial class MainWindow : Window
             case "userManual":
                 OnUserManual(this, new RoutedEventArgs());
                 break;
+            case "checkUpdates":
+                Shell?.Updates?.CheckCommand.Execute(null);
+                break;
             case "about":
                 OnAboutAsync(this, new RoutedEventArgs());
                 break;
@@ -422,6 +425,10 @@ public partial class MainWindow : Window
     }
 
     private UserManualWindow? _manual;
+
+    // The address is a constant of the application, never one read from an answer.
+    private async void OnOpenReleasePageAsync(object? sender, Avalonia.Interactivity.RoutedEventArgs e) =>
+        await Launcher.LaunchUriAsync(UpdatesViewModel.ReleasePage);
 
     // Not a dialog: the manual stays open beside the application while the user follows it. One window only.
     private void OnUserManual(object? sender, Avalonia.Interactivity.RoutedEventArgs e)

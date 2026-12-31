@@ -3361,4 +3361,7 @@ Dialecte cible : {0}.</value>
   <data name="The local database is encrypted and the secret store of the system is not available. Unlock it and open the application again." xml:space="preserve">
     <value>La base locale est chiffrée et le coffre de mots de passe du système n’est pas disponible. Déverrouillez-le et rouvrez l’application.</value>
   </data>
+  <data name="The latest version could not be checked." xml:space="preserve">
+    <value>Impossible de vérifier la dernière version.</value>
+  </data>
 </root>

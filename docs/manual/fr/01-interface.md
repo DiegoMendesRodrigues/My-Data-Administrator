@@ -18,7 +18,7 @@ Les menus sont :
 - **Fenêtre** : afficher ou masquer des parties de la fenêtre, et plein écran.
 - **Aide** : manuel, raccourcis clavier, recherche de mises à jour et à propos.
 
-> Dans **Fichier**, les éléments **Importer des données…** et **Exporter des données…** sont encore désactivés, tout comme **Aide** › **Rechercher des mises à jour**. Pour importer et exporter, utilisez les menus de l'arborescence et la grille de résultats (voir [Importer et exporter](#importar-exportar)).
+> Dans **Fichier**, les éléments **Importer des données…** et **Exporter des données…** sont encore désactivés. Pour importer et exporter, utilisez les menus de l'arborescence et la grille de résultats (voir [Importer et exporter](#importar-exportar)).
 
 ## Barre d'outils et barres d'état {#barras}
 

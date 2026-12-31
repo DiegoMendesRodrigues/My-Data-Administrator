@@ -3361,4 +3361,7 @@ Dialeto de destino: {0}.</value>
   <data name="The local database is encrypted and the secret store of the system is not available. Unlock it and open the application again." xml:space="preserve">
     <value>A base de dados local está encriptada e o cofre de palavras-passe do sistema não está disponível. Desbloqueie-o e volte a abrir a aplicação.</value>
   </data>
+  <data name="The latest version could not be checked." xml:space="preserve">
+    <value>Não foi possível verificar a versão mais recente.</value>
+  </data>
 </root>

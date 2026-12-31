@@ -43,6 +43,9 @@ public sealed partial class ShellViewModel : ViewModelBase
     /// <summary>Whether there is a warning about the local database.</summary>
     public bool HasDatabaseNotice => DatabaseNotice is not null;
 
+    /// <summary>The notice of a new version; null where the application does not look for one.</summary>
+    public UpdatesViewModel? Updates { get; }
+
     /// <summary>Creates the shell with its pages, starting on the home page.</summary>
     public ShellViewModel(
         ConnectionsViewModel connections,
@@ -68,8 +71,10 @@ public sealed partial class ShellViewModel : ViewModelBase
         Projects.ProjectPanelViewModel? project = null,
         Git.GitViewModel? git = null,
         GitHosting.GitHubViewModel? gitHub = null,
-        IDatabaseProtectionStatus? databaseProtection = null)
+        IDatabaseProtectionStatus? databaseProtection = null,
+        UpdatesViewModel? updates = null)
     {
+        Updates = updates;
         DatabaseNotice = databaseProtection?.IsUnprotected == true ? Strings.DatabaseUnprotected : null;
         ArgumentNullException.ThrowIfNull(workspaces);
         ArgumentNullException.ThrowIfNull(preferences);
@@ -477,6 +482,9 @@ public sealed partial class ShellViewModel : ViewModelBase
     {
         await Appearance.LoadAsync();
         await Shortcuts.LoadAsync();
+
+        // Not awaited: a slow network never holds the window.
+        _ = Updates?.CheckAtStartAsync();
         await _connections.OnNavigatedToAsync();
         if (Project is not null)
         {

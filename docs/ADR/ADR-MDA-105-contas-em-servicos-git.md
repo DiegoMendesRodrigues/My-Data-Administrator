@@ -42,3 +42,7 @@ Fora do escopo: outros serviços de hospedagem, incluído o GitLab, e o GitHub E
 ## Validação
 
 PoC com conta real no GitHub antes de implementar: escopos mínimos, paginação e Git Credential Manager no Windows e no Linux. Testes dos clientes com respostas falsas (paginação, 401, 403, 404, 429, redirecionamento, endereço de clone de outro servidor) e teste opcional contra conta descartável.
+
+## Complemento de 31/12/2026: aviso de versão nova
+
+O aviso de atualização (ADR-MDA-007, opção E1) consulta a última release deste projeto. O cliente (`ReleaseFeedClient`) também fica em `Infrastructure/GitHosting`, mantendo este o único projeto que fala com `api.github.com`. Ele é anônimo: nunca envia o token, não segue redirecionamento, lê só o nome da tag, e a página aberta é uma constante do aplicativo. A consulta automática vem desligada.

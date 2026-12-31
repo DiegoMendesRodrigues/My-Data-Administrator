@@ -18,7 +18,7 @@ Os menus são:
 - **Janela**: mostrar ou ocultar partes da janela e ecrã inteiro.
 - **Ajuda**: manual, teclas de atalho, procura de atualizações e acerca de.
 
-> Em **Ficheiro**, os itens **Importar dados…** e **Exportar dados…** ainda estão desativados, tal como **Ajuda** › **Procurar atualizações**. Para importar e exportar, utilize os menus da árvore e a grelha de resultados (consulte [Importar e exportar](#importar-exportar)).
+> Em **Ficheiro**, os itens **Importar dados…** e **Exportar dados…** ainda estão desativados. Para importar e exportar, utilize os menus da árvore e a grelha de resultados (consulte [Importar e exportar](#importar-exportar)).
 
 ## Barra de ferramentas e barras de estado {#barras}
 

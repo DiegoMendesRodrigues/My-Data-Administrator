@@ -7724,4 +7724,16 @@ Bei einer Wiederherstellung werden die aktuellen Daten ersetzt.</value>
   <data name="DatabaseUnprotected" xml:space="preserve">
     <value>Lokale Datenbank unverschlüsselt: Der Kennwortspeicher ist nicht verfügbar</value>
   </data>
+  <data name="UpdateAvailable" xml:space="preserve">
+    <value>Neue Version {0} verfügbar</value>
+  </data>
+  <data name="UpdateNone" xml:space="preserve">
+    <value>Sie verwenden bereits die neueste Version</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>Es konnte nicht nach einer neuen Version gesucht werden</value>
+  </data>
+  <data name="PrefCheckUpdates" xml:space="preserve">
+    <value>Über neue Versionen informieren</value>
+  </data>
 </root>

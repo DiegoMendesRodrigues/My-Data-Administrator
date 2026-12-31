@@ -24,6 +24,15 @@ Ao escolher outra pasta, a base de dados local é copiada para ela na abertura s
 
 As palavras-passe não ficam nessa pasta: estão no cofre do sistema. Os registos não contêm palavras-passe.
 
+## Encriptação da base de dados local {#banco-cifrado}
+
+A base de dados local da aplicação (ligações, histórico, rascunhos e auditoria) é encriptada. A chave fica apenas no cofre de palavras-passe do sistema. Na primeira abertura desta versão, a base de dados existente é convertida. **Faça antes uma cópia da pasta de dados** se não quiser depender apenas da conversão. Sem cofre disponível, a base de dados fica sem encriptação e a barra de estado avisa. Se a chave se perder, a aplicação não apaga nada e permite começar uma base nova, guardando a antiga.
+
+## Versões novas {#atualizacoes}
+<!-- covers: checkUpdates -->
+
+**Ajuda** › **Procurar atualizações** consulta a página de versões no GitHub e avisa na barra de estado; nada é transferido nem instalado. A verificação automática, uma vez por dia, vem desligada e é ligada nas **Preferências**.
+
 ## Atalhos de teclado {#atalhos}
 <!-- covers: shortcuts -->
 
@@ -39,4 +48,4 @@ São aceites as teclas F1 a F24 (sozinhas ou com Shift) e Ctrl ou Alt com outra 
 
 ## Limitações conhecidas {#limitacoes-conhecidas}
 
-A aplicação ainda não tem uma versão publicada. A acessibilidade do editor SQL com leitores de ecrã é limitada (não indica a linha, o caráter e a seleção). Várias funções não foram verificadas em todas as bases de dados e sistemas; teste numa base de dados descartável antes de utilizar em produção.
+A acessibilidade do editor SQL com leitores de ecrã é limitada (não indica a linha, o caráter e a seleção). Várias funções não foram verificadas em todas as bases de dados e sistemas; teste numa base de dados descartável antes de utilizar em produção.
