@@ -24,6 +24,8 @@ overrides:
       - libsecret-tools
       - "libicu76 | libicu74 | libicu72 | libicu70 | libicu67"
       - libfontconfig1
+      - "libssl3t64 | libssl3"
+      - ca-certificates
       - libx11-6
       - libice6
       - libsm6
@@ -32,6 +34,8 @@ overrides:
       - libsecret
       - libicu
       - fontconfig
+      - openssl-libs
+      - ca-certificates
       - libX11
       - libICE
       - libSM
