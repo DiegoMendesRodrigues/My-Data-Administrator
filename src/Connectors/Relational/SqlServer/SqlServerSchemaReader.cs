@@ -1,4 +1,5 @@
 using System.Data.Common;
+using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Relational;
@@ -114,8 +115,7 @@ internal sealed class SqlServerSchemaReader(SqlServerProvider provider) : AdoNet
                     warnings.Add(new("schema.computed_column", "A computed column is read as an ordinary column, without its expression.", $"{schemaName}.{table}.{c.Column}"));
                 }
 
-                var portable = SchemaTypes.Map(c.Type);
-                tableColumns.Add(new SchemaColumn(c.Column, c.Type, portable.Type, portable.Length, portable.Precision, portable.Scale, c.Nullable, UnwrapDefault(c.Default), c.Identity));
+                tableColumns.Add(SchemaTypes.Column(c.Column, c.Type, c.Nullable, UnwrapDefault(c.Default), c.Identity));
             }
 
             SchemaKey? primary = null;
@@ -158,37 +158,6 @@ internal sealed class SqlServerSchemaReader(SqlServerProvider provider) : AdoNet
     }
 
     /// <summary>SQL Server stores a default as <c>((0))</c> or <c>('x')</c>: drops the redundant outer parentheses.</summary>
-    internal static string? UnwrapDefault(string? definition)
-    {
-        var text = definition?.Trim();
-        while (text is { Length: > 1 } && text[0] == '(' && text[^1] == ')' && Balanced(text[1..^1]))
-        {
-            text = text[1..^1].Trim();
-        }
-
-        return string.IsNullOrEmpty(text) ? null : text;
-    }
-
-    private static bool Balanced(string text)
-    {
-        var depth = 0;
-        var quoted = false;
-        foreach (var ch in text)
-        {
-            if (ch == '\'')
-            {
-                quoted = !quoted;
-            }
-            else if (!quoted && ch == '(')
-            {
-                depth++;
-            }
-            else if (!quoted && ch == ')' && --depth < 0)
-            {
-                return false;
-            }
-        }
-
-        return depth == 0 && !quoted;
-    }
+    internal static string? UnwrapDefault(string? definition) =>
+        definition is not null && SqlParentheses.StripOuter(definition.Trim()) is { Length: > 0 } text ? text : null;
 }

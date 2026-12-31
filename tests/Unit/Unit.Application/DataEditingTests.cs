@@ -11,7 +11,6 @@ using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Audit;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Connections;
-using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.UnitTests.Application.Fakes;
 
 namespace MyDataAdministrator.UnitTests.Application;
@@ -34,8 +33,8 @@ public sealed class DataEditingTests
         _security = QueryUseCaseFactory.NewSecurity(_time);
         _connector.Objects =
         [
-            Column("id", "INTEGER", key: true), Column("name", "VARCHAR(20)"), Column("price", "DECIMAL(10,2)"),
-            Column("at", "TIMESTAMP"), Column("photo", "BLOB"),
+            TestColumns.Column("id", "INTEGER", key: true), TestColumns.Column("name", "VARCHAR(20)"), TestColumns.Column("price", "DECIMAL(10,2)"),
+            TestColumns.Column("at", "TIMESTAMP"), TestColumns.Column("photo", "BLOB"),
         ];
         _connector.OnExecute = (_, _) => Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 1, TimeSpan.Zero, null)));
     }
@@ -46,9 +45,6 @@ public sealed class DataEditingTests
         _sessions, _security.GetRequiredService<IRiskEvaluator>(), _security.GetRequiredService<IConfirmationTokens>(),
         new AuditRecorder(_audit, new AuditSettingsStore(_preferences), new AuditInsertCounter(), _time, NullLogger<AuditRecorder>.Instance),
         new QueryExecutionLimits());
-
-    private static DatabaseObject Column(string name, string type, bool key = false) =>
-        new($"column/main/t/{name}", name, DatabaseObjectKind.Column, "table/main/t", null, type, null, key, type, new Dictionary<string, string?>());
 
     private (Guid Id, FakeSession Session) Open(EnvironmentKind environment = EnvironmentKind.Test, bool readOnly = false, bool transactions = true)
     {
@@ -239,7 +235,7 @@ public sealed class DataEditingTests
     [Fact]
     public async Task TableWithoutAPrimaryKey_CannotBeEdited()
     {
-        _connector.Objects = [Column("name", "VARCHAR(20)")];
+        _connector.Objects = [TestColumns.Column("name", "VARCHAR(20)")];
         var (id, _) = Open();
 
         var result = await UseCase().ExecuteAsync(Request(id, null, Update(1, "Ana")), Ct);

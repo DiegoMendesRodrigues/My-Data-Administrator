@@ -189,10 +189,15 @@ internal static partial class SourceTextScanner
                 var depth = 1;
                 for (i++; i < code.Length; i++)
                 {
-                    if (code[i] == '"')
+                    if (Opens(code, i))
                     {
                         var inner = 0;
                         i = Read(code, i, new StringBuilder(), ref inner) - 1;
+                    }
+                    else if (code[i] == '\'')
+                    {
+                        // A character, which may be a quote or a brace: 'x' or '\x'.
+                        i = code.IndexOf('\'', i + (code[i + 1] == '\\' ? 3 : 2));
                     }
                     else if (code[i] == '{')
                     {

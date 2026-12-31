@@ -145,14 +145,9 @@ internal sealed class MySqlFamilyMetadataProvider(MySqlFamilyProvider provider) 
             return items;
         }
 
-        var indexes = await QueryAsync(connection, transaction, IndexesSql, r => Text(r, 0)!, cancellationToken, args).ConfigureAwait(false);
-        items.AddRange(indexes.Select(n => IndexNode(parent, n, s)));
-        var constraints = await QueryAsync(connection, transaction, ConstraintsSql, r => Text(r, 0)!, cancellationToken, args).ConfigureAwait(false);
-        items.AddRange(constraints.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Constraint, s, t, n), n, parent, s)));
-        var triggers = await QueryAsync(connection, transaction, TriggersSql, r => Text(r, 0)!, cancellationToken, args).ConfigureAwait(false);
-        items.AddRange(triggers.Select(n => TriggerNode(parent, n, s)));
-
-        MarkForeignKeys(items, await QueryAsync(connection, transaction, ForeignKeysSql, r => Text(r, 0)!, cancellationToken, args).ConfigureAwait(false));
+        items.AddRange(await LoadTablePartsAsync(
+            connection, transaction, parent, s, new TablePartQueries(IndexesSql, ConstraintsSql, ForeignKeysSql, TriggersSql),
+            r => Text(r, 0)!, cancellationToken, args).ConfigureAwait(false));
         return items;
     }
 

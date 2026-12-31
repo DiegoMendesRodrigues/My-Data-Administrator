@@ -13,7 +13,6 @@ using MyDataAdministrator.Application.QueryExecution;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Audit;
 using MyDataAdministrator.Domain.Capabilities;
-using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Engines.Migration;
 using MyDataAdministrator.UnitTests.Application.Fakes;
 
@@ -51,7 +50,7 @@ public sealed class DataComparisonTests
         _security = QueryUseCaseFactory.NewSecurity(_time);
         foreach (var (connector, rows) in new[] { (_source, _sourceRows), (_target, _targetRows) })
         {
-            connector.Objects = [Column("a", "INTEGER", key: true), Column("b", "VARCHAR(20)")];
+            connector.Objects = [TestColumns.Column("a", "INTEGER", key: true), TestColumns.Column("b", "VARCHAR(20)")];
             connector.CountRows = () => rows.Count;
             connector.StreamRows = rows;
             connector.StreamsOnlyWhatWasAsked = true;
@@ -84,9 +83,6 @@ public sealed class DataComparisonTests
 
         await Task.CompletedTask;
     }
-
-    private static DatabaseObject Column(string name, string type, bool key = false) =>
-        new($"column/main/t/{name}", name, DatabaseObjectKind.Column, "table/main/t", null, type, null, key, type, new Dictionary<string, string?>());
 
     private DataCompareRequest Open(bool readOnly = false, params CapabilityDescriptor[]? target)
     {
@@ -172,7 +168,7 @@ public sealed class DataComparisonTests
     [Fact]
     public async Task AValueTheDriverCannotRead_TakesTheColumnOut_AndInTheKeyStopsEverything()
     {
-        _source.Objects = _target.Objects = [Column("a", "INTEGER", key: true), Column("b", "ltree")];
+        _source.Objects = _target.Objects = [TestColumns.Column("a", "INTEGER", key: true), TestColumns.Column("b", "ltree")];
         _sourceRows[0][1] = "<ltree>";
         _targetRows[0][1] = "<ltree>";
 
@@ -181,7 +177,7 @@ public sealed class DataComparisonTests
         Assert.False(compared.Columns.Single(c => c.Source == "b").IsComparable);
         Assert.Equal(0, compared.Different);
 
-        _source.Objects = _target.Objects = [Column("a", "ltree", key: true), Column("b", "VARCHAR(20)")];
+        _source.Objects = _target.Objects = [TestColumns.Column("a", "ltree", key: true), TestColumns.Column("b", "VARCHAR(20)")];
         _sourceRows[0][0] = "<ltree>";
         Assert.Equal("compare.key_not_comparable", (await Comparing().CompareAsync(Open(), null, Ct)).Error!.Code);
     }

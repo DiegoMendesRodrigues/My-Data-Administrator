@@ -135,7 +135,7 @@ internal static class ToolBackups
         {
             if (!plan.Restore && !finished)
             {
-                TryDelete(plan.WorkPath);
+                AtomicFile.TryDelete(plan.WorkPath);
             }
         }
     }
@@ -160,17 +160,5 @@ internal static class ToolBackups
         stream.Seek(-Math.Min(stream.Length, 512), SeekOrigin.End);
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd().Contains(ending, StringComparison.Ordinal);
-    }
-
-    private static void TryDelete(string path)
-    {
-        try
-        {
-            File.Delete(path);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // A leftover ".tmp" file is visible as such and never taken for a backup.
-        }
     }
 }

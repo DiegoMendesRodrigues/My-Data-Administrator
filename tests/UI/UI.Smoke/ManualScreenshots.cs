@@ -24,6 +24,7 @@ using MyDataAdministrator.Presentation.ViewModels.Search;
 using MyDataAdministrator.Presentation.ViewModels.TableDesigner;
 using MyDataAdministrator.Presentation.ViewModels.Transfer;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
+using MyDataAdministrator.TestSupport;
 
 namespace MyDataAdministrator.UI.Smoke;
 
@@ -68,7 +69,7 @@ public sealed class ManualScreenshots
         CultureInfo.CurrentUICulture = culture;
         Strings.Culture = culture;
 
-        var repository = RepositoryRoot();
+        var repository = RepositoryFolder.Find();
         var folder = Path.Combine(Path.GetFullPath(output, repository), name);
         Directory.CreateDirectory(folder);
 
@@ -136,19 +137,6 @@ public sealed class ManualScreenshots
                 TestContext.Current.SendDiagnosticMessage($"Could not delete {work}: {ex.Message}");
             }
         }
-    }
-
-    private static string RepositoryRoot()
-    {
-        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
-        {
-            if (File.Exists(Path.Combine(directory.FullName, "MyDataAdministrator.sln")))
-            {
-                return directory.FullName;
-            }
-        }
-
-        throw new InvalidOperationException("The repository root was not found.");
     }
 
     private sealed class FixedPathPicker(string path) : IPathPickerService

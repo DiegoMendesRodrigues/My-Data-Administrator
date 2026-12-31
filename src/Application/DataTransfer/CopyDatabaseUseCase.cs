@@ -165,9 +165,7 @@ internal sealed class CopyDatabaseUseCase(
             StatementIntent.Write, new SqlRiskFacts(StatementRisk.None, database), target.Context.Environment, target.Context.ReadOnly));
         if (assessment.Decision == RiskDecision.Block || target.Context.ReadOnly)
         {
-            await auditRecorder.RecordAsync(new AuditEntry(
-                target.Context, Guid.NewGuid(), StatementIntent.Write, assessment, false, string.Empty, 0,
-                AuditOutcome.Blocked, ApplicationErrors.ReadOnlyViolation.Code, Operation));
+            await auditRecorder.RecordBlockedAsync(target.Context, StatementIntent.Write, assessment, string.Empty, 0, Operation);
             return ApplicationErrors.ReadOnlyViolation;
         }
 
@@ -176,112 +174,101 @@ internal sealed class CopyDatabaseUseCase(
             return ApplicationErrors.TransactionOpen;
         }
 
-        if (!source.Lifetime.TryBeginOperation(out var sourceOperation))
+        using var operation = SessionPairOperation.TryBegin(source, target, cancellationToken);
+        if (operation is null)
         {
             return ApplicationErrors.SessionNotFound;
         }
 
-        using (sourceOperation)
+        try
         {
-            if (!target.Lifetime.TryBeginOperation(out var targetOperation))
+            var planned = await PlanAsync(request, source, target, progress, operation.Token);
+            if (planned is { IsFailure: true, IsCancelled: false } && ConnectionLoss.Is(planned.Error!))
             {
-                return ApplicationErrors.SessionNotFound;
+                // The analysis only reads, so it can start again; the sessions open their connections by themselves.
+                ReconnectLog(logger, "analysing", null);
+                planned = await PlanAsync(request, source, target, progress, operation.Token);
             }
 
-            using (targetOperation)
+            if (planned.IsFailure)
             {
-                using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, source.Lifetime.Closing, target.Lifetime.Closing);
-                try
+                return planned.IsCancelled ? Result<CopyDatabaseReportDto>.Cancelled() : planned.Error!;
+            }
+
+            var (jobs, skipped) = planned.Value;
+
+            // Emptying a table that has rows destroys data, whatever comes after.
+            var risk = jobs.Any(j => j.TargetRows > 0) ? StatementRisk.Destructive : StatementRisk.None;
+            assessment = riskEvaluator.Evaluate(new RiskRequest(
+                StatementIntent.Write, new SqlRiskFacts(risk, database), target.Context.Environment, target.Context.ReadOnly));
+            var rows = jobs.Sum(j => j.Rows);
+            var written = new Dictionary<string, long>(StringComparer.Ordinal);
+            IReadOnlyList<CopyTableSummary> Details(bool applied) =>
+            [
+                .. jobs.Select(x => new CopyTableSummary(x.Name, x.Rows, x.TargetRows, applied ? written.GetValueOrDefault(x.TargetId) : 0, false)),
+                .. skipped,
+            ];
+
+            if (jobs.Count == 0)
+            {
+                LogTables(Details(false));
+                return new CopyDatabaseReportDto(
+                    false, 0, 0, 0, 0, TargetNotEmpty,
+                    $"The target tables already have rows ({string.Join(", ", skipped.Select(s => s.Table))}); the copy only fills empty tables.", null, null)
+                { Details = Details(false) };
+            }
+
+            var hash = HashOf(request, jobs);
+            if (request.ConfirmationToken is null || !confirmationTokens.TryConsume(request.ConfirmationToken, request.TargetSessionId, hash, presentedAt))
+            {
+                var ticket = confirmationTokens.Issue(request.TargetSessionId, hash);
+                var prompt = new ConfirmationRequestDto(
+                    ticket.Token, database, StatementIntent.Write.ToString(), risk == StatementRisk.Destructive,
+                    target.Context.Environment == EnvironmentKind.Production, ticket.ExpiresAtUtc);
+                return new CopyDatabaseReportDto(
+                    false, jobs.Count, rows, 0, 0, ApplicationErrors.ConfirmationRequired.Code, ApplicationErrors.ConfirmationRequired.Message, null, prompt)
+                { Details = Details(false) };
+            }
+
+            Result<CopyDatabaseReportDto> outcome;
+            try
+            {
+                (outcome, var lost) = await ApplyAsync(source, target, jobs, written, progress, operation.Token);
+                if (lost && !operation.Token.IsCancellationRequested)
                 {
-                    var planned = await PlanAsync(request, source, target, progress, linked.Token);
-                    if (planned is { IsFailure: true, IsCancelled: false } && ConnectionLoss.Is(planned.Error!))
+                    // Commit was never sent, so the server undoes what was written. The tables are counted again and the
+                    // copy only runs once more when they are exactly what the user confirmed.
+                    ReconnectLog(logger, "copying", null);
+                    var again = await PlanAsync(request, source, target, progress, operation.Token);
+                    if (again.IsSuccess && HashOf(request, again.Value.Jobs) == hash)
                     {
-                        // The analysis only reads, so it can start again; the sessions open their connections by themselves.
-                        ReconnectLog(logger, "analysing", null);
-                        planned = await PlanAsync(request, source, target, progress, linked.Token);
+                        (outcome, _) = await ApplyAsync(source, target, again.Value.Jobs, written, progress, operation.Token);
                     }
-
-                    if (planned.IsFailure)
-                    {
-                        return planned.IsCancelled ? Result<CopyDatabaseReportDto>.Cancelled() : planned.Error!;
-                    }
-
-                    var (jobs, skipped) = planned.Value;
-
-                    // Emptying a table that has rows destroys data, whatever comes after.
-                    var risk = jobs.Any(j => j.TargetRows > 0) ? StatementRisk.Destructive : StatementRisk.None;
-                    assessment = riskEvaluator.Evaluate(new RiskRequest(
-                        StatementIntent.Write, new SqlRiskFacts(risk, database), target.Context.Environment, target.Context.ReadOnly));
-                    var rows = jobs.Sum(j => j.Rows);
-                    var written = new Dictionary<string, long>(StringComparer.Ordinal);
-                    IReadOnlyList<CopyTableSummary> Details(bool applied) =>
-                    [
-                        .. jobs.Select(x => new CopyTableSummary(x.Name, x.Rows, x.TargetRows, applied ? written.GetValueOrDefault(x.TargetId) : 0, false)),
-                        .. skipped,
-                    ];
-
-                    if (jobs.Count == 0)
-                    {
-                        LogTables(Details(false));
-                        return new CopyDatabaseReportDto(
-                            false, 0, 0, 0, 0, TargetNotEmpty,
-                            $"The target tables already have rows ({string.Join(", ", skipped.Select(s => s.Table))}); the copy only fills empty tables.", null, null)
-                        { Details = Details(false) };
-                    }
-
-                    var hash = HashOf(request, jobs);
-                    if (request.ConfirmationToken is null || !confirmationTokens.TryConsume(request.ConfirmationToken, request.TargetSessionId, hash, presentedAt))
-                    {
-                        var ticket = confirmationTokens.Issue(request.TargetSessionId, hash);
-                        var prompt = new ConfirmationRequestDto(
-                            ticket.Token, database, StatementIntent.Write.ToString(), risk == StatementRisk.Destructive,
-                            target.Context.Environment == EnvironmentKind.Production, ticket.ExpiresAtUtc);
-                        return new CopyDatabaseReportDto(
-                            false, jobs.Count, rows, 0, 0, ApplicationErrors.ConfirmationRequired.Code, ApplicationErrors.ConfirmationRequired.Message, null, prompt)
-                        { Details = Details(false) };
-                    }
-
-                    Result<CopyDatabaseReportDto> outcome;
-                    try
-                    {
-                        (outcome, var lost) = await ApplyAsync(source, target, jobs, written, progress, linked.Token);
-                        if (lost && !linked.IsCancellationRequested)
-                        {
-                            // Commit was never sent, so the server undoes what was written. The tables are counted again and the
-                            // copy only runs once more when they are exactly what the user confirmed.
-                            ReconnectLog(logger, "copying", null);
-                            var again = await PlanAsync(request, source, target, progress, linked.Token);
-                            if (again.IsSuccess && HashOf(request, again.Value.Jobs) == hash)
-                            {
-                                (outcome, _) = await ApplyAsync(source, target, again.Value.Jobs, written, progress, linked.Token);
-                            }
-                        }
-                    }
-                    catch (OperationCanceledException)
-                    {
-                        outcome = Result<CopyDatabaseReportDto>.Cancelled();
-                    }
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                outcome = Result<CopyDatabaseReportDto>.Cancelled();
+            }
 #pragma warning disable CA1031 // The transaction is already undone; the failure still goes to the audit trail.
-                    catch (Exception ex)
+            catch (Exception ex)
 #pragma warning restore CA1031
-                    {
-                        outcome = Unexpected(ex);
-                    }
-
-                    await auditRecorder.RecordAsync(new AuditEntry(
-                        target.Context, Guid.NewGuid(), StatementIntent.Write, assessment, true, hash,
-                        (int)Math.Min(outcome.IsSuccess ? outcome.Value.RowsCopied : 0, int.MaxValue),
-                        outcome.IsSuccess && outcome.Value.Applied ? AuditOutcome.Succeeded : outcome.IsCancelled ? AuditOutcome.Cancelled : AuditOutcome.Failed,
-                        outcome.IsFailure ? outcome.Error?.Code : outcome.Value.ErrorCode, Operation));
-                    var details = Details(outcome.IsSuccess && outcome.Value.Applied);
-                    LogTables(details);
-                    return outcome.IsSuccess ? outcome.Value with { Details = details } : outcome;
-                }
-                catch (OperationCanceledException)
-                {
-                    return Result<CopyDatabaseReportDto>.Cancelled();
-                }
+            {
+                outcome = Unexpected(ex);
             }
+
+            await auditRecorder.RecordAsync(new AuditEntry(
+                target.Context, Guid.NewGuid(), StatementIntent.Write, assessment, true, hash,
+                (int)Math.Min(outcome.IsSuccess ? outcome.Value.RowsCopied : 0, int.MaxValue),
+                outcome.IsSuccess && outcome.Value.Applied ? AuditOutcome.Succeeded : outcome.IsCancelled ? AuditOutcome.Cancelled : AuditOutcome.Failed,
+                outcome.IsFailure ? outcome.Error?.Code : outcome.Value.ErrorCode, Operation));
+            var details = Details(outcome.IsSuccess && outcome.Value.Applied);
+            LogTables(details);
+            return outcome.IsSuccess ? outcome.Value with { Details = details } : outcome;
+        }
+        catch (OperationCanceledException)
+        {
+            return Result<CopyDatabaseReportDto>.Cancelled();
         }
     }
 
@@ -428,7 +415,7 @@ internal sealed class CopyDatabaseUseCase(
     private static string HashOf(CopyDatabaseRequest request, IReadOnlyList<Job> jobs)
     {
         var text = new StringBuilder(request.ReplaceTarget ? "replace|" : "copy|");
-        void Add(string value) => text.Append(value.Length.ToString(CultureInfo.InvariantCulture)).Append(':').Append(value).Append('|');
+        void Add(string? value) => text.AppendField(value);
         Add(request.SourceSessionId.ToString("N"));
         Add(request.TargetSessionId.ToString("N"));
         foreach (var job in jobs)

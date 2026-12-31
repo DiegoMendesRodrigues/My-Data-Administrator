@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.Application.Abstractions.Security;
 using MyDataAdministrator.Application.Abstractions.Sql;
+using MyDataAdministrator.Application.Common;
 using MyDataAdministrator.Domain.Audit;
 using MyDataAdministrator.Domain.Connections;
 
@@ -93,6 +94,13 @@ internal sealed partial class AuditRecorder(
             LogWriteFailed(logger, ex.GetType().Name);
         }
     }
+
+    /// <summary>Records an operation refused by the Security Engine or by a read-only connection.</summary>
+    public Task RecordBlockedAsync(
+        ConnectionContext context, StatementIntent intent, RiskAssessment assessment, string sqlHash, int statementCount, string operation) =>
+        RecordAsync(new AuditEntry(
+            context, Guid.NewGuid(), intent, assessment, false, sqlHash, statementCount,
+            AuditOutcome.Blocked, ApplicationErrors.ReadOnlyViolation.Code, operation));
 
     /// <summary>Records an operation, when auditing is on.</summary>
     public async Task RecordAsync(AuditEntry entry)

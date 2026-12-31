@@ -97,8 +97,8 @@ public sealed class CosmosDbConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.DocumentEdit, CapabilityState.Partial, "One item at a time, confirmed, refused when its ETag changed; not for hierarchical partition keys. Entra ID and a real account were not tested."),
                 new(CapabilityKeys.ContainerAdmin, CapabilityState.Partial, "Databases, containers (400 RU/s manual or serverless) and throughput; throughput was not tested against a real account."),
                 new(CapabilityKeys.IndexAdmin, CapabilityState.Partial, "The indexing policy of a container; not tested against a real account."),
-                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote).Where(c =>
-                    c.Key is not (CapabilityKeys.DocumentEdit or CapabilityKeys.ContainerAdmin or CapabilityKeys.IndexAdmin)),
+                .. ReadOnlyCapabilities.Unsupported(
+                    ReadOnlyNote, CapabilityKeys.DocumentEdit, CapabilityKeys.ContainerAdmin, CapabilityKeys.IndexAdmin),
             ]);
     }
 }

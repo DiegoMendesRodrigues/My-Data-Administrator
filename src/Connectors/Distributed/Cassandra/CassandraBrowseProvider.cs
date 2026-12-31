@@ -25,8 +25,7 @@ internal sealed class CassandraBrowseProvider : IDataBrowseProvider
             return Error.Unsupported("browse.sort_unsupported", "CQL cannot sort by an arbitrary column; sorting is not supported.");
         }
 
-        var known = query.Columns.Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
-        if (query.Filters.Any(f => !known.Contains(f.Column)))
+        if (query.NamesUnknownColumn())
         {
             return Error.Validation("browse.column_unknown", "A filter names a column the table does not have.");
         }
@@ -50,13 +49,13 @@ internal sealed class CassandraBrowseProvider : IDataBrowseProvider
             }
 
             var parameter = "p" + index.ToString(CultureInfo.InvariantCulture);
-            where.Add($"{Quote(filter.Column)} {op} :{parameter}");
+            where.Add($"{CassandraWrites.Quote(filter.Column)} {op} :{parameter}");
             parameters[parameter] = filter.Value;
         }
 
         var text = new StringBuilder("SELECT ")
-            .AppendJoin(", ", query.Columns.Select(c => Quote(c.Name)))
-            .Append(" FROM ").Append(Quote(keyspace)).Append('.').Append(Quote(name));
+            .AppendJoin(", ", query.Columns.Select(c => CassandraWrites.Quote(c.Name)))
+            .Append(" FROM ").Append(CassandraWrites.Quote(keyspace)).Append('.').Append(CassandraWrites.Quote(name));
         if (where.Count > 0)
         {
             text.Append(" WHERE ").AppendJoin(" AND ", where);
@@ -74,6 +73,4 @@ internal sealed class CassandraBrowseProvider : IDataBrowseProvider
 
     public Result<DatabaseCommand> BuildReadAllCommand(DataPageQuery query) =>
         Error.Unsupported("cassandra.unsupported", "The Cassandra connector does not export.");
-
-    private static string Quote(string identifier) => "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
 }

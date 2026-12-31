@@ -20,8 +20,7 @@ internal sealed class CosmosDbBrowseProvider : IDataBrowseProvider
             return Error.Validation("browse.object_invalid", "Only containers can be browsed.");
         }
 
-        var known = query.Columns.Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
-        if (query.Filters.Any(f => !known.Contains(f.Column)) || query.Sort.Any(s => !known.Contains(s.Column)))
+        if (query.NamesUnknownColumn())
         {
             return Error.Validation("browse.column_unknown", "A filter or sort names a property the container does not have.");
         }

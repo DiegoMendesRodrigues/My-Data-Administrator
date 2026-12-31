@@ -1,5 +1,3 @@
-using System.Buffers;
-using System.Text;
 using System.Text.Json;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
@@ -24,16 +22,13 @@ internal sealed class CouchDbBrowseProvider : IDataBrowseProvider
             return Error.Validation("browse.object_invalid", "Only databases can be browsed.");
         }
 
-        var known = query.Columns.Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
-        if (query.Filters.Any(f => !known.Contains(f.Column)) || query.Sort.Any(s => !known.Contains(s.Column)))
+        if (query.NamesUnknownColumn())
         {
             return Error.Validation("browse.column_unknown", "A filter or sort names a field the database does not have.");
         }
 
-        var buffer = new ArrayBufferWriter<byte>();
-        using (var json = new Utf8JsonWriter(buffer))
+        return DatabaseCommand.Read(JsonText.WriteObject(json =>
         {
-            json.WriteStartObject();
             json.WriteString("find", database);
             Filters.Write(json, query.Filters);
 
@@ -51,10 +46,7 @@ internal sealed class CouchDbBrowseProvider : IDataBrowseProvider
 
             json.WriteNumber("skip", query.Offset);
             json.WriteNumber("limit", query.PageSize + 1);
-            json.WriteEndObject();
-        }
-
-        return new DatabaseCommand(Encoding.UTF8.GetString(buffer.WrittenSpan), new Dictionary<string, object?>(), null, true);
+        }));
     }
 
     public Result<DatabaseCommand> BuildReadAllCommand(DataPageQuery query) =>

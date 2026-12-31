@@ -108,13 +108,13 @@ internal static class AdminSupport
         }
 
         var script = built.Value;
-        var connectorId = handle.Context.ConnectorId.Value;
-        if (classifier.Classify(connectorId, script.Text) == StatementIntent.Read)
+        var dialectKey = handle.Context.DialectKey;
+        if (classifier.Classify(dialectKey, script.Text) == StatementIntent.Read)
         {
             return Error.Validation("admin.script_inconsistent", "The generated script is not a change; it was not run.");
         }
 
-        var facts = analyzer.Analyze(connectorId, script.Text);
+        var facts = analyzer.Analyze(dialectKey, script.Text);
         var destructive = script.Destructive || facts.Risk == StatementRisk.Destructive;
         var assessment = evaluator.Evaluate(new RiskRequest(
             StatementIntent.SchemaChange,

@@ -177,4 +177,12 @@ public sealed record DataPageQuery(
     IReadOnlyList<BrowseFilter> Filters,
     int PageSize,
     IReadOnlyList<object?>? AfterKey,
-    int Offset);
+    int Offset)
+{
+    /// <summary>Whether a filter or a sort names a column that is not in <see cref="Columns"/>.</summary>
+    public bool NamesUnknownColumn()
+    {
+        var known = Columns.Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
+        return Filters.Any(f => !known.Contains(f.Column)) || Sort.Any(s => !known.Contains(s.Column));
+    }
+}

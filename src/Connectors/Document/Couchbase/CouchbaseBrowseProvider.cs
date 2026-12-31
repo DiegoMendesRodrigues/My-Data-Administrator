@@ -20,8 +20,7 @@ internal sealed class CouchbaseBrowseProvider : IDataBrowseProvider
             return Error.Validation("browse.object_invalid", "Only collections can be browsed.");
         }
 
-        var known = query.Columns.Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
-        if (query.Filters.Any(f => !known.Contains(f.Column)) || query.Sort.Any(s => !known.Contains(s.Column)))
+        if (query.NamesUnknownColumn())
         {
             return Error.Validation("browse.column_unknown", "A filter or sort names a field the collection does not have.");
         }

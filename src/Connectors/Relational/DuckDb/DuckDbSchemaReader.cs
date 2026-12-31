@@ -55,11 +55,7 @@ internal sealed class DuckDbSchemaReader(DuckDbProvider provider) : AdoNetSchema
         foreach (var (schemaName, table) in names)
         {
             var key = (schemaName, table);
-            var tableColumns = columns[key].Select(c =>
-            {
-                var portable = SchemaTypes.Map(c.Type);
-                return new SchemaColumn(c.Column, c.Type, portable.Type, portable.Length, portable.Precision, portable.Scale, c.Nullable, c.Default, false);
-            }).ToArray();
+            var tableColumns = columns[key].Select(c => SchemaTypes.Column(c.Column, c.Type, c.Nullable, c.Default, identity: false)).ToArray();
 
             SchemaKey? primary = null;
             var uniques = new List<SchemaKey>();

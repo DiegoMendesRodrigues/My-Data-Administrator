@@ -53,9 +53,9 @@ internal sealed class BackupUseCases(
         var name = handle.Connector.Descriptor.DisplayName;
         if (handle.Connector.ToolBackup is { } program)
         {
-            var folder = await preferences.GetAsync(FolderKey(program), cancellationToken);
+            var folder = await preferences.GetOrNullAsync(FolderKey(program), cancellationToken);
             var names = program.Tools(false);
-            var found = tools.Find(names, folder.IsSuccess ? folder.Value : null);
+            var found = tools.Find(names, folder);
             return new BackupSupportDto(true, program.CanRestore, false, false, id, name, names, found, found is null ? installer.ForTools(names) : null);
         }
 
@@ -123,8 +123,8 @@ internal sealed class BackupUseCases(
         var target = handle.Context.DatabaseOrCatalog is { Length: > 0 } database && database != profile.Value.DatabaseOrCatalog
             ? profile.Value.ForDatabase(database)
             : profile.Value;
-        var folder = await preferences.GetAsync(FolderKey(provider), cancellationToken);
-        var plan = ToolBackups.Plan(provider, tools, target, kind, path, folder.IsSuccess ? folder.Value : null);
+        var folder = await preferences.GetOrNullAsync(FolderKey(provider), cancellationToken);
+        var plan = ToolBackups.Plan(provider, tools, target, kind, path, folder);
         return plan.IsFailure ? plan.Error! : (plan.Value, target);
     }
 
@@ -191,9 +191,7 @@ internal sealed class BackupUseCases(
             handle.Context.ReadOnly));
         if (assessment.Decision == RiskDecision.Block || handle.Context.ReadOnly)
         {
-            await auditRecorder.RecordAsync(new AuditEntry(
-                handle.Context, Guid.NewGuid(), StatementIntent.Administrative, assessment, false, hash, 1,
-                AuditOutcome.Blocked, ApplicationErrors.ReadOnlyViolation.Code, operation));
+            await auditRecorder.RecordBlockedAsync(handle.Context, StatementIntent.Administrative, assessment, hash, 1, operation);
             return ApplicationErrors.ReadOnlyViolation;
         }
 

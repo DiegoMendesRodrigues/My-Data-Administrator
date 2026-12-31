@@ -88,9 +88,7 @@ internal sealed class AccessControlUseCases(
 
             if (assessment.Decision == RiskDecision.Block || handle.Context.ReadOnly)
             {
-                await auditRecorder.RecordAsync(new AuditEntry(
-                    handle.Context, Guid.NewGuid(), StatementIntent.Administrative, assessment, false, scriptHash, steps.Count,
-                    AuditOutcome.Blocked, ApplicationErrors.ReadOnlyViolation.Code, Operation));
+                await auditRecorder.RecordBlockedAsync(handle.Context, StatementIntent.Administrative, assessment, scriptHash, steps.Count, Operation);
                 return ApplicationErrors.ReadOnlyViolation;
             }
 

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using MyDataAdministrator.TestSupport;
 
 namespace MyDataAdministrator.Architecture.Tests;
 
@@ -14,7 +15,7 @@ public sealed class ThirdPartyNoticesTests
     [InlineData("src/Hosts/ConnectorHost")]
     public void Every_shipped_package_is_in_the_notices(string project)
     {
-        var root = RepositoryRoot();
+        var root = RepositoryFolder.Find();
         var notices = File.ReadAllText(Path.Combine(root, "THIRD-PARTY-NOTICES.md"));
         using var lockFile = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, project, "packages.lock.json")));
 
@@ -32,17 +33,4 @@ public sealed class ThirdPartyNoticesTests
     // The whole identifier: "Google.Apis" is not covered by "Google.Apis.Auth".
     private static bool IsNamed(string notices, string package) =>
         Regex.IsMatch(notices, $@"(?<![\w.]){Regex.Escape(package)}(?![\w]|\.\w)", RegexOptions.IgnoreCase);
-
-    private static string RepositoryRoot()
-    {
-        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
-        {
-            if (File.Exists(Path.Combine(directory.FullName, "MyDataAdministrator.sln")))
-            {
-                return directory.FullName;
-            }
-        }
-
-        throw new InvalidOperationException("Repository root (MyDataAdministrator.sln) not found.");
-    }
 }

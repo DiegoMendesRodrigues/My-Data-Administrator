@@ -41,13 +41,13 @@ internal sealed class OracleQueryExecutor(OracleProvider provider) : AdoNetQuery
             {
                 // Thrown by the reader before any row was buffered: run it again.
                 result = default!;
-                await RollbackAsync(guard).ConfigureAwait(false);
+                await RollbackGuardAsync(guard).ConfigureAwait(false);
                 await Task.Delay(RetryDelay, cancellationToken).ConfigureAwait(false);
                 continue;
             }
             finally
             {
-                await RollbackAsync(guard).ConfigureAwait(false);
+                await RollbackGuardAsync(guard).ConfigureAwait(false);
             }
 
             if (!IsTableChanged(result.Error) || attempt == MaxAttempts)
@@ -87,13 +87,13 @@ internal sealed class OracleQueryExecutor(OracleProvider provider) : AdoNetQuery
             {
                 // Thrown by the reader before the first row, so nothing reached the sink yet: run it again.
                 result = default!;
-                await RollbackAsync(guard).ConfigureAwait(false);
+                await RollbackGuardAsync(guard).ConfigureAwait(false);
                 await Task.Delay(RetryDelay, cancellationToken).ConfigureAwait(false);
                 continue;
             }
             finally
             {
-                await RollbackAsync(guard).ConfigureAwait(false);
+                await RollbackGuardAsync(guard).ConfigureAwait(false);
             }
 
             if (!IsTableChanged(result.Error) || attempt == MaxAttempts)
@@ -120,17 +120,5 @@ internal sealed class OracleQueryExecutor(OracleProvider provider) : AdoNetQuery
         command.CommandText = "SET TRANSACTION READ ONLY";
         await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
         return guard;
-    }
-
-    private static async Task RollbackAsync(DbTransaction guard)
-    {
-        try
-        {
-            await guard.RollbackAsync(CancellationToken.None).ConfigureAwait(false);
-        }
-        catch (Exception ex) when (ex is DbException or InvalidOperationException)
-        {
-            // The transaction already ended (a statement that committed, or a broken connection).
-        }
     }
 }

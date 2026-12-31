@@ -7,7 +7,11 @@ public static class ReadOnlyCapabilities
 {
     /// <summary>What a connector that only reads does not support: transactions, schema work, edits, export, import and administration.</summary>
     /// <param name="note">Why the connector does not write, with the ADR that decided it.</param>
-    public static IReadOnlyList<CapabilityDescriptor> Unsupported(string note) =>
+    /// <param name="declared">Keys the connector supports and declares by itself, left out here.</param>
+    public static IEnumerable<CapabilityDescriptor> Unsupported(string note, params string[] declared) =>
+        All(note).Where(c => !declared.Contains(c.Key));
+
+    private static CapabilityDescriptor[] All(string note) =>
     [
         new(CapabilityKeys.Transactions, CapabilityState.Unsupported, note),
         new(CapabilityKeys.SchemaRead, CapabilityState.Unsupported, "The connector has no relational structure to read."),

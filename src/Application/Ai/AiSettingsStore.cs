@@ -1,5 +1,6 @@
 using System.Globalization;
 using MyDataAdministrator.Application.Abstractions.Persistence;
+using MyDataAdministrator.Application.Common;
 using MyDataAdministrator.Application.Contracts.Ai;
 using MyDataAdministrator.BuildingBlocks;
 
@@ -17,9 +18,9 @@ internal sealed class AiSettingsStore(IPreferenceRepository preferences)
     public async Task<AiSettingsDto> LoadAsync(CancellationToken cancellationToken)
     {
         var defaults = AiSettingsDto.Default;
-        var enabled = await ReadAsync(EnabledKey, cancellationToken);
-        var mask = await ReadAsync(MaskNamesKey, cancellationToken);
-        var max = await ReadAsync(MaxCharactersKey, cancellationToken);
+        var enabled = await preferences.GetOrNullAsync(EnabledKey, cancellationToken);
+        var mask = await preferences.GetOrNullAsync(MaskNamesKey, cancellationToken);
+        var max = await preferences.GetOrNullAsync(MaxCharactersKey, cancellationToken);
         return new AiSettingsDto(
             bool.TryParse(enabled, out var on) && on,
             bool.TryParse(mask, out var masked) ? masked : defaults.MaskNames,
@@ -43,11 +44,5 @@ internal sealed class AiSettingsStore(IPreferenceRepository preferences)
         return saved.IsFailure
             ? saved
             : await preferences.SetAsync(MaxCharactersKey, settings.MaxContextCharacters.ToString(CultureInfo.InvariantCulture), cancellationToken);
-    }
-
-    private async Task<string?> ReadAsync(string key, CancellationToken cancellationToken)
-    {
-        var read = await preferences.GetAsync(key, cancellationToken);
-        return read.IsSuccess ? read.Value : null;
     }
 }

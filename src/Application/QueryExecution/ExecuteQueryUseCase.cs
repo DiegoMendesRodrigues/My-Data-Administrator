@@ -115,9 +115,7 @@ internal sealed partial class ExecuteQueryUseCase(
             await historyRecorder.RecordAsync(
                 handle.Context.ConnectionId, connectorId, typed, statementCount,
                 QueryOutcome.Blocked, 0, null, ApplicationErrors.ReadOnlyViolation.Code);
-            await auditRecorder.RecordAsync(new AuditEntry(
-                handle.Context, Guid.NewGuid(), intent, assessment, false, sqlHash, statementCount,
-                AuditOutcome.Blocked, ApplicationErrors.ReadOnlyViolation.Code));
+            await auditRecorder.RecordBlockedAsync(handle.Context, intent, assessment, sqlHash, statementCount, "query.execute");
             return ApplicationErrors.ReadOnlyViolation;
         }
 
@@ -371,11 +369,11 @@ internal sealed partial class ExecuteQueryUseCase(
     }
 
     // Whether a schema change of the script finds something pending: what was open before it, or what the script itself wrote.
-    private bool CommitsPendingWork(string connectorId, string sql, SqlSplitResult split, bool pending)
+    private bool CommitsPendingWork(string dialectKey, string sql, SqlSplitResult split, bool pending)
     {
         foreach (var span in split.Statements)
         {
-            var intent = classifier.Classify(connectorId, sql.Substring(span.Start, span.Length));
+            var intent = classifier.Classify(dialectKey, sql.Substring(span.Start, span.Length));
             if (ChangesSchema(intent))
             {
                 if (pending)

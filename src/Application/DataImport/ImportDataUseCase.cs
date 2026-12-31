@@ -65,9 +65,7 @@ internal sealed class ImportDataUseCase(
             StatementIntent.Write, new SqlRiskFacts(StatementRisk.None, ObjectNames.Of(request.ObjectId)), handle.Context.Environment, handle.Context.ReadOnly));
         if (assessment.Decision == RiskDecision.Block || handle.Context.ReadOnly)
         {
-            await auditRecorder.RecordAsync(new AuditEntry(
-                handle.Context, Guid.NewGuid(), StatementIntent.Write, assessment, false, string.Empty, 0,
-                AuditOutcome.Blocked, ApplicationErrors.ReadOnlyViolation.Code, "data.import"));
+            await auditRecorder.RecordBlockedAsync(handle.Context, StatementIntent.Write, assessment, string.Empty, 0, "data.import");
             return ApplicationErrors.ReadOnlyViolation;
         }
 
@@ -159,7 +157,7 @@ internal sealed class ImportDataUseCase(
     internal static string HashOf(ImportRequest request, long fileLength, string fileHash)
     {
         var text = new StringBuilder();
-        void Add(string? value) => text.Append(value is null ? "~" : value.Length.ToString(CultureInfo.InvariantCulture) + ":" + value).Append('|');
+        void Add(string? value) => text.AppendField(value);
         Add(request.ObjectId);
         Add(request.Options.Format.ToString());
         Add(request.Options.HasHeader.ToString());

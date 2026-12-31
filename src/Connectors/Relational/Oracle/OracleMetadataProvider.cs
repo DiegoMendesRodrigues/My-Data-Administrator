@@ -158,16 +158,6 @@ internal sealed class OracleMetadataProvider(OracleProvider provider) : Relation
     protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadFolderAsync(
         DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, DatabaseObjectKind kind, CancellationToken cancellationToken)
     {
-        if (kind == DatabaseObjectKind.Index)
-        {
-            return await LoadIndexesAsync(connection, transaction, container, cancellationToken).ConfigureAwait(false);
-        }
-
-        if (kind == DatabaseObjectKind.Trigger)
-        {
-            return await LoadTriggersAsync(connection, transaction, container, cancellationToken).ConfigureAwait(false);
-        }
-
         var owner = container!.Parts[0];
         var names = await QueryAsync(
             connection, transaction,
@@ -350,16 +340,9 @@ internal sealed class OracleMetadataProvider(OracleProvider provider) : Relation
             return items;
         }
 
-        var indexes = await QueryAsync(connection, transaction, IndexesSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
-        items.AddRange(indexes.Select(n => IndexNode(parent, n, owner)));
-        var constraints = await QueryAsync(connection, transaction, ConstraintsSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
-        items.AddRange(constraints.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Constraint, owner, table, n), n, parent, owner)));
-        MarkForeignKeys(items, await QueryAsync(connection, transaction, ForeignKeysSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false));
-        var triggers = await QueryAsync(connection, transaction, TriggersSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
-        items.AddRange(triggers.Select(n => TriggerNode(parent, n, owner)));
+        items.AddRange(await LoadTablePartsAsync(
+            connection, transaction, parent, owner, new TablePartQueries(IndexesSql, ConstraintsSql, ForeignKeysSql, TriggersSql),
+            r => r.GetString(0), cancellationToken, args).ConfigureAwait(false));
         return items;
     }
-
-    private static int? Number(DbDataReader reader, int ordinal) =>
-        reader.IsDBNull(ordinal) ? null : Convert.ToInt32(reader.GetValue(ordinal), System.Globalization.CultureInfo.InvariantCulture);
 }

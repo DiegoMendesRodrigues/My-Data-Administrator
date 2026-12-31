@@ -26,7 +26,7 @@ public sealed class TransferTableItem(TableRefDto table)
 /// The first step only analyses (rows to copy, column mapping, impact) and asks for confirmation; the second one copies in one
 /// transaction when the target has one, with progress and cancellation.
 /// </summary>
-public sealed partial class TransferViewModel : PageViewModel
+public sealed partial class TransferViewModel : StatusPageViewModel
 {
     private readonly IUseCaseRunner _useCases;
     private readonly WorkspaceHost _workspaces;
@@ -221,20 +221,8 @@ public sealed partial class TransferViewModel : PageViewModel
 
     partial void OnTargetTableChanged(TransferTableItem? value) => ForgetAnalysis();
 
-    /// <summary>Message of the last action.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasStatus))]
-    private string? _status;
-
-    /// <summary>Whether the last message is an error.</summary>
-    [ObservableProperty]
-    private bool _statusIsError;
-
     /// <summary>Whether nothing is running.</summary>
     public bool IsIdle => !IsBusy;
-
-    /// <summary>Whether a message is showing.</summary>
-    public bool HasStatus => !string.IsNullOrEmpty(Status);
 
     /// <summary>Whether the user is being asked to confirm.</summary>
     public bool HasPendingConfirmation => Pending is not null;
@@ -484,15 +472,5 @@ public sealed partial class TransferViewModel : PageViewModel
         }
 
         return lines;
-    }
-
-    private void ShowStatus(string message, bool error)
-    {
-        Status = message;
-        StatusIsError = error;
-        if (error)
-        {
-            UserNotices.Post(true, message);
-        }
     }
 }

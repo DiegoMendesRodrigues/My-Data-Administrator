@@ -185,7 +185,7 @@ internal sealed class AggregateDataUseCase(
         }
 
         var sink = new AggregateSink(aggregators, request.Spec, progress);
-        var command = new DatabaseCommand(request.Sql, new Dictionary<string, object?>(), null, true);
+        var command = DatabaseCommand.Read(request.Sql);
         var streamed = await StreamAsync(handle, command, sink, generated: false, cancellationToken);
         if (streamed is not null)
         {

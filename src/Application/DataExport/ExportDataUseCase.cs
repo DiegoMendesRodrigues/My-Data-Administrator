@@ -130,7 +130,7 @@ internal sealed class ExportDataUseCase(
                 return Error.Validation("export.requires_single_read", "Only one read statement can be exported.");
             }
 
-            command = new DatabaseCommand(sql, new Dictionary<string, object?>(), null, true);
+            command = DatabaseCommand.Read(sql);
         }
 
         command = command with { TimeoutSeconds = limits.MaxCommandTimeoutSeconds };

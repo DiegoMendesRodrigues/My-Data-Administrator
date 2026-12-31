@@ -12,7 +12,6 @@ using MyDataAdministrator.Application.DataTransfer;
 using MyDataAdministrator.Application.QueryExecution;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Capabilities;
-using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.UnitTests.Application.Fakes;
 
 namespace MyDataAdministrator.UnitTests.Application;
@@ -41,8 +40,8 @@ public sealed class CopyDatabaseTests
     public CopyDatabaseTests()
     {
         _security = QueryUseCaseFactory.NewSecurity(_time);
-        _source.Objects = [Column("a", "INTEGER", key: true)];
-        _target.Objects = [Column("a", "INTEGER", key: true)];
+        _source.Objects = [TestColumns.Column("a", "INTEGER", key: true)];
+        _target.Objects = [TestColumns.Column("a", "INTEGER", key: true)];
         var parent = Table("parent");
         var child = Table("child");
         _source.Schema = new("fake", "1", "db", [child, parent], []);
@@ -67,9 +66,6 @@ public sealed class CopyDatabaseTests
         yield return [count];
         await Task.CompletedTask;
     }
-
-    private static DatabaseObject Column(string name, string type, bool key = false) =>
-        new($"column/main/t/{name}", name, DatabaseObjectKind.Column, "table/main/t", null, type, null, key, type, new Dictionary<string, string?>());
 
     private static SchemaTable Table(string name) =>
         new(null, name, [new SchemaColumn("a", "integer", null, null, null, null, false, null, false)], null, [], [], [], []);

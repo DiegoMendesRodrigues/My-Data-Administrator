@@ -1,5 +1,4 @@
 using System.Data.Common;
-using System.Globalization;
 using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Relational;
@@ -83,11 +82,8 @@ internal sealed class FirebirdSchemaReader(FirebirdProvider provider) : AdoNetSc
         var tables = new List<SchemaTable>();
         foreach (var table in names)
         {
-            var tableColumns = columns[table].Select(c =>
-            {
-                var portable = SchemaTypes.Map(c.Type);
-                return new SchemaColumn(c.Column, c.Type, portable.Type, portable.Length, portable.Precision, portable.Scale, c.Nullable, c.Identity ? null : c.Default, c.Identity);
-            }).ToArray();
+            var tableColumns = columns[table]
+                .Select(c => SchemaTypes.Column(c.Column, c.Type, c.Nullable, c.Identity ? null : c.Default, c.Identity)).ToArray();
 
             SchemaKey? primary = null;
             var uniques = new List<SchemaKey>();
@@ -139,7 +135,4 @@ internal sealed class FirebirdSchemaReader(FirebirdProvider provider) : AdoNetSc
     }
 
     private string? Provider(DbDataReader reader, int ordinal) => reader.IsDBNull(ordinal) ? null : provider.ReadValue(reader, ordinal)?.ToString();
-
-    private static int? Number(DbDataReader reader, int ordinal) =>
-        reader.IsDBNull(ordinal) ? null : Convert.ToInt32(reader.GetValue(ordinal), CultureInfo.InvariantCulture);
 }

@@ -30,7 +30,7 @@ public sealed class MySqlAccessControl(bool mariaDb) : IAccessControlProvider
         HostQualifiedNames: true);
 
     /// <inheritdoc />
-    public DatabaseCommand BuildPrincipalsCommand() => Read(mariaDb
+    public DatabaseCommand BuildPrincipalsCommand() => DatabaseCommand.Read(mariaDb
         ? """
           SELECT IF(u.is_role = 'Y', u.User, CONCAT(u.User, '@', u.Host)) AS name,
                  IF(u.is_role = 'Y' OR JSON_VALUE(g.Priv, '$.account_locked') IN ('1', 'true'), 0, 1) AS can_login,
@@ -54,7 +54,7 @@ public sealed class MySqlAccessControl(bool mariaDb) : IAccessControlProvider
           """);
 
     /// <inheritdoc />
-    public DatabaseCommand BuildMembershipsCommand() => Read(mariaDb
+    public DatabaseCommand BuildMembershipsCommand() => DatabaseCommand.Read(mariaDb
         ? """
           SELECT Role AS role_name, IF(Host = '', User, CONCAT(User, '@', Host)) AS member_name,
                  IF(Admin_option = 'Y', 1, 0) AS admin_option
@@ -108,7 +108,7 @@ public sealed class MySqlAccessControl(bool mariaDb) : IAccessControlProvider
     }
 
     /// <inheritdoc />
-    public DatabaseCommand? BuildSettingsCommand() => Read("SELECT @@SESSION.sql_mode");
+    public DatabaseCommand? BuildSettingsCommand() => DatabaseCommand.Read("SELECT @@SESSION.sql_mode");
 
     /// <inheritdoc />
     public Result<IReadOnlyList<AccessStep>> BuildScript(IReadOnlyList<AccessChange> changes, string? settings)
@@ -203,7 +203,7 @@ public sealed class MySqlAccessControl(bool mariaDb) : IAccessControlProvider
         return text.ToString();
     }
 
-    private static string Quote(string name) => "`" + name.Replace("`", "``", StringComparison.Ordinal) + "`";
+    private static string Quote(string name) => SqlIdentifier.Backticked(name);
 
     // In a database grant "_" and "%" are wildcards: escaped, unless the name came from the server already escaped.
     private static string Database(string name)
@@ -234,6 +234,4 @@ public sealed class MySqlAccessControl(bool mariaDb) : IAccessControlProvider
         _ when !AccessScript.IsName(change.Schema) => null,
         _ => $"{Quote(change.Schema!)}.{Quote(change.Object!)}",
     };
-
-    private static DatabaseCommand Read(string text) => new(text, new Dictionary<string, object?>(), null, true);
 }

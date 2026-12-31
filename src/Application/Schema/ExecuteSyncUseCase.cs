@@ -9,7 +9,6 @@ using MyDataAdministrator.Application.Contracts.Queries;
 using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.Application.QueryExecution;
 using MyDataAdministrator.BuildingBlocks;
-using MyDataAdministrator.Domain.Audit;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
 
@@ -63,9 +62,7 @@ internal sealed class ExecuteSyncUseCase(
 
         if (sync.Blocked == PreparedSync.ReadOnly)
         {
-            await auditRecorder.RecordAsync(new AuditEntry(
-                handle.Context, Guid.NewGuid(), StatementIntent.SchemaChange, sync.Assessment, false, sync.Hash, statements.Count,
-                AuditOutcome.Blocked, ApplicationErrors.ReadOnlyViolation.Code, Operation));
+            await auditRecorder.RecordBlockedAsync(handle.Context, StatementIntent.SchemaChange, sync.Assessment, sync.Hash, statements.Count, Operation);
             return ApplicationErrors.ReadOnlyViolation;
         }
 

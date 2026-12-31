@@ -165,7 +165,7 @@ internal sealed class RedisKeyEditor : IKeyValueEditProvider
                 break;
             case KeyChangeKind.Create:
                 transaction.AddCondition(Condition.KeyNotExists(key));
-                queued.Add(Create(transaction, change));
+                queued.Add(CreateAsync(transaction, change));
                 if (change.TtlSeconds is { } initial)
                 {
                     queued.Add(transaction.KeyExpireAsync(key, TimeSpan.FromSeconds(initial)));
@@ -273,7 +273,7 @@ internal sealed class RedisKeyEditor : IKeyValueEditProvider
 
     private static byte[] NewMarker() => Encoding.ASCII.GetBytes("mda-removed-" + Convert.ToHexString(RandomNumberGenerator.GetBytes(16)));
 
-    private static Task Create(ITransaction transaction, KeyChange change) => change.Type switch
+    private static Task CreateAsync(ITransaction transaction, KeyChange change) => change.Type switch
     {
         KeyKind.String => transaction.StringSetAsync(change.Key, change.NewValue),
         KeyKind.Hash => transaction.HashSetAsync(change.Key, change.Field, change.NewValue),

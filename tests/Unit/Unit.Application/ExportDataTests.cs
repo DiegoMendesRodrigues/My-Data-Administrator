@@ -6,7 +6,6 @@ using MyDataAdministrator.Application.DataExport;
 using MyDataAdministrator.Application.QueryExecution;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Capabilities;
-using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.UnitTests.Application.Fakes;
 
 namespace MyDataAdministrator.UnitTests.Application;
@@ -34,9 +33,6 @@ public sealed class ExportDataTests : IDisposable
     private Guid Open(params CapabilityDescriptor[] capabilities) =>
         _sessions.Add(_connector, false, capabilities.Length == 0 ? [Export] : capabilities).Session.Descriptor.SessionId.Value;
 
-    private static DatabaseObject Column(string name, string type, bool key = false) =>
-        new($"column/main/t/{name}", name, DatabaseObjectKind.Column, "table/main/t", null, type, null, key, type, new Dictionary<string, string?>());
-
     private ExportRequest TableRequest(Guid session, bool overwrite = false, long? maxRows = null, ExportFormat format = ExportFormat.Csv) =>
         new(session, "table/main/t", null, [], [], null, format, new ExportOptions(), FilePath, overwrite, maxRows);
 
@@ -48,7 +44,7 @@ public sealed class ExportDataTests : IDisposable
     [Fact]
     public async Task Table_StreamsEveryRow_ToTheFile_AndReports()
     {
-        _connector.Objects = [Column("a", "int", key: true), Column("b", "text")];
+        _connector.Objects = [TestColumns.Column("a", "int", key: true), TestColumns.Column("b", "text")];
         var session = Open();
 
         var result = await UseCase().ExecuteAsync(TableRequest(session), null, Ct);
@@ -65,7 +61,7 @@ public sealed class ExportDataTests : IDisposable
     [Fact]
     public async Task RowLimit_StopsTheStream_AndMarksTheReportTruncated()
     {
-        _connector.Objects = [Column("a", "int", key: true)];
+        _connector.Objects = [TestColumns.Column("a", "int", key: true)];
         var session = Open();
 
         var result = await UseCase().ExecuteAsync(TableRequest(session, maxRows: 2), null, Ct);
@@ -77,7 +73,7 @@ public sealed class ExportDataTests : IDisposable
     [Fact]
     public async Task FormatCapacity_StopsTheStream_AndAddsAWarning()
     {
-        _connector.Objects = [Column("a", "int", key: true)];
+        _connector.Objects = [TestColumns.Column("a", "int", key: true)];
         _writers.Capacity = 2;
         var session = Open();
 
@@ -91,7 +87,7 @@ public sealed class ExportDataTests : IDisposable
     [Fact]
     public async Task ExistingFile_IsKept_UnlessOverwriteWasConfirmed()
     {
-        _connector.Objects = [Column("a", "int", key: true)];
+        _connector.Objects = [TestColumns.Column("a", "int", key: true)];
         await File.WriteAllTextAsync(FilePath, "old", Ct);
         var session = Open();
 
@@ -107,7 +103,7 @@ public sealed class ExportDataTests : IDisposable
     [Fact]
     public async Task Failure_MidStream_RemovesTheTemporaryFile_AndKeepsTheOldOne()
     {
-        _connector.Objects = [Column("a", "int", key: true)];
+        _connector.Objects = [TestColumns.Column("a", "int", key: true)];
         _connector.StreamFailure = new Error("provider.boom", "boom", ErrorCategory.Provider);
         await File.WriteAllTextAsync(FilePath, "old", Ct);
         var session = Open();
@@ -122,7 +118,7 @@ public sealed class ExportDataTests : IDisposable
     [Fact]
     public async Task Cancellation_ReturnsCancelled_AndLeavesNoFile()
     {
-        _connector.Objects = [Column("a", "int", key: true)];
+        _connector.Objects = [TestColumns.Column("a", "int", key: true)];
         var session = Open();
         using var cts = new CancellationTokenSource();
         await cts.CancelAsync();
@@ -168,7 +164,7 @@ public sealed class ExportDataTests : IDisposable
     [Fact]
     public async Task GeneratedCommand_ThatIsNotARead_IsNotRun()
     {
-        _connector.Objects = [Column("a", "int", key: true)];
+        _connector.Objects = [TestColumns.Column("a", "int", key: true)];
         _classifier.Intent = StatementIntent.Write;
         var session = Open();
 
@@ -181,7 +177,7 @@ public sealed class ExportDataTests : IDisposable
     [Fact]
     public async Task InsertFormat_NeedsATarget_ForAQuery_AndQuotesItForATable()
     {
-        _connector.Objects = [Column("a", "int", key: true)];
+        _connector.Objects = [TestColumns.Column("a", "int", key: true)];
         var session = Open();
 
         var missing = await UseCase().ExecuteAsync(QueryRequest(session, "select 1") with { Format = ExportFormat.Insert }, null, Ct);
@@ -222,7 +218,7 @@ public sealed class ExportDataTests : IDisposable
     [InlineData("disk")]
     public async Task WhatStopsTheExportInTheMiddle_KeepsTheOldFile_AndLeavesNoTemporaryOne(string reason)
     {
-        _connector.Objects = [Column("a", "int", key: true)];
+        _connector.Objects = [TestColumns.Column("a", "int", key: true)];
         await File.WriteAllTextAsync(FilePath, "old", Ct);
         var lifetime = _sessions.Lifetime = new FakeLifetime();
         var session = Open();

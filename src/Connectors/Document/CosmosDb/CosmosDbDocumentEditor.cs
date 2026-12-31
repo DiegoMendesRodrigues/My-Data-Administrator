@@ -292,17 +292,8 @@ internal sealed class CosmosDbDocumentEditor : IDocumentEditProvider
             return invalid;
         }
 
-        var changes = new List<DocumentFieldChange>();
-        var names = (original?.Select(p => p.Key) ?? []).Union(edited?.Select(p => p.Key) ?? [], StringComparer.Ordinal);
-        foreach (var name in names.Where(n => !SystemProperties.Contains(n)))
-        {
-            var before = original is not null && original.TryGetPropertyValue(name, out var b) ? b?.ToJsonString() ?? "null" : null;
-            var after = edited is not null && edited.TryGetPropertyValue(name, out var a) ? a?.ToJsonString() ?? "null" : null;
-            if (before != after)
-            {
-                changes.Add(new DocumentFieldChange(name, before, after));
-            }
-        }
+        var changes = JsonText.Changes(original, edited);
+        changes.RemoveAll(c => SystemProperties.Contains(c.Field));
 
         return change.Kind == DocumentChangeKind.Update && changes.Count == 0
             ? Error.Validation("cosmosdb.no_changes", "Nothing changed.")

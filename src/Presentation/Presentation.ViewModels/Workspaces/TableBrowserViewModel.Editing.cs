@@ -438,7 +438,7 @@ public sealed partial class TableBrowserViewModel
             return 0;
         }
 
-        var first = SelectedGrid.SelectedRow is { } selected ? SelectedGrid.Rows.ToList().IndexOf(selected) : -1;
+        var first = SelectedGrid.SelectedRow is { } selected ? SelectedGrid.Rows.IndexOf(selected) : -1;
         if (first < 0)
         {
             return RefusePaste(Strings.EditPasteNeedsRow);

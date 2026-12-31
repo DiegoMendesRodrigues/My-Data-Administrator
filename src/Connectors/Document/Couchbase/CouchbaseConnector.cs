@@ -102,8 +102,8 @@ public sealed class CouchbaseConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.DocumentEdit, CapabilityState.Partial, "One document at a time by key, confirmed, refused when its CAS changed."),
                 new(CapabilityKeys.ContainerAdmin, CapabilityState.Partial, "Buckets, scopes and collections; a bucket is created with its memory quota only and needs a cluster administrator."),
                 new(CapabilityKeys.IndexAdmin, CapabilityState.Partial, "SQL++ indexes on fields and the primary index."),
-                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote).Where(c =>
-                    c.Key is not (CapabilityKeys.DocumentEdit or CapabilityKeys.ContainerAdmin or CapabilityKeys.IndexAdmin)),
+                .. ReadOnlyCapabilities.Unsupported(
+                    ReadOnlyNote, CapabilityKeys.DocumentEdit, CapabilityKeys.ContainerAdmin, CapabilityKeys.IndexAdmin),
             ]);
     }
 }

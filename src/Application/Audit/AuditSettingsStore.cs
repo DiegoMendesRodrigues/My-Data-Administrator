@@ -1,5 +1,6 @@
 using System.Globalization;
 using MyDataAdministrator.Application.Abstractions.Persistence;
+using MyDataAdministrator.Application.Common;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Audit;
 
@@ -16,9 +17,9 @@ internal sealed class AuditSettingsStore(IPreferenceRepository preferences)
     public async Task<AuditSettings> LoadAsync(CancellationToken cancellationToken)
     {
         var defaults = AuditSettings.Default;
-        var enabled = await ReadAsync(EnabledKey, cancellationToken);
-        var days = await ReadAsync(RetentionDaysKey, cancellationToken);
-        var max = await ReadAsync(MaxEntriesKey, cancellationToken);
+        var enabled = await preferences.GetOrNullAsync(EnabledKey, cancellationToken);
+        var days = await preferences.GetOrNullAsync(RetentionDaysKey, cancellationToken);
+        var max = await preferences.GetOrNullAsync(MaxEntriesKey, cancellationToken);
 
         var settings = new AuditSettings(
             bool.TryParse(enabled, out var on) ? on : defaults.Enabled,
@@ -44,11 +45,5 @@ internal sealed class AuditSettingsStore(IPreferenceRepository preferences)
         }
 
         return await preferences.SetAsync(MaxEntriesKey, settings.MaxEntries.ToString(CultureInfo.InvariantCulture), cancellationToken);
-    }
-
-    private async Task<string?> ReadAsync(string key, CancellationToken cancellationToken)
-    {
-        var read = await preferences.GetAsync(key, cancellationToken);
-        return read.IsSuccess ? read.Value : null;
     }
 }

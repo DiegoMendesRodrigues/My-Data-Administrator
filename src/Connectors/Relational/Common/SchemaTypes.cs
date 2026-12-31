@@ -1,5 +1,6 @@
 using System.Globalization;
 using MyDataAdministrator.Application.Contracts.Admin;
+using MyDataAdministrator.Application.Contracts.Schema;
 
 namespace MyDataAdministrator.Connectors.Relational;
 
@@ -17,6 +18,19 @@ public readonly record struct PortableTypeInfo(AdminColumnType? Type, int? Lengt
 public static class SchemaTypes
 {
     private static string LeadingDigits(string text) => new(text.TakeWhile(char.IsAsciiDigit).ToArray());
+
+    /// <summary>The column of a snapshot, with the portable type its native one maps to.</summary>
+    /// <param name="name">Name.</param>
+    /// <param name="nativeType">Type as the server writes it.</param>
+    /// <param name="nullable">Whether it accepts null.</param>
+    /// <param name="defaultExpression">Default, or null.</param>
+    /// <param name="identity">Whether the server generates the value.</param>
+    public static SchemaColumn Column(string name, string nativeType, bool nullable, string? defaultExpression, bool identity)
+    {
+        var portable = Map(nativeType);
+        return new SchemaColumn(
+            name, nativeType, portable.Type, portable.Length, portable.Precision, portable.Scale, nullable, defaultExpression, identity);
+    }
 
     /// <summary>Reads a type such as <c>character varying(50)</c>, <c>numeric(10,2)</c> or <c>timestamp(6) with time zone</c>.</summary>
     public static PortableTypeInfo Map(string? nativeType)

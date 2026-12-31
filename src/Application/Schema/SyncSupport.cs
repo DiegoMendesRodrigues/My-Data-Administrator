@@ -94,7 +94,7 @@ internal static class SyncSupport
     /// Types, defaults and checks of a model of the same dialect go into a script as they are, and the model may come from a
     /// file: each step has to stay one complete statement, and a change.
     /// </summary>
-    public static Error? Check(string connectorId, string dialect, string text, IStatementClassifier classifier, IStatementSplitter splitter)
+    public static Error? Check(string dialectKey, string dialect, string text, IStatementClassifier classifier, IStatementSplitter splitter)
     {
         var split = splitter.Split(dialect, text);
         if (!split.IsComplete || split.Statements.Count != 1)
@@ -102,7 +102,7 @@ internal static class SyncSupport
             return Error.Validation("sync.script_inconsistent", "A step of the generated script is not one complete statement; it was not run.");
         }
 
-        return classifier.Classify(connectorId, text) == StatementIntent.Read
+        return classifier.Classify(dialectKey, text) == StatementIntent.Read
             ? Error.Validation("sync.script_inconsistent", "The generated script is not a change; it was not run.")
             : null;
     }
@@ -123,19 +123,19 @@ internal static class SyncSupport
             .Select(n => new SchemaDifference(SchemaDifferenceClass.Incompatibility, n.Code, n.Target, n.Message, Destructive: false)));
         var plan = new SchemaPlan(differences, script);
 
-        var connectorId = handle.Context.ConnectorId.Value;
-        var dialect = dialects.Resolve(connectorId).Id;
+        var dialectKey = handle.Context.DialectKey;
+        var dialect = dialects.Resolve(dialectKey).Id;
         foreach (var statement in plan.Script.Statements)
         {
-            if (Check(connectorId, dialect, statement.Text, classifier, splitter) is { } refused)
+            if (Check(dialectKey, dialect, statement.Text, classifier, splitter) is { } refused)
             {
                 return refused;
             }
         }
 
         var destructive = plan.Script.Statements.Any(s => s.Destructive)
-            || plan.Script.Statements.Any(s => analyzer.Analyze(connectorId, s.Text).Risk == StatementRisk.Destructive);
-        var target = handle.Context.DatabaseOrCatalog ?? connectorId;
+            || plan.Script.Statements.Any(s => analyzer.Analyze(dialectKey, s.Text).Risk == StatementRisk.Destructive);
+        var target = handle.Context.DatabaseOrCatalog ?? handle.Context.ConnectorId.Value;
         var assessment = evaluator.Evaluate(new RiskRequest(
             StatementIntent.SchemaChange,
             new SqlRiskFacts(destructive ? StatementRisk.Destructive : StatementRisk.None, target),

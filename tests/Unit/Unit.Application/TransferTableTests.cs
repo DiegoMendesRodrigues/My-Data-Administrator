@@ -40,8 +40,8 @@ public sealed class TransferTableTests
     public TransferTableTests()
     {
         _security = QueryUseCaseFactory.NewSecurity(_time);
-        _source.Objects = [Column("a", "INTEGER", key: true), Column("b", "VARCHAR(20)")];
-        _target.Objects = [Column("A", "INTEGER", key: true), Column("B", "VARCHAR(20)"), Column("c", "VARCHAR(20)")];
+        _source.Objects = [TestColumns.Column("a", "INTEGER", key: true), TestColumns.Column("b", "VARCHAR(20)")];
+        _target.Objects = [TestColumns.Column("A", "INTEGER", key: true), TestColumns.Column("B", "VARCHAR(20)"), TestColumns.Column("c", "VARCHAR(20)")];
         _source.OnExecute = (_, _) => Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult(
             [new QueryResultSet([new ColumnDefinition("n", "bigint", typeof(long), false)], Rows([_count]))], null, TimeSpan.Zero, null)));
         _target.OnExecute = (command, _) => Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], command.Text.Split(';').Length, TimeSpan.Zero, null)));
@@ -57,9 +57,6 @@ public sealed class TransferTableTests
         yield return first;
         await Task.CompletedTask;
     }
-
-    private static DatabaseObject Column(string name, string type, bool key = false) =>
-        new($"column/main/t/{name}", name, DatabaseObjectKind.Column, "table/main/t", null, type, null, key, type, new Dictionary<string, string?>());
 
     private TransferTableUseCase UseCase() => new(
         _sessions, SqlEngine.Classifier, _security.GetRequiredService<IRiskEvaluator>(), _security.GetRequiredService<IConfirmationTokens>(),
@@ -502,7 +499,7 @@ public sealed class TransferTableTests
     public async Task ATargetWithRowsAndNoKey_AsksForAnotherChoice()
     {
         var (request, _) = OpenFilled();
-        _target.Objects = [Column("A", "INTEGER"), Column("B", "VARCHAR(20)")];
+        _target.Objects = [TestColumns.Column("A", "INTEGER"), TestColumns.Column("B", "VARCHAR(20)")];
 
         var refused = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
 
@@ -582,7 +579,7 @@ public sealed class TransferTableTests
     [Fact]
     public async Task AValueTheDriverCouldNotRead_IsNotCopiedAsText()
     {
-        _source.Objects = [Column("a", "INTEGER", key: true), Column("b", "ltree")];
+        _source.Objects = [TestColumns.Column("a", "INTEGER", key: true), TestColumns.Column("b", "ltree")];
         _source.StreamRows = [[1, "<public.ltree>"]];
         var (request, target) = Open();
 
@@ -599,7 +596,7 @@ public sealed class TransferTableTests
     [InlineData("xml", "<a/>")]
     public async Task TextThatOnlyLooksLikeIt_IsCopied(string type, string value)
     {
-        _source.Objects = [Column("a", "INTEGER", key: true), Column("b", type)];
+        _source.Objects = [TestColumns.Column("a", "INTEGER", key: true), TestColumns.Column("b", type)];
         _source.StreamRows = [[1, value]];
         var (request, _) = Open();
 
@@ -609,8 +606,8 @@ public sealed class TransferTableTests
     [Fact]
     public async Task AZeroDate_IsWrittenAsNull_AndTheReportSaysHowMany()
     {
-        _source.Objects = [Column("a", "INTEGER", key: true), Column("b", "DATETIME")];
-        _target.Objects = [Column("A", "INTEGER", key: true), Column("B", "TIMESTAMP")];
+        _source.Objects = [TestColumns.Column("a", "INTEGER", key: true), TestColumns.Column("b", "DATETIME")];
+        _target.Objects = [TestColumns.Column("A", "INTEGER", key: true), TestColumns.Column("B", "TIMESTAMP")];
         _source.StreamRows = [[1, "0000-00-00 00:00:00"], [2, new DateTime(2026, 1, 1)]];
         var (request, _) = Open();
 

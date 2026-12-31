@@ -160,12 +160,12 @@ internal sealed class ExternalToolRunner(string temporaryDirectory, string? tool
         {
             if (secretPath is not null)
             {
-                TryDelete(secretPath);
+                AtomicFile.TryDelete(secretPath);
             }
 
             if (certificatesPath is not null)
             {
-                TryDelete(certificatesPath);
+                AtomicFile.TryDelete(certificatesPath);
             }
         }
     }
@@ -243,23 +243,11 @@ internal sealed class ExternalToolRunner(string temporaryDirectory, string? tool
         catch
         {
             // The caller only removes a file it knows about.
-            TryDelete(path);
+            AtomicFile.TryDelete(path);
             throw;
         }
 
         return path;
-    }
-
-    private static void TryDelete(string path)
-    {
-        try
-        {
-            File.Delete(path);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // Nothing else to do; the folder is private to the user.
-        }
     }
 }
 

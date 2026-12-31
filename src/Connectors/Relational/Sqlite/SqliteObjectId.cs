@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using MyDataAdministrator.Connectors.Relational;
 using MyDataAdministrator.Domain.Databases;
 
 namespace MyDataAdministrator.Connectors.Sqlite;
@@ -52,7 +53,7 @@ internal sealed record SqliteObjectId(DatabaseObjectKind Kind, string Schema, st
     }
 
     /// <summary>Quotes an identifier for SQL text (schema names cannot be parameters).</summary>
-    public static string Quote(string identifier) => "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
+    public static string Quote(string identifier) => SqlIdentifier.DoubleQuoted(identifier);
 
     public static string KindName(DatabaseObjectKind kind) => kind switch
     {

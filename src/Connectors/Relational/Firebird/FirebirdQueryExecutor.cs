@@ -33,7 +33,7 @@ internal sealed class FirebirdQueryExecutor(FirebirdProvider provider) : AdoNetQ
         }
         finally
         {
-            await RollbackAsync(guard).ConfigureAwait(false);
+            await RollbackGuardAsync(guard).ConfigureAwait(false);
         }
     }
 
@@ -58,7 +58,7 @@ internal sealed class FirebirdQueryExecutor(FirebirdProvider provider) : AdoNetQ
         }
         finally
         {
-            await RollbackAsync(guard).ConfigureAwait(false);
+            await RollbackGuardAsync(guard).ConfigureAwait(false);
         }
     }
 
@@ -70,17 +70,5 @@ internal sealed class FirebirdQueryExecutor(FirebirdProvider provider) : AdoNetQ
             TransactionBehavior = FbTransactionBehavior.Read | FbTransactionBehavior.ReadCommitted | FbTransactionBehavior.RecVersion | FbTransactionBehavior.NoWait,
         };
         return await fb.BeginTransactionAsync(options, cancellationToken).ConfigureAwait(false);
-    }
-
-    private static async Task RollbackAsync(DbTransaction guard)
-    {
-        try
-        {
-            await guard.RollbackAsync(CancellationToken.None).ConfigureAwait(false);
-        }
-        catch (Exception ex) when (ex is DbException or InvalidOperationException)
-        {
-            // The transaction already ended (a broken connection).
-        }
     }
 }

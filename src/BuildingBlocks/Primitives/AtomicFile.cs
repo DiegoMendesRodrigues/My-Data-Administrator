@@ -21,15 +21,18 @@ public sealed class AtomicFile(string path) : IDisposable
     public void Commit(bool overwrite = true) => File.Move(TemporaryPath, path, overwrite);
 
     /// <inheritdoc />
-    public void Dispose()
+    public void Dispose() => TryDelete(TemporaryPath);
+
+    /// <summary>Removes a file that is no longer needed; one that cannot be removed stays, and a ".tmp" is visible as such.</summary>
+    public static void TryDelete(string path)
     {
         try
         {
-            File.Delete(TemporaryPath);
+            File.Delete(path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // A leftover ".tmp" file is visible as such.
+            // What the caller was doing matters more than a leftover.
         }
     }
 }

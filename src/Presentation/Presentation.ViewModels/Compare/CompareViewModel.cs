@@ -24,7 +24,7 @@ public sealed partial class CompareViewModel(
     WorkspaceHost workspaces,
     ISchemaModelSerializer serializer,
     IModelFileService files,
-    Files.IScriptFileService? reports = null) : PageViewModel
+    Files.IScriptFileService? reports = null) : StatusPageViewModel
 {
     private DataCompareViewModel? _data;
 
@@ -274,15 +274,6 @@ public sealed partial class CompareViewModel(
         return await OpenSidesAsync(sides, renew: AllOpen(sides)) is { } failed ? failed : await read();
     }
 
-    /// <summary>Message of the last action.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasStatus))]
-    private string? _status;
-
-    /// <summary>Whether the last message is an error.</summary>
-    [ObservableProperty]
-    private bool _statusIsError;
-
     /// <summary>Differences, incompatibilities and what cannot be verified, each as a group.</summary>
     public ObservableCollection<CompareGroupViewModel> Groups { get; } = [];
 
@@ -336,9 +327,6 @@ public sealed partial class CompareViewModel(
 
     /// <summary>Title of the history.</summary>
     public string HistoryText => Strings.CompareHistory;
-
-    /// <summary>Whether a message is showing.</summary>
-    public bool HasStatus => !string.IsNullOrEmpty(Status);
 
     /// <summary>Whether a script is showing.</summary>
     public bool HasScript => ScriptText.Length > 0;
@@ -845,16 +833,6 @@ public sealed partial class CompareViewModel(
         if (written.IsSuccess)
         {
             UserNotices.Post(false, Status);
-        }
-    }
-
-    private void ShowStatus(string message, bool error)
-    {
-        Status = message;
-        StatusIsError = error;
-        if (error)
-        {
-            UserNotices.Post(true, message);
         }
     }
 }

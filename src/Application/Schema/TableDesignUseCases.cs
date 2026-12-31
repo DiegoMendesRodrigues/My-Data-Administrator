@@ -9,7 +9,6 @@ using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.Application.Contracts.TableDesign;
 using MyDataAdministrator.Application.QueryExecution;
 using MyDataAdministrator.BuildingBlocks;
-using MyDataAdministrator.Domain.Audit;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
@@ -81,9 +80,7 @@ internal sealed class TableDesignUseCases(
         var statements = sync.Plan.Script.Statements;
         if (sync.Blocked == PreparedSync.ReadOnly)
         {
-            await auditRecorder.RecordAsync(new AuditEntry(
-                handle!.Context, Guid.NewGuid(), StatementIntent.SchemaChange, sync.Assessment, false, sync.Hash, statements.Count,
-                AuditOutcome.Blocked, ApplicationErrors.ReadOnlyViolation.Code, OperationOf(request)));
+            await auditRecorder.RecordBlockedAsync(handle!.Context, StatementIntent.SchemaChange, sync.Assessment, sync.Hash, statements.Count, OperationOf(request));
             return ApplicationErrors.ReadOnlyViolation;
         }
 

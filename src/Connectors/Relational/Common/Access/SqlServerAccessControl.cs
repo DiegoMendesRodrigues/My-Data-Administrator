@@ -31,7 +31,7 @@ public sealed class SqlServerAccessControl(bool contained = false) : IAccessCont
         AdminOption: false);
 
     /// <inheritdoc />
-    public DatabaseCommand BuildPrincipalsCommand() => contained ? ContainedPrincipals : Read("""
+    public DatabaseCommand BuildPrincipalsCommand() => contained ? ContainedPrincipals : DatabaseCommand.Read("""
         SELECT p.name COLLATE DATABASE_DEFAULT AS name,
                CASE WHEN p.type = 'R' OR p.is_disabled = 1 THEN 0 ELSE 1 END AS can_login,
                ISNULL(IS_SRVROLEMEMBER('sysadmin', p.name), 0) AS superuser, 0 AS create_db, 0 AS create_role, 0 AS [replication],
@@ -53,13 +53,13 @@ public sealed class SqlServerAccessControl(bool contained = false) : IAccessCont
         """);
 
     /// <inheritdoc />
-    public DatabaseCommand BuildMembershipsCommand() => contained ? Read("""
+    public DatabaseCommand BuildMembershipsCommand() => contained ? DatabaseCommand.Read("""
         SELECT r.name AS role_name, m.name AS member_name, 0 AS admin_option, 'database_role' AS scope
         FROM sys.database_role_members x
         JOIN sys.database_principals r ON r.principal_id = x.role_principal_id
         JOIN sys.database_principals m ON m.principal_id = x.member_principal_id
         ORDER BY 1, 2
-        """) : Read("""
+        """) : DatabaseCommand.Read("""
         SELECT r.name COLLATE DATABASE_DEFAULT AS role_name, m.name COLLATE DATABASE_DEFAULT AS member_name,
                0 AS admin_option, 'server_role' AS scope
         FROM sys.server_role_members x
@@ -212,7 +212,7 @@ public sealed class SqlServerAccessControl(bool contained = false) : IAccessCont
         return steps;
     }
 
-    private static DatabaseCommand ContainedPrincipals => Read("""
+    private static DatabaseCommand ContainedPrincipals => DatabaseCommand.Read("""
         SELECT d.name AS name, CASE WHEN d.type = 'R' THEN 0 ELSE 1 END AS can_login, ISNULL(IS_ROLEMEMBER('db_owner', d.name), 0) AS superuser,
                0 AS create_db, 0 AS create_role, 0 AS [replication], 1 AS inherit, NULL AS connection_limit, NULL AS valid_until,
                CASE WHEN d.name = USER_NAME() THEN 1 ELSE 0 END AS is_current,
@@ -223,7 +223,7 @@ public sealed class SqlServerAccessControl(bool contained = false) : IAccessCont
         ORDER BY d.name
         """);
 
-    private static string Quote(string name) => "[" + name.Replace("]", "]]", StringComparison.Ordinal) + "]";
+    private static string Quote(string name) => SqlIdentifier.Bracketed(name);
 
     private static string Literal(string text) => "N'" + text.Replace("'", "''", StringComparison.Ordinal) + "'";
 
@@ -236,6 +236,4 @@ public sealed class SqlServerAccessControl(bool contained = false) : IAccessCont
         _ when !AccessScript.IsName(change.Schema) => null,
         _ => $" ON OBJECT::{Quote(change.Schema!)}.{Quote(change.Object!)}",
     };
-
-    private static DatabaseCommand Read(string text) => new(text, new Dictionary<string, object?>(), null, true);
 }

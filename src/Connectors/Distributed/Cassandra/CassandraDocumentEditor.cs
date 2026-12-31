@@ -210,17 +210,7 @@ internal sealed class CassandraDocumentEditor : IDocumentEditProvider
             return invalid;
         }
 
-        var names = (original?.Select(p => p.Key) ?? []).Union(edited?.Select(p => p.Key) ?? [], StringComparer.Ordinal);
-        var changes = new List<DocumentFieldChange>();
-        foreach (var name in names)
-        {
-            var before = original is not null && original.TryGetPropertyValue(name, out var b) ? b?.ToJsonString() ?? "null" : null;
-            var after = edited is not null && edited.TryGetPropertyValue(name, out var a) ? a?.ToJsonString() ?? "null" : null;
-            if (before != after)
-            {
-                changes.Add(new DocumentFieldChange(name, before, after));
-            }
-        }
+        var changes = JsonText.Changes(original, edited);
 
         return change.Kind == DocumentChangeKind.Update && changes.Count == 0
             ? Error.Validation("cassandra.no_changes", "Nothing changed.")

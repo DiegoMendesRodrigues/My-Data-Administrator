@@ -1,6 +1,7 @@
 using System.Text.Json;
 using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Common;
 using MyDataAdministrator.Application.Contracts.Appearance;
 using MyDataAdministrator.BuildingBlocks;
 
@@ -21,13 +22,13 @@ internal sealed class AppearanceUseCases(IPreferenceRepository preferences) : IA
     public async Task<Result<AppearanceSettingsDto>> GetAsync(CancellationToken cancellationToken)
     {
         var defaults = AppearanceSettingsDto.Default;
-        var theme = await ReadAsync(ThemeKey, cancellationToken).ConfigureAwait(false);
+        var theme = await preferences.GetOrNullAsync(ThemeKey, cancellationToken).ConfigureAwait(false);
         var settings = new AppearanceSettingsDto(
             theme ?? defaults.Theme,
             await ReadFlagAsync(NavigatorKey, defaults.ShowNavigator, cancellationToken).ConfigureAwait(false),
             await ReadFlagAsync(ToolbarKey, defaults.ShowToolbar, cancellationToken).ConfigureAwait(false),
             await ReadFlagAsync(StatusBarKey, defaults.ShowStatusBar, cancellationToken).ConfigureAwait(false),
-            await ReadAsync(LanguageKey, cancellationToken).ConfigureAwait(false) ?? defaults.Language);
+            await preferences.GetOrNullAsync(LanguageKey, cancellationToken).ConfigureAwait(false) ?? defaults.Language);
         return settings.IsValid ? settings : defaults;
     }
 
@@ -60,7 +61,7 @@ internal sealed class AppearanceUseCases(IPreferenceRepository preferences) : IA
 
     public async Task<Result<IReadOnlyList<Guid>>> GetHiddenConnectionsAsync(CancellationToken cancellationToken)
     {
-        var text = await ReadAsync(HiddenConnectionsKey, cancellationToken).ConfigureAwait(false) ?? string.Empty;
+        var text = await preferences.GetOrNullAsync(HiddenConnectionsKey, cancellationToken).ConfigureAwait(false) ?? string.Empty;
         return text.Split(',', StringSplitOptions.RemoveEmptyEntries)
             .Select(part => Guid.TryParse(part, out var id) ? id : Guid.Empty)
             .Where(id => id != Guid.Empty)
@@ -87,7 +88,7 @@ internal sealed class AppearanceUseCases(IPreferenceRepository preferences) : IA
 
     private async Task<Result<IReadOnlyList<string>>> ReadNamesAsync(string key, CancellationToken cancellationToken)
     {
-        var text = await ReadAsync(key, cancellationToken).ConfigureAwait(false);
+        var text = await preferences.GetOrNullAsync(key, cancellationToken).ConfigureAwait(false);
         try
         {
             var stored = text is null ? null : JsonSerializer.Deserialize<string?[]>(text);
@@ -105,12 +106,6 @@ internal sealed class AppearanceUseCases(IPreferenceRepository preferences) : IA
         return preferences.SetAsync(key, JsonSerializer.Serialize(names), cancellationToken);
     }
 
-    private async Task<string?> ReadAsync(string key, CancellationToken cancellationToken)
-    {
-        var read = await preferences.GetAsync(key, cancellationToken).ConfigureAwait(false);
-        return read.IsSuccess ? read.Value : null;
-    }
-
     private async Task<bool> ReadFlagAsync(string key, bool fallback, CancellationToken cancellationToken) =>
-        bool.TryParse(await ReadAsync(key, cancellationToken).ConfigureAwait(false), out var value) ? value : fallback;
+        bool.TryParse(await preferences.GetOrNullAsync(key, cancellationToken).ConfigureAwait(false), out var value) ? value : fallback;
 }

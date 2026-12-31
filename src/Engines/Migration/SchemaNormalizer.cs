@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
+using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.Application.Contracts.Schema;
 
@@ -183,14 +184,14 @@ internal static partial class SchemaNormalizer
             return null;
         }
 
-        text = StripParentheses(text);
+        text = SqlParentheses.StripOuter(text);
         text = Cast().Replace(text, string.Empty);
         if (text.Length > 1 && (text[0] == 'N' || text[0] == 'n') && text[1] == '\'')
         {
             text = text[1..];
         }
 
-        return StripParentheses(LowerOutsideQuotes(Spaces().Replace(text, " ")));
+        return SqlParentheses.StripOuter(LowerOutsideQuotes(Spaces().Replace(text, " ")));
     }
 
     /// <summary>An expression of a check without spaces, redundant parentheses or case (outside quotes).</summary>
@@ -200,39 +201,6 @@ internal static partial class SchemaNormalizer
         string.IsNullOrWhiteSpace(action) || action.Trim().Equals("RESTRICT", StringComparison.OrdinalIgnoreCase)
             ? "NO ACTION"
             : action.Trim().ToUpperInvariant();
-
-    private static string StripParentheses(string text)
-    {
-        while (text.Length > 1 && text[0] == '(' && text[^1] == ')' && Balanced(text[1..^1]))
-        {
-            text = text[1..^1].Trim();
-        }
-
-        return text;
-    }
-
-    private static bool Balanced(string text)
-    {
-        var depth = 0;
-        var quoted = false;
-        foreach (var ch in text)
-        {
-            if (ch == '\'')
-            {
-                quoted = !quoted;
-            }
-            else if (!quoted && ch == '(')
-            {
-                depth++;
-            }
-            else if (!quoted && ch == ')' && --depth < 0)
-            {
-                return false;
-            }
-        }
-
-        return depth == 0 && !quoted;
-    }
 
     private static string LowerOutsideQuotes(string text)
     {

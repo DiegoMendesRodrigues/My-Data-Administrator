@@ -6,4 +6,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Presentation\Presentation.ViewModels\Presentation.ViewModels.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/RepositoryFolder.cs" Link="Shared/RepositoryFolder.cs" />
+  </ItemGroup>
 </Project>

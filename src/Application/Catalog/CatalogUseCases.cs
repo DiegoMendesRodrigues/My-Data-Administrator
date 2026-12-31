@@ -98,9 +98,7 @@ internal sealed class CatalogUseCases(
 
         if (assessment.Decision == RiskDecision.Block || handle.Context.ReadOnly)
         {
-            await auditRecorder.RecordAsync(new AuditEntry(
-                handle.Context, Guid.NewGuid(), StatementIntent.Administrative, assessment, false, hash, 1,
-                AuditOutcome.Blocked, ApplicationErrors.ReadOnlyViolation.Code, operation));
+            await auditRecorder.RecordBlockedAsync(handle.Context, StatementIntent.Administrative, assessment, hash, 1, operation);
             return ApplicationErrors.ReadOnlyViolation;
         }
 

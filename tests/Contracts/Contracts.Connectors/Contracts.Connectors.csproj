@@ -29,4 +29,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)../../Shared/AccessRoundTrip.cs" Link="Shared/AccessRoundTrip.cs" />
   </ItemGroup>
   <Import Project="..\..\Shared\ConnectorHost.targets" />
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/RepositoryFolder.cs" Link="Shared/RepositoryFolder.cs" />
+  </ItemGroup>
 </Project>

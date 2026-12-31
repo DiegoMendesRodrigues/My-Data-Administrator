@@ -192,15 +192,8 @@ internal sealed partial class UpdateConnectionUseCase(
         return profile.ToDto();
     }
 
-    private async Task DeleteSecretAsync(SecretReference secret, ConnectionId id)
-    {
-        // Cleanup runs even if the caller cancelled.
-        var deleted = await secrets.DeleteAsync(secret, CancellationToken.None).ConfigureAwait(false);
-        if (deleted.IsFailure)
-        {
-            LogOrphanSecret(logger, id, deleted.Error.Code);
-        }
-    }
+    private Task DeleteSecretAsync(SecretReference secret, ConnectionId id) =>
+        secrets.DeleteUnusedAsync([secret], code => LogOrphanSecret(logger, id, code));
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Connection profile {ConnectionId} updated (secret: {SecretUpdate})")]
     private static partial void LogUpdated(ILogger logger, ConnectionId connectionId, SecretUpdate secretUpdate);

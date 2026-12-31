@@ -2,7 +2,6 @@ using Microsoft.Extensions.Logging;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.Application.Abstractions.UseCases;
-using MyDataAdministrator.Application.Common;
 using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Common;
@@ -28,61 +27,13 @@ internal sealed partial class CreateConnectionUseCase(
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        if (string.IsNullOrWhiteSpace(request.ConnectorId)
-            || !connectors.TryGet(new ConnectorId(request.ConnectorId), out var connector))
+        var built = ConnectionRequestValidation.Build(request, connectors, timeProvider.GetUtcNow(), nameRequired: true);
+        if (built.IsFailure)
         {
-            return ApplicationErrors.ConnectorUnknown(request.ConnectorId ?? string.Empty);
+            return built.Error;
         }
 
-        if (!EnumParsing.TryParseName<EnvironmentKind>(request.Environment, out var environment))
-        {
-            return ApplicationErrors.EnvironmentInvalid(request.Environment);
-        }
-
-        if (!EnumParsing.TryParseName<AuthenticationKind>(request.Authentication, out var authentication))
-        {
-            return ApplicationErrors.AuthenticationInvalid(request.Authentication);
-        }
-
-        if ((ProviderOptionRules.CheckAuthentication(connector.Descriptor, authentication, request.RequireTls)
-            ?? ProviderOptionRules.CheckTls(connector.Descriptor, request.ProviderOptions, request.RequireTls)) is { } authError)
-        {
-            return authError;
-        }
-
-        if (ProviderOptionRules.Check(connector.Descriptor, request.ProviderOptions) is { } optionError)
-        {
-            return optionError;
-        }
-
-        var route = RouteRules.Build(request.Route, connector.Descriptor, request.ProviderOptions, request.RequireTls);
-        if (route.IsFailure)
-        {
-            return route.Error;
-        }
-
-        var created = ConnectionProfile.Create(
-            request.Name,
-            new ConnectorId(connector.Descriptor.Id),
-            environment,
-            authentication,
-            request.Endpoint,
-            request.DatabaseOrCatalog,
-            request.UserName,
-            secret: null,
-            request.ReadOnly,
-            request.RequireTls,
-            request.ConnectTimeoutSeconds,
-            timeProvider.GetUtcNow(),
-            request.Group,
-            request.ProviderOptions,
-            route.Value);
-        if (created.IsFailure)
-        {
-            return created.Error;
-        }
-
-        var profile = created.Value;
+        var profile = built.Value.Profile;
         cancellationToken.ThrowIfCancellationRequested();
 
         if (!string.IsNullOrEmpty(request.SecretValue))
@@ -151,18 +102,9 @@ internal sealed partial class CreateConnectionUseCase(
         return Result.Success();
     }
 
-    // Do not leave orphan secrets behind; cleanup runs even if cancelled.
-    private async Task DeleteAllAsync(ConnectionProfile profile)
-    {
-        foreach (var secret in profile.AllSecrets)
-        {
-            var deleted = await secrets.DeleteAsync(secret, CancellationToken.None).ConfigureAwait(false);
-            if (deleted.IsFailure)
-            {
-                LogOrphanSecret(logger, profile.Id, deleted.Error.Code);
-            }
-        }
-    }
+    // Do not leave orphan secrets behind.
+    private Task DeleteAllAsync(ConnectionProfile profile) =>
+        secrets.DeleteUnusedAsync(profile.AllSecrets, code => LogOrphanSecret(logger, profile.Id, code));
 
     private async Task<Result<Unit>> SaveOrRollbackSecretAsync(
         ConnectionProfile profile,

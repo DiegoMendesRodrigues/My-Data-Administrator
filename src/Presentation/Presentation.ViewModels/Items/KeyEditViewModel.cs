@@ -401,7 +401,7 @@ public sealed partial class KeyEditViewModel : ItemEditViewModel
 
         return Typed(TextValue) is { } value
             ? PreviewAsync(Change(KeyChangeKind.SetText) with { OldValue = old, NewValue = value }, Strings.ItemChange, old, value)
-            : Refuse(Strings.ItemHexInvalid);
+            : RefuseAsync(Strings.ItemHexInvalid);
     }
 
     [RelayCommand]
@@ -414,7 +414,7 @@ public sealed partial class KeyEditViewModel : ItemEditViewModel
 
         if (Typed(ItemText) is not { } value)
         {
-            return Refuse(Strings.ItemHexInvalid);
+            return RefuseAsync(Strings.ItemHexInvalid);
         }
 
         var change = Type switch
@@ -437,7 +437,7 @@ public sealed partial class KeyEditViewModel : ItemEditViewModel
 
         if (Typed(ItemText) is not { } value)
         {
-            return Refuse(Strings.ItemHexInvalid);
+            return RefuseAsync(Strings.ItemHexInvalid);
         }
 
         var change = Type switch
@@ -448,7 +448,7 @@ public sealed partial class KeyEditViewModel : ItemEditViewModel
             _ => null,
         };
         return change is null
-            ? Refuse(Type == KeyKind.Stream ? Strings.ItemStreamEntriesNotChanged : Strings.ItemSetMembersNotChanged)
+            ? RefuseAsync(Type == KeyKind.Stream ? Strings.ItemStreamEntriesNotChanged : Strings.ItemSetMembersNotChanged)
             : PreviewAsync(change, Strings.ItemChange, item.Value, Type == KeyKind.SortedSet ? item.Value : value);
     }
 
@@ -473,14 +473,14 @@ public sealed partial class KeyEditViewModel : ItemEditViewModel
 
     [RelayCommand]
     private Task RenameAsync() => !ShowsRename || NewName.Length == 0
-        ? Refuse(Strings.ItemKeyNameRequired)
+        ? RefuseAsync(Strings.ItemKeyNameRequired)
         : PreviewAsync(Change(KeyChangeKind.Rename) with { NewValue = Bytes(NewName) }, Strings.ItemRename, _key, Bytes(NewName));
 
     [RelayCommand]
     private Task TrimAsync() =>
         ShowsStream && long.TryParse(KeepText, NumberStyles.None, CultureInfo.InvariantCulture, out var keep)
             ? PreviewAsync(Change(KeyChangeKind.StreamTrim) with { Keep = keep }, Strings.Format(Strings.ItemTrimLine, keep), null, null)
-            : Refuse(Strings.ItemKeepInvalid);
+            : RefuseAsync(Strings.ItemKeepInvalid);
 
     [RelayCommand]
     private Task CreateGroupAsync() => GroupAsync(KeyChangeKind.GroupCreate, Strings.ItemCreateGroup);
@@ -490,7 +490,7 @@ public sealed partial class KeyEditViewModel : ItemEditViewModel
 
     private Task GroupAsync(KeyChangeKind kind, string label) => ShowsStream && GroupText.Length > 0
         ? PreviewAsync(Change(kind) with { Field = Bytes(GroupText) }, label, null, Bytes(GroupText))
-        : Refuse(Strings.ItemGroupRequired);
+        : RefuseAsync(Strings.ItemGroupRequired);
 
     [RelayCommand]
     private Task PushHeadAsync() => PushAsync(KeyChangeKind.ListPushHead, Strings.ItemPushHead);
@@ -502,7 +502,7 @@ public sealed partial class KeyEditViewModel : ItemEditViewModel
     private Task SetExpiryAsync() =>
         long.TryParse(TtlSecondsText, NumberStyles.None, CultureInfo.InvariantCulture, out var seconds) && seconds > 0
             ? PreviewAsync(Change(KeyChangeKind.SetExpiry) with { TtlSeconds = seconds }, Strings.ItemSetExpiry, null, null)
-            : Refuse(Strings.ItemSecondsInvalid);
+            : RefuseAsync(Strings.ItemSecondsInvalid);
 
     [RelayCommand]
     private Task RemoveExpiryAsync() => PreviewAsync(Change(KeyChangeKind.RemoveExpiry), Strings.ItemRemoveExpiry, null, null);
@@ -520,7 +520,7 @@ public sealed partial class KeyEditViewModel : ItemEditViewModel
         {
             if (!long.TryParse(TtlSecondsText, NumberStyles.None, CultureInfo.InvariantCulture, out var typed) || typed <= 0)
             {
-                return Refuse(Strings.ItemSecondsInvalid);
+                return RefuseAsync(Strings.ItemSecondsInvalid);
             }
 
             seconds = typed;
@@ -528,13 +528,13 @@ public sealed partial class KeyEditViewModel : ItemEditViewModel
 
         if (KeyName.Length == 0)
         {
-            return Refuse(Strings.ItemKeyNameRequired);
+            return RefuseAsync(Strings.ItemKeyNameRequired);
         }
 
         var type = NewType;
         if (Typed(ItemText) is not { } value)
         {
-            return Refuse(Strings.ItemHexInvalid);
+            return RefuseAsync(Strings.ItemHexInvalid);
         }
 
         var change = new KeyChange(_database, Bytes(KeyName), type, KeyChangeKind.Create)
@@ -556,10 +556,10 @@ public sealed partial class KeyEditViewModel : ItemEditViewModel
 
         return Typed(ItemText) is { } value
             ? PreviewAsync(Change(kind) with { NewValue = value }, label, null, value)
-            : Refuse(Strings.ItemHexInvalid);
+            : RefuseAsync(Strings.ItemHexInvalid);
     }
 
-    private Task Refuse(string message)
+    private Task RefuseAsync(string message)
     {
         Status = message;
         StatusIsError = true;

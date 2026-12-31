@@ -418,3 +418,95 @@ As duas primeiras divisões só moveram código, o que foi conferido linha a lin
 - `dotnet build MyDataAdministrator.sln -c Release`: 0 avisos e 0 erros.
 - `dotnet format MyDataAdministrator.sln --verify-no-changes`: sem pendências.
 - `dotnet test --solution MyDataAdministrator.sln -c Release`: 3.942 testes (9 novos nesta seção), 3.179 aprovados, 0 falhas e 763 pulados, que dependem de servidor ou de sistema.
+
+## 7. Consistência e duplicação
+
+### O que foi analisado e como
+
+- **Duplicação:** todo o `src/` e os auxiliares de `tests/`, com um detector próprio (script temporário, fora do repositório) que ignora `obj`, `bin` e migrations. Ele procura métodos com o mesmo corpo, métodos iguais com nomes e textos trocados e trechos repetidos de 70 símbolos ou mais. Os grupos relevantes foram lidos no código antes de unificar, para separar o que é igual do que só parece igual.
+- **Convenções do `CLAUDE.md`:** busca por `async void` fora de eventos, relógio direto, `CommitAsync` sem `SessionTransactions`, uso de `ConnectorId.Value` como dialeto, `Error.Message` sem tradução, sufixo `Async`, localização de serviços, espera síncrona e `Console`. As regras de camadas são conferidas pelos testes de arquitetura.
+
+| Medida | Antes | Depois |
+|---|---|---|
+| Grupos de métodos idênticos em `src/` | 54 | 43 |
+| Grupos iguais com nomes trocados em `src/` | 12 | 8 |
+| Pares de trechos repetidos em `src/` | 235 | 164 |
+| Grupos de métodos idênticos em `tests/` | 64 | 59 |
+
+Boa parte do que sobrou são métodos de uma a três linhas.
+
+### O que foi encontrado e solucionado
+
+**Casos de uso (`Application`)**
+
+| Repetição | Implementação única |
+|---|---|
+| Registro de auditoria de operação bloqueada, em 15 casos de uso | `AuditRecorder.RecordBlockedAsync` |
+| Texto canônico do hash de confirmação, em 8 | `TextHash.AppendField`, com teste do formato |
+| Início de operação em duas sessões (origem e destino), em 5 | `SessionPairOperation` |
+| Validação de uma conexão nova, em criar e testar | `ConnectionRequestValidation` |
+| Remoção de senhas sem uso no cofre, em 5 | `SecretCleanup` (cada caso mantém sua mensagem de log) |
+| Leitura de preferência com valor padrão, em 5 classes | `GetOrNullAsync` |
+| Exclusão de arquivo temporário, em 4 | `AtomicFile.TryDelete` |
+| Comando só de leitura e sem parâmetros | `DatabaseCommand.Read` |
+| Parênteses externos de expressões, no SQL Server e na comparação de esquemas | `SqlParentheses` |
+| Cópia da lista só para achar uma posição, em 3 pontos | `IndexOf` para `IReadOnlyList` |
+
+**Conectores**
+
+| Repetição | Implementação única |
+|---|---|
+| Cliente HTTP com TLS, proxy e autenticação (CouchDB e Couchbase) | `ServerHttpClient`; cada um mantém seu tempo limite |
+| Leitura dos identificadores do explorador, 10 cópias em 6 conectores | `ObjectPath` |
+| Campos alterados de um documento, em 4 conectores | `JsonText.Changes` |
+| Montagem do envelope JSON, em 5 pontos | `JsonText.WriteObject` |
+| Coluna desconhecida em filtro ou ordenação, em 6 | `DataPageQuery.NamesUnknownColumn` |
+| Capacidades iguais nos manifestos | `RelationalCapabilities` e `ReadOnlyCapabilities.Unsupported` |
+| Índices, restrições e gatilhos de uma tabela, em 5 conectores relacionais | `RelationalMetadataProvider.LoadTablePartsAsync` |
+| Pastas de índices e gatilhos, em 6 | Tratadas na classe base |
+| Coluna do esquema com o tipo portátil, em 8 leitores | `SchemaTypes.Column` |
+| Desfazer a transação de proteção (Db2, Firebird e Oracle) | `AdoNetQueryExecutor.RollbackGuardAsync` |
+| Número e texto anuláveis do catálogo | `CatalogValue` |
+| Aspas em identificadores, em 8 arquivos | `SqlIdentifier`, que já existia |
+
+**Telas e testes**
+
+- Mensagem de estado de 4 páginas (Comparar, Modelo, Sessões e Transferir): `StatusPageViewModel`.
+- Testes: `RepositoryFolder` (5 cópias), `LocalDatabaseTestBase` (6 classes) e `TestColumns` (7 classes).
+
+**Convenções**
+
+- A administração, a sincronização de esquema e a transferência em lote classificavam o SQL pelo identificador do conector, e não por `DialectKey`. Foi corrigido. Hoje não muda nada na prática: os dois só diferem no ODBC, que não oferece essas funções.
+- Dois métodos assíncronos sem o sufixo `Async` foram renomeados.
+- O leitor de textos do teste de traduções se perdia com aspas dentro de um trecho interpolado e só funcionava por coincidência. Foi corrigido no próprio teste, que continua exigindo correspondência exata e não achou texto sem tradução.
+
+**Diferença sem efeito no resultado:** no MySQL e no Firebird, ao abrir uma tabela no explorador, a consulta de chaves estrangeiras passou a rodar antes da de gatilhos. A lista mostrada é a mesma.
+
+### O que não foi solucionado e a solução possível
+
+| Item | Por que ficou | Solução possível |
+|---|---|---|
+| Regras de permissão, SQL de catálogo e bloqueio de somente leitura por banco | Parecem iguais, mas pertencem a cada banco e mudam em separado | Manter separados |
+| Aspas do Oracle | A regra é diferente: não há escape | Manter |
+| Escolha do que carregar por tipo de nó em PostgreSQL, Oracle e Db2 | As consultas e os níveis são diferentes | Tabela de consultas por tipo, se surgir outro conector parecido |
+| Agrupamento das chaves nos leitores de esquema | Cada catálogo entrega as linhas num formato | Formato intermediário comum, com teste em servidor real |
+| Encerramento das duas formas de depuração do PostgreSQL | Depende do estado interno de cada uma | Classe base, junto com os testes de `debugger.yml` |
+| Erros HTTP de CouchDB e Couchbase | Códigos e mensagens próprios | Manter |
+| `TestAsync` de CouchDB e MongoDB e `Compare` dos editores de documentos | Poucas linhas, com tipos diferentes | Classe base, se entrar outro conector de documentos |
+| Paginação das telas de Auditoria e Histórico | Textos e filtros diferentes | Base comum de lista paginada |
+| Mensagem de estado em Transferir em lote e Comparar dados | Não são páginas, e uma aceita mensagem vazia | Levar a mensagem para um componente |
+| Arraste e zoom do diagrama e da imagem | O cálculo já é único (`PanZoom`); repetem-se os eventos | Comportamento anexado do Avalonia |
+| Gravação do relatório de operação, em 3 telas | Cada uma monta dados diferentes | Extrair quando houver uma quarta |
+| `DateTime.Now` e `DateTimeOffset.UtcNow` em 3 telas | Usados para exibir ou nomear arquivos; não afetam dados gravados | Injetar `TimeProvider` |
+| Auxiliares dos testes de integração por servidor | Cada um prepara seu banco | Unir quando mudarem |
+
+### O que não foi analisado
+
+- Repetição em arquivos de tela (`.axaml`), traduções, scripts e workflows.
+- As mudanças nos conectores de servidor não rodaram contra servidores reais nesta máquina: esses testes ficaram entre os pulados e devem ser conferidos no CI.
+
+### Verificação
+
+- `dotnet build MyDataAdministrator.sln -c Release`: 0 avisos e 0 erros.
+- `dotnet format MyDataAdministrator.sln --verify-no-changes`: sem pendências.
+- `dotnet test --solution MyDataAdministrator.sln -c Release`: 3.959 testes (17 novos nesta seção), 3.196 aprovados, 0 falhas e 763 pulados, que dependem de servidor ou de sistema.

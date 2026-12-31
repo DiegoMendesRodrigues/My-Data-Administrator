@@ -27,7 +27,7 @@ public sealed partial class OracleAccessControl : IAccessControlProvider
         Scopes: [PrincipalScopes.User, PrincipalScopes.DatabaseRole]);
 
     /// <inheritdoc />
-    public DatabaseCommand BuildPrincipalsCommand() => Read("""
+    public DatabaseCommand BuildPrincipalsCommand() => DatabaseCommand.Read("""
         SELECT u.username AS "name", CASE WHEN u.account_status LIKE '%LOCKED%' THEN 0 ELSE 1 END AS "can_login",
                CASE WHEN EXISTS (SELECT 1 FROM dba_role_privs r WHERE r.grantee = u.username AND r.granted_role = 'DBA') THEN 1 ELSE 0 END AS "superuser",
                0 AS "create_db", 0 AS "create_role", 0 AS "replication", 1 AS "inherit", NULL AS "connection_limit",
@@ -42,7 +42,7 @@ public sealed partial class OracleAccessControl : IAccessControlProvider
         """);
 
     /// <inheritdoc />
-    public DatabaseCommand BuildMembershipsCommand() => Read("""
+    public DatabaseCommand BuildMembershipsCommand() => DatabaseCommand.Read("""
         SELECT granted_role AS "role_name", grantee AS "member_name", CASE admin_option WHEN 'YES' THEN 1 ELSE 0 END AS "admin_option",
                'database_role' AS "scope"
         FROM dba_role_privs ORDER BY 1, 2
@@ -152,8 +152,6 @@ public sealed partial class OracleAccessControl : IAccessControlProvider
         _ when change.Object!.Contains('"', StringComparison.Ordinal) || change.Schema!.Contains('"', StringComparison.Ordinal) => null,
         _ => $" ON {Quote(change.Schema!)}.{Quote(change.Object!)}",
     };
-
-    private static DatabaseCommand Read(string text) => new(text, new Dictionary<string, object?>(), null, true);
 
     [GeneratedRegex("^[A-Za-z][A-Za-z0-9_$#]{0,127}$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex Regular();

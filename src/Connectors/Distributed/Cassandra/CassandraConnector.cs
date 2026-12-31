@@ -105,8 +105,8 @@ public sealed class CassandraConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.DocumentEdit, CapabilityState.Partial, "One row at a time as JSON, confirmed, always with a lightweight transaction; counter tables are not edited."),
                 new(CapabilityKeys.ContainerAdmin, CapabilityState.Partial, "Keyspaces and tables: create, alter, drop and truncate, from a JSON definition."),
                 new(CapabilityKeys.IndexAdmin, CapabilityState.Partial, "Secondary indexes on one column."),
-                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote).Where(c =>
-                    c.Key is not (CapabilityKeys.DocumentEdit or CapabilityKeys.ContainerAdmin or CapabilityKeys.IndexAdmin)),
+                .. ReadOnlyCapabilities.Unsupported(
+                    ReadOnlyNote, CapabilityKeys.DocumentEdit, CapabilityKeys.ContainerAdmin, CapabilityKeys.IndexAdmin),
             ]);
     }
 }

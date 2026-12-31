@@ -1,5 +1,6 @@
 using System.Globalization;
 using MyDataAdministrator.Application.Abstractions.Persistence;
+using MyDataAdministrator.Application.Common;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Queries;
 
@@ -16,9 +17,9 @@ internal sealed class QueryHistorySettingsStore(IPreferenceRepository preference
     public async Task<QueryHistorySettings> LoadAsync(CancellationToken cancellationToken)
     {
         var defaults = QueryHistorySettings.Default;
-        var mode = await ReadAsync(ModeKey, cancellationToken);
-        var days = await ReadAsync(RetentionDaysKey, cancellationToken);
-        var max = await ReadAsync(MaxEntriesKey, cancellationToken);
+        var mode = await preferences.GetOrNullAsync(ModeKey, cancellationToken);
+        var days = await preferences.GetOrNullAsync(RetentionDaysKey, cancellationToken);
+        var max = await preferences.GetOrNullAsync(MaxEntriesKey, cancellationToken);
 
         var settings = new QueryHistorySettings(
             Enum.TryParse<QueryHistoryMode>(mode, ignoreCase: false, out var parsedMode) && Enum.IsDefined(parsedMode)
@@ -48,11 +49,5 @@ internal sealed class QueryHistorySettingsStore(IPreferenceRepository preference
 
         return await preferences.SetAsync(
             MaxEntriesKey, settings.MaxEntries.ToString(CultureInfo.InvariantCulture), cancellationToken);
-    }
-
-    private async Task<string?> ReadAsync(string key, CancellationToken cancellationToken)
-    {
-        var read = await preferences.GetAsync(key, cancellationToken);
-        return read.IsSuccess ? read.Value : null;
     }
 }

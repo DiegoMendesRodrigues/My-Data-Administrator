@@ -92,9 +92,7 @@ internal sealed class SyncTableDataUseCase(
         var hash = HashOf(comparison, deletes, updates, inserts);
         if (assessment.Decision == RiskDecision.Block || target.Context.ReadOnly)
         {
-            await auditRecorder.RecordAsync(new AuditEntry(
-                target.Context, Guid.NewGuid(), StatementIntent.Write, assessment, false, hash, (int)total,
-                AuditOutcome.Blocked, ApplicationErrors.ReadOnlyViolation.Code, Operation));
+            await auditRecorder.RecordBlockedAsync(target.Context, StatementIntent.Write, assessment, hash, (int)total, Operation);
             return ApplicationErrors.ReadOnlyViolation;
         }
 
@@ -106,70 +104,59 @@ internal sealed class SyncTableDataUseCase(
             return ApplicationErrors.TransactionOpen;
         }
 
-        if (!source.Lifetime.TryBeginOperation(out var sourceOperation))
+        using var operation = SessionPairOperation.TryBegin(source, target, cancellationToken);
+        if (operation is null)
         {
             return ApplicationErrors.SessionNotFound;
         }
 
-        using (sourceOperation)
+        if (request.ConfirmationToken is null
+            || !confirmationTokens.TryConsume(request.ConfirmationToken, comparison.Request.TargetSessionId, hash))
         {
-            if (!target.Lifetime.TryBeginOperation(out var targetOperation))
+            var referencing = await ReferencingKeysAsync(target, comparison.Request.TargetObjectId, operation.Token);
+            var ticket = confirmationTokens.Issue(comparison.Request.TargetSessionId, hash);
+            return Answer(SyncDataStatus.ConfirmationRequired, keys: referencing, prompt: new ConfirmationRequestDto(
+                ticket.Token, assessment.Target, StatementIntent.Write.ToString(), deletes.Count > 0,
+                target.Context.Environment == EnvironmentKind.Production, ticket.ExpiresAtUtc));
+        }
+
+        Result<SyncDataResultDto> outcome;
+        try
+        {
+            var excluded = comparison.Columns.Where(c => !c.IsComparable).Select(c => c.Source).ToHashSet(StringComparer.Ordinal);
+            var resolved = await ComparisonSides.ResolveAsync(sessions, comparer, comparison.Request, excluded, operation.Token);
+            if (resolved.IsFailure)
             {
-                return ApplicationErrors.SessionNotFound;
+                outcome = resolved.IsCancelled ? Result<SyncDataResultDto>.Cancelled() : resolved.Error!;
             }
-
-            using (targetOperation)
+            else if (resolved.Value.Sides is not { } sides || !sides.Columns.SequenceEqual(comparison.Columns))
             {
-                using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, source.Lifetime.Closing, target.Lifetime.Closing);
-                if (request.ConfirmationToken is null
-                    || !confirmationTokens.TryConsume(request.ConfirmationToken, comparison.Request.TargetSessionId, hash))
-                {
-                    var referencing = await ReferencingKeysAsync(target, comparison.Request.TargetObjectId, linked.Token);
-                    var ticket = confirmationTokens.Issue(comparison.Request.TargetSessionId, hash);
-                    return Answer(SyncDataStatus.ConfirmationRequired, keys: referencing, prompt: new ConfirmationRequestDto(
-                        ticket.Token, assessment.Target, StatementIntent.Write.ToString(), deletes.Count > 0,
-                        target.Context.Environment == EnvironmentKind.Production, ticket.ExpiresAtUtc));
-                }
-
-                Result<SyncDataResultDto> outcome;
-                try
-                {
-                    var excluded = comparison.Columns.Where(c => !c.IsComparable).Select(c => c.Source).ToHashSet(StringComparer.Ordinal);
-                    var resolved = await ComparisonSides.ResolveAsync(sessions, comparer, comparison.Request, excluded, linked.Token);
-                    if (resolved.IsFailure)
-                    {
-                        outcome = resolved.IsCancelled ? Result<SyncDataResultDto>.Cancelled() : resolved.Error!;
-                    }
-                    else if (resolved.Value.Sides is not { } sides || !sides.Columns.SequenceEqual(comparison.Columns))
-                    {
-                        outcome = Answer(SyncDataStatus.Conflict, "The columns of the tables changed. Compare them again.");
-                    }
-                    else
-                    {
-                        outcome = await ApplyAsync(sides, comparison, deletes, updates, inserts, Answer, progress, linked.Token);
-                    }
-                }
-                catch (OperationCanceledException) when (linked.IsCancellationRequested)
-                {
-                    outcome = Result<SyncDataResultDto>.Cancelled();
-                }
-
-                var (auditOutcome, errorCode) = outcome.IsFailure
-                    ? (outcome.IsCancelled ? AuditOutcome.Cancelled : AuditOutcome.Failed, outcome.Error?.Code)
-                    : outcome.Value.Status == SyncDataStatus.Applied
-                        ? (AuditOutcome.Succeeded, null)
-                        : (AuditOutcome.Failed, outcome.Value.Status switch
-                        {
-                            SyncDataStatus.Conflict => ConflictCode,
-                            SyncDataStatus.CommitUnknown => SessionTransactions.CommitUnknown,
-                            _ => "compare.sync_failed",
-                        });
-                await auditRecorder.RecordAsync(new AuditEntry(
-                    target.Context, Guid.NewGuid(), StatementIntent.Write, assessment, true, hash, (int)total,
-                    auditOutcome, errorCode, Operation));
-                return outcome;
+                outcome = Answer(SyncDataStatus.Conflict, "The columns of the tables changed. Compare them again.");
+            }
+            else
+            {
+                outcome = await ApplyAsync(sides, comparison, deletes, updates, inserts, Answer, progress, operation.Token);
             }
         }
+        catch (OperationCanceledException) when (operation.Token.IsCancellationRequested)
+        {
+            outcome = Result<SyncDataResultDto>.Cancelled();
+        }
+
+        var (auditOutcome, errorCode) = outcome.IsFailure
+            ? (outcome.IsCancelled ? AuditOutcome.Cancelled : AuditOutcome.Failed, outcome.Error?.Code)
+            : outcome.Value.Status == SyncDataStatus.Applied
+                ? (AuditOutcome.Succeeded, null)
+                : (AuditOutcome.Failed, outcome.Value.Status switch
+                {
+                    SyncDataStatus.Conflict => ConflictCode,
+                    SyncDataStatus.CommitUnknown => SessionTransactions.CommitUnknown,
+                    _ => "compare.sync_failed",
+                });
+        await auditRecorder.RecordAsync(new AuditEntry(
+            target.Context, Guid.NewGuid(), StatementIntent.Write, assessment, true, hash, (int)total,
+            auditOutcome, errorCode, Operation));
+        return outcome;
     }
 
     private static List<DataDifference> Select(DataComparisonDto comparison, bool wanted, DataDifferenceKind kind) =>
@@ -180,7 +167,7 @@ internal sealed class SyncTableDataUseCase(
         DataComparisonDto comparison, params IReadOnlyList<DataDifference>[] operations)
     {
         var text = new StringBuilder();
-        void Add(string? value) => text.Append(value is null ? "~" : value.Length.ToString(CultureInfo.InvariantCulture) + ":" + value).Append('|');
+        void Add(string? value) => text.AppendField(value);
         var request = comparison.Request;
         Add(request.SourceSessionId.ToString("N"));
         Add(request.SourceObjectId);

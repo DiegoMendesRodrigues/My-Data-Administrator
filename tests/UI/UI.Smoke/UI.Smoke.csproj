@@ -10,4 +10,7 @@
     <PackageReference Include="Avalonia.Headless" />
     <PackageReference Include="Avalonia.Skia" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/RepositoryFolder.cs" Link="Shared/RepositoryFolder.cs" />
+  </ItemGroup>
 </Project>

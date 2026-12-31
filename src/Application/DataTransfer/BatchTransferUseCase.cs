@@ -142,9 +142,7 @@ internal sealed partial class BatchTransferUseCase(
         var assessment = Assess(target, StatementIntent.Write, database);
         if (assessment.Decision == RiskDecision.Block || target.Context.ReadOnly)
         {
-            await auditRecorder.RecordAsync(new AuditEntry(
-                target.Context, Guid.NewGuid(), StatementIntent.Write, assessment, false, string.Empty, 0,
-                AuditOutcome.Blocked, ApplicationErrors.ReadOnlyViolation.Code, Operation));
+            await auditRecorder.RecordBlockedAsync(target.Context, StatementIntent.Write, assessment, string.Empty, 0, Operation);
             return ApplicationErrors.ReadOnlyViolation;
         }
 
@@ -153,64 +151,53 @@ internal sealed partial class BatchTransferUseCase(
             return ApplicationErrors.TransactionOpen;
         }
 
-        if (!source.Lifetime.TryBeginOperation(out var sourceOperation))
+        using var operation = SessionPairOperation.TryBegin(source, target, cancellationToken);
+        if (operation is null)
         {
             return ApplicationErrors.SessionNotFound;
         }
 
-        using (sourceOperation)
+        try
         {
-            if (!target.Lifetime.TryBeginOperation(out var targetOperation))
+            var analysed = await AnalyseAsync(request, source, target, progress, operation.Token);
+            if (analysed.IsFailure)
             {
-                return ApplicationErrors.SessionNotFound;
+                return analysed.IsCancelled ? Result<BatchTransferReportDto>.Cancelled() : analysed.Error!;
             }
 
-            using (targetOperation)
+            var analysis = analysed.Value;
+            var snapshot = source.Connector.SnapshotIsolationLevel is not null;
+            BatchTransferReportDto Answer(bool applied, IReadOnlyList<BatchUnitReport> units, ConfirmationRequestDto? confirmation) =>
+                new(applied, analysis.Tables, analysis.Blocked, analysis.Solutions, snapshot, units, confirmation, analysis.Drops, analysis.FallbackNames);
+
+            if (analysis.Units.Count == 0)
             {
-                using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, source.Lifetime.Closing, target.Lifetime.Closing);
-                try
-                {
-                    var analysed = await AnalyseAsync(request, source, target, progress, linked.Token);
-                    if (analysed.IsFailure)
-                    {
-                        return analysed.IsCancelled ? Result<BatchTransferReportDto>.Cancelled() : analysed.Error!;
-                    }
+                return Answer(false, [], null);
+            }
 
-                    var analysis = analysed.Value;
-                    var snapshot = source.Connector.SnapshotIsolationLevel is not null;
-                    BatchTransferReportDto Answer(bool applied, IReadOnlyList<BatchUnitReport> units, ConfirmationRequestDto? confirmation) =>
-                        new(applied, analysis.Tables, analysis.Blocked, analysis.Solutions, snapshot, units, confirmation, analysis.Drops, analysis.FallbackNames);
+            var intent = analysis.Units.Any(u => u.Any(i => i.Creates.Count > 0)) ? StatementIntent.SchemaChange : StatementIntent.Write;
+            // A failure may drop what was just created: that is asked about as a destructive change.
+            assessment = Assess(target, intent, database, analysis.Drops.Count > 0 ? StatementRisk.Destructive : StatementRisk.None);
+            var hash = HashOf(request, analysis);
+            if (request.ConfirmationToken is null || !confirmationTokens.TryConsume(request.ConfirmationToken, request.TargetSessionId, hash, presentedAt))
+            {
+                var ticket = confirmationTokens.Issue(request.TargetSessionId, hash);
+                return Answer(false, [], new ConfirmationRequestDto(
+                    ticket.Token, database, intent.ToString(), false, target.Context.Environment == EnvironmentKind.Production, ticket.ExpiresAtUtc));
+            }
 
-                    if (analysis.Units.Count == 0)
-                    {
-                        return Answer(false, [], null);
-                    }
-
-                    var intent = analysis.Units.Any(u => u.Any(i => i.Creates.Count > 0)) ? StatementIntent.SchemaChange : StatementIntent.Write;
-                    // A failure may drop what was just created: that is asked about as a destructive change.
-                    assessment = Assess(target, intent, database, analysis.Drops.Count > 0 ? StatementRisk.Destructive : StatementRisk.None);
-                    var hash = HashOf(request, analysis);
-                    if (request.ConfirmationToken is null || !confirmationTokens.TryConsume(request.ConfirmationToken, request.TargetSessionId, hash, presentedAt))
-                    {
-                        var ticket = confirmationTokens.Issue(request.TargetSessionId, hash);
-                        return Answer(false, [], new ConfirmationRequestDto(
-                            ticket.Token, database, intent.ToString(), false, target.Context.Environment == EnvironmentKind.Production, ticket.ExpiresAtUtc));
-                    }
-
-                    var reports = await ApplyAsync(source, target, analysis, intent, assessment, progress, linked.Token);
-                    return Answer(analysis.Blocked.Count == 0 && reports.All(r => r.Status == BatchUnitStatus.Completed), reports, null);
-                }
-                catch (OperationCanceledException)
-                {
-                    return Result<BatchTransferReportDto>.Cancelled();
-                }
+            var reports = await ApplyAsync(source, target, analysis, intent, assessment, progress, operation.Token);
+            return Answer(analysis.Blocked.Count == 0 && reports.All(r => r.Status == BatchUnitStatus.Completed), reports, null);
+        }
+        catch (OperationCanceledException)
+        {
+            return Result<BatchTransferReportDto>.Cancelled();
+        }
 #pragma warning disable CA1031 // Whatever a driver throws is a failed transfer, which the user and the log must see.
-                catch (Exception ex)
+        catch (Exception ex)
 #pragma warning restore CA1031
-                {
-                    return Unexpected(ex);
-                }
-            }
+        {
+            return Unexpected(ex);
         }
     }
 
@@ -390,10 +377,10 @@ internal sealed partial class BatchTransferUseCase(
         }
 
         notes.AddRange(script.Value.Notes);
-        var connectorId = target.Context.ConnectorId.Value;
+        var dialectKey = target.Context.DialectKey;
         foreach (var statement in script.Value.Statements)
         {
-            if (SyncSupport.Check(connectorId, dialects.Resolve(connectorId).Id, statement.Text, classifier, splitter) is { } refused)
+            if (SyncSupport.Check(dialectKey, dialects.Resolve(dialectKey).Id, statement.Text, classifier, splitter) is { } refused)
             {
                 return refused;
             }
@@ -434,7 +421,7 @@ internal sealed partial class BatchTransferUseCase(
     private static string HashOf(BatchTransferRequest request, Analysis analysis)
     {
         var text = new StringBuilder("batch|");
-        void Add(string value) => text.Append(value.Length.ToString(CultureInfo.InvariantCulture)).Append(':').Append(value).Append('|');
+        void Add(string? value) => text.AppendField(value);
         Add(request.SourceSessionId.ToString("N"));
         Add(request.TargetSessionId.ToString("N"));
         foreach (var unit in analysis.Units)

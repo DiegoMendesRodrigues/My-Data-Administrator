@@ -7,7 +7,6 @@ using MyDataAdministrator.Application.Common;
 using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Common;
-using MyDataAdministrator.Domain.Connections;
 using MyDataAdministrator.Security;
 
 namespace MyDataAdministrator.Application.Connections;
@@ -31,61 +30,13 @@ internal sealed partial class TestConnectionSettingsUseCase(
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        if (string.IsNullOrWhiteSpace(request.ConnectorId)
-            || !connectors.TryGet(new ConnectorId(request.ConnectorId), out var connector))
-        {
-            return ApplicationErrors.ConnectorUnknown(request.ConnectorId ?? string.Empty);
-        }
-
-        if (!EnumParsing.TryParseName<EnvironmentKind>(request.Environment, out var environment))
-        {
-            return ApplicationErrors.EnvironmentInvalid(request.Environment);
-        }
-
-        if (!EnumParsing.TryParseName<AuthenticationKind>(request.Authentication, out var authentication))
-        {
-            return ApplicationErrors.AuthenticationInvalid(request.Authentication);
-        }
-
-        if ((ProviderOptionRules.CheckAuthentication(connector.Descriptor, authentication, request.RequireTls)
-            ?? ProviderOptionRules.CheckTls(connector.Descriptor, request.ProviderOptions, request.RequireTls)) is { } authError)
-        {
-            return authError;
-        }
-
-        if (ProviderOptionRules.Check(connector.Descriptor, request.ProviderOptions) is { } optionError)
-        {
-            return optionError;
-        }
-
-        var built = RouteRules.Build(request.Route, connector.Descriptor, request.ProviderOptions, request.RequireTls);
+        var built = ConnectionRequestValidation.Build(request, connectors, timeProvider.GetUtcNow(), nameRequired: false);
         if (built.IsFailure)
         {
             return built.Error;
         }
 
-        var created = ConnectionProfile.Create(
-            string.IsNullOrWhiteSpace(request.Name) ? connector.Descriptor.DisplayName : request.Name,
-            new ConnectorId(connector.Descriptor.Id),
-            environment,
-            authentication,
-            request.Endpoint,
-            request.DatabaseOrCatalog,
-            request.UserName,
-            secret: null,
-            request.ReadOnly,
-            request.RequireTls,
-            request.ConnectTimeoutSeconds,
-            timeProvider.GetUtcNow(),
-            request.Group,
-            request.ProviderOptions,
-            built.Value);
-        if (created.IsFailure)
-        {
-            return created.Error;
-        }
-
-        var profile = created.Value;
+        var (profile, connector) = built.Value;
         SecretLease? lease = null;
         SecretLease? routeLease = null;
         SecretLease? proxyLease = null;

@@ -45,7 +45,7 @@ public sealed partial class ModelViewModel(
     IModelFileService files,
     IErDiagramService diagrams,
     IDiagramImageRenderer images,
-    IDataDictionaryService dictionary) : PageViewModel
+    IDataDictionaryService dictionary) : StatusPageViewModel
 {
     /// <inheritdoc />
     public override string Title => Strings.NavModel;
@@ -129,15 +129,6 @@ public sealed partial class ModelViewModel(
     [NotifyCanExecuteChangedFor(nameof(ReadCommand), nameof(SaveCommand), nameof(OpenCommand), nameof(ExportPngCommand), nameof(ExportSvgCommand), nameof(ExportPdfCommand), nameof(ExportMarkdownCommand), nameof(ExportHtmlCommand))]
     private bool _isBusy;
 
-    /// <summary>Message of the last action.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasStatus))]
-    private string? _status;
-
-    /// <summary>Whether the last message is an error.</summary>
-    [ObservableProperty]
-    private bool _statusIsError;
-
     /// <summary>The structure: one node per table.</summary>
     public ObservableCollection<ModelNodeViewModel> Tables { get; } = [];
 
@@ -218,9 +209,6 @@ public sealed partial class ModelViewModel(
 
     /// <summary>Title of the script notes.</summary>
     public string ScriptNotesText => Strings.ModelScriptNotes;
-
-    /// <summary>Whether a message is showing.</summary>
-    public bool HasStatus => !string.IsNullOrEmpty(Status);
 
     /// <summary>Page explanation.</summary>
     public string Intro => Strings.ModelIntro;
@@ -546,16 +534,6 @@ public sealed partial class ModelViewModel(
         SelectedNode = null;
         Diagram = diagrams.Layout(snapshot);
         OnPropertyChanged(nameof(HasWarnings));
-    }
-
-    private void ShowStatus(string message, bool error)
-    {
-        Status = message;
-        StatusIsError = error;
-        if (error)
-        {
-            UserNotices.Post(true, message);
-        }
     }
 
     private static ModelNodeViewModel NodeOf(SchemaTable table)

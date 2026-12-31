@@ -63,9 +63,7 @@ internal sealed class ApplyDataChangesUseCase(
             handle.Context.ReadOnly));
         if (assessment.Decision == RiskDecision.Block || handle.Context.ReadOnly)
         {
-            await auditRecorder.RecordAsync(new AuditEntry(
-                handle.Context, Guid.NewGuid(), StatementIntent.Write, assessment, false, hash, request.Changes.Count,
-                AuditOutcome.Blocked, ApplicationErrors.ReadOnlyViolation.Code, "data.edit"));
+            await auditRecorder.RecordBlockedAsync(handle.Context, StatementIntent.Write, assessment, hash, request.Changes.Count, "data.edit");
             return ApplicationErrors.ReadOnlyViolation;
         }
 
@@ -160,7 +158,7 @@ internal sealed class ApplyDataChangesUseCase(
     internal static string HashOf(ApplyDataChangesRequest request)
     {
         var text = new StringBuilder();
-        void Add(string? value) => text.Append(value is null ? "~" : value.Length.ToString(CultureInfo.InvariantCulture) + ":" + value).Append('|');
+        void Add(string? value) => text.AppendField(value);
         Add(request.ObjectId);
         foreach (var change in request.Changes)
         {

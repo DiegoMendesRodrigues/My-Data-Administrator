@@ -1,3 +1,4 @@
+using MyDataAdministrator.Connectors.Common;
 using MyDataAdministrator.Domain.Databases;
 
 namespace MyDataAdministrator.Connectors.Cassandra;
@@ -11,18 +12,8 @@ internal static class CassandraObjectId
 
     public static string View(string keyspace, string name) => "view/" + Uri.EscapeDataString(keyspace) + "/" + Uri.EscapeDataString(name);
 
-    public static bool TryParseKeyspace(string id, out string keyspace)
-    {
-        keyspace = string.Empty;
-        var parts = id.Split('/');
-        if (parts is not ["catalog", var ks] || ks.Length == 0)
-        {
-            return false;
-        }
-
-        keyspace = Uri.UnescapeDataString(ks);
-        return true;
-    }
+    public static bool TryParseKeyspace(string id, out string keyspace) =>
+        ObjectPath.TryParse(id, "catalog", out keyspace);
 
     /// <summary>Parses a table or a view.</summary>
     public static bool TryParseRelation(string id, out DatabaseObjectKind kind, out string keyspace, out string name)
