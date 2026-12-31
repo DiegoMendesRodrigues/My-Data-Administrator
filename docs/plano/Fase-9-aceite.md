@@ -24,4 +24,5 @@
 - [ ] Revisar a licença FUTC da Oracle (dono: responsável pelo produto).
 - [ ] Permissão para usar os nomes e logotipos dos bancos.
 - [ ] Certificado de assinatura (SignPath ou outro) e chave GPG dos pacotes Linux.
-- [ ] Enviar o material à Microsoft Store (exige o instalador assinado).
+- [x] Enviar o material à Microsoft Store (31/12/2026, como MSIX, produto 9P3MJMSP6B92; complemento do ADR-MDA-007).
+- [ ] Confirmar a certificação e instalar a versão da Store em uma máquina (o MSIX não foi instalado antes do envio).
