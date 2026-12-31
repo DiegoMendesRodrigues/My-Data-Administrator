@@ -21,14 +21,6 @@
         "resolved": "6.0.0",
         "contentHash": "UcSjPsst+DfAdJGVDsu346FX0ci0ah+lw3WRtn18NUwEqRt70HaOQ7lI72vy3+1LxtqI3T5GWwV39rQSrCzAeg=="
       },
-      "Microsoft.Data.Sqlite.Core": {
-        "type": "Transitive",
-        "resolved": "10.0.16",
-        "contentHash": "urQtOA8DwfmcgTXWWyXznvk1UkVkYDz8it3AT/6G6EZ5CREjBnPUFnX0OTB43qVeLRYau5ns1CZy5xsi9VA5zw==",
-        "dependencies": {
-          "SQLitePCLRaw.core": "2.1.14"
-        }
-      },
       "Microsoft.Testing.Extensions.Telemetry": {
         "type": "Transitive",
         "resolved": "2.5.3",
@@ -64,32 +56,23 @@
         "resolved": "5.0.0",
         "contentHash": "dDoKi0PnDz31yAyETfRntsLArTlVAVzUzCIvvEDsDsucrl33Dl8pIJG06ePTJTI3tGpeyHS9Cq7Foc/s4EeKcg=="
       },
-      "SQLitePCLRaw.bundle_e_sqlite3": {
+      "SQLite3MC.PCLRaw.lib": {
         "type": "Transitive",
-        "resolved": "2.1.14",
-        "contentHash": "Y6K7m+7ODFmGwAC/ApJY3c68Rq4WPgoIj4GOceagaTow5tLzaJwD9invSWzU8bSMTcKOR101a1ZaU0LQ5SoX/Q==",
+        "resolved": "2.8.0",
+        "contentHash": "xSx76PX8O8Zc7gtieUk4+4MTTF+cIWKA75LVte/2G+Thry/KVdS1WEjR7N3RRVVcRJuxcmRhLYu5CLwbaOuqKQ=="
+      },
+      "SQLite3MC.PCLRaw.provider": {
+        "type": "Transitive",
+        "resolved": "2.8.0",
+        "contentHash": "te0zl1gqq8xrqwl1E6yLPU7J2E9jiWb71wcelYAa4QOyHSZXR7QVv41GPZdnfloDMDGOfVv9kSHP0lW7hrqzyw==",
         "dependencies": {
-          "SQLitePCLRaw.lib.e_sqlite3": "2.1.14",
-          "SQLitePCLRaw.provider.e_sqlite3": "2.1.14"
+          "SQLitePCLRaw.core": "3.0.2"
         }
       },
       "SQLitePCLRaw.core": {
         "type": "Transitive",
-        "resolved": "2.1.14",
-        "contentHash": "LqyPmc38sTnZGivatrJ918DhnohR4SUg+I+9ps+nYrh3VC1sRakjpbJfiRLHRstRT7O9l+BOP/zser8vw+qPPw=="
-      },
-      "SQLitePCLRaw.lib.e_sqlite3": {
-        "type": "Transitive",
-        "resolved": "2.1.14",
-        "contentHash": "h32f78UhMGzr3l2kO8t1+qp7ItqfbmyAFTLjBHqL13/kNeKOR6K6FhOQe/gOzlHnUSFAYNUt3JoVPAEjFRIB9g=="
-      },
-      "SQLitePCLRaw.provider.e_sqlite3": {
-        "type": "Transitive",
-        "resolved": "2.1.14",
-        "contentHash": "53lrHTKoz5jCmwUjiiYD/mZUr34XCAk+Cd2T5fBrCGs7zI956cBSouWoX5owO67QA45YlzsWKSUJE/Ajc5h1bQ==",
-        "dependencies": {
-          "SQLitePCLRaw.core": "2.1.14"
-        }
+        "resolved": "3.0.2",
+        "contentHash": "tnbRf0muOOSJK1RLCfyYK13jynFScgL4xMj7yC3oy8lrrGKXTKmOoWjfdV+cFfBRdppm4qST31hvp8ihgIgvMQ=="
       },
       "System.Security.AccessControl": {
         "type": "Transitive",
@@ -184,10 +167,11 @@
       "MyDataAdministrator.Connectors.Sqlite": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.Data.Sqlite": "[10.0.16, )",
+          "Microsoft.Data.Sqlite.Core": "[10.0.16, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
-          "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )"
+          "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )",
+          "SQLite3MC.PCLRaw.bundle": "[2.8.0, )"
         }
       },
       "MyDataAdministrator.Domain": {
@@ -210,14 +194,12 @@
           "MyDataAdministrator.Domain": "[1.0.0, )"
         }
       },
-      "Microsoft.Data.Sqlite": {
+      "Microsoft.Data.Sqlite.Core": {
         "type": "CentralTransitive",
         "requested": "[10.0.16, )",
         "resolved": "10.0.16",
-        "contentHash": "98azstUy8QV2x7su+vY6fTRiEDBny1kBd+v+TzXbI0gIt7PfTHoSFh/jrPKKsWCqWSNNm91d0LxK5A5gUcLWmQ==",
+        "contentHash": "urQtOA8DwfmcgTXWWyXznvk1UkVkYDz8it3AT/6G6EZ5CREjBnPUFnX0OTB43qVeLRYau5ns1CZy5xsi9VA5zw==",
         "dependencies": {
-          "Microsoft.Data.Sqlite.Core": "10.0.16",
-          "SQLitePCLRaw.bundle_e_sqlite3": "2.1.14",
           "SQLitePCLRaw.core": "2.1.14"
         }
       },
@@ -226,6 +208,16 @@
         "requested": "[10.0.16, )",
         "resolved": "10.0.16",
         "contentHash": "kKh8j78Ec09QGH5Vp82pHxlPIa6U1svZPpGDdKSLK9/3sj02Ot93CDLGZQe8rX8T0ga8dGmD4cOJM302qwMzxw=="
+      },
+      "SQLite3MC.PCLRaw.bundle": {
+        "type": "CentralTransitive",
+        "requested": "[2.8.0, )",
+        "resolved": "2.8.0",
+        "contentHash": "vAWi5bP1Mwil648X7cHnWdy72SFyXDHJm1HNqpA7HZuV2HCDpwboyey4TBRupCT5quh2Hnwr/HbVwynwUsBHfQ==",
+        "dependencies": {
+          "SQLite3MC.PCLRaw.lib": "2.8.0",
+          "SQLite3MC.PCLRaw.provider": "2.8.0"
+        }
       }
     }
   }

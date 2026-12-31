@@ -32,7 +32,7 @@ public sealed class LayerDependencyTests
         {
             Name(PersistenceAssembly),
             [
-                Name(PrimitivesAssembly), Name(DomainAssembly), Name(ApplicationAbstractionsAssembly),
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(ApplicationAbstractionsAssembly), Name(SecurityAbstractionsAssembly),
                 "Microsoft.EntityFrameworkCore", "Microsoft.EntityFrameworkCore.Abstractions", "Microsoft.EntityFrameworkCore.Relational",
                 "Microsoft.EntityFrameworkCore.Sqlite",
                 "Microsoft.Data.Sqlite",

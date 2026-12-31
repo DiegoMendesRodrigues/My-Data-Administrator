@@ -588,6 +588,7 @@
         <StackPanel Orientation="Horizontal" Spacing="18">
           <TextBlock Classes="status" Text="{Binding StatusText}" />
           <Button Name="AlertNotice" Classes="tool" Content="{Binding AlertNotice}" IsVisible="{Binding HasAlertNotice}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AlertsPage}" />
+          <TextBlock Classes="status" Name="DatabaseStatus" Text="{Binding DatabaseNotice}" IsVisible="{Binding HasDatabaseNotice}" />
           <TextBlock Classes="status" Name="TransactionStatus" Text="{Binding TransactionNotice}" />
           <TextBlock Classes="status" Text="{Binding EditorPosition}" IsVisible="{Binding HasWorkspace}" />
           <TextBlock Classes="status" Text="{Binding EditorSelection}" IsVisible="{Binding HasWorkspace}" />

@@ -7718,4 +7718,10 @@ Bei einer Wiederherstellung werden die aktuellen Daten ersetzt.</value>
   <data name="ManualNoShortcut" xml:space="preserve">
     <value>(kein Tastenkürzel)</value>
   </data>
+  <data name="StartupNewDatabase" xml:space="preserve">
+    <value>Neue Datenbank beginnen</value>
+  </data>
+  <data name="DatabaseUnprotected" xml:space="preserve">
+    <value>Lokale Datenbank unverschlüsselt: Der Kennwortspeicher ist nicht verfügbar</value>
+  </data>
 </root>

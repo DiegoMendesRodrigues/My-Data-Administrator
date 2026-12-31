@@ -6908,4 +6908,10 @@ A restore replaces the current data.</value>
   <data name="ManualNoShortcut" xml:space="preserve">
     <value>(no shortcut)</value>
   </data>
+  <data name="StartupNewDatabase" xml:space="preserve">
+    <value>Start a new database</value>
+  </data>
+  <data name="DatabaseUnprotected" xml:space="preserve">
+    <value>Local database not encrypted: the secret store is not available</value>
+  </data>
 </root>

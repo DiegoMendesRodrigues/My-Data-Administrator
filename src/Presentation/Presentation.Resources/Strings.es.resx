@@ -7718,4 +7718,10 @@ Restaurar sustituye los datos actuales.</value>
   <data name="ManualNoShortcut" xml:space="preserve">
     <value>(sin atajo)</value>
   </data>
+  <data name="StartupNewDatabase" xml:space="preserve">
+    <value>Empezar una base de datos nueva</value>
+  </data>
+  <data name="DatabaseUnprotected" xml:space="preserve">
+    <value>Base de datos local sin cifrar: el almacén de contraseñas no está disponible</value>
+  </data>
 </root>

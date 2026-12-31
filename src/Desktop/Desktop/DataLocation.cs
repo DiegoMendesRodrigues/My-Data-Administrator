@@ -104,7 +104,18 @@ internal sealed class DataLocation(string defaultDirectory, string currentDirect
 
             var copying = target + ".copying";
             File.Delete(copying);
-            LocalDatabaseCopy.Copy(source, copying);
+            if (LocalDatabaseProtection.IsPlain(source))
+            {
+                LocalDatabaseCopy.Copy(source, copying);
+            }
+            else
+            {
+                // Encrypted (ADR-MDA-053): there is no key yet and the application is closed, so the files are copied as they are.
+                File.Copy(source, copying);
+                CopyIfExists(source + "-wal", target + "-wal");
+            }
+
+            CopyIfExists(source + ".keyref", target + ".keyref");
             if (!OperatingSystem.IsWindows())
             {
                 File.SetUnixFileMode(copying, UnixFileMode.UserRead | UnixFileMode.UserWrite);
@@ -114,6 +125,14 @@ internal sealed class DataLocation(string defaultDirectory, string currentDirect
         }
 
         Write(defaultDirectory, pointer with { CopyFrom = null });
+    }
+
+    private static void CopyIfExists(string source, string target)
+    {
+        if (File.Exists(source))
+        {
+            File.Copy(source, target, overwrite: true);
+        }
     }
 
     private static void CreateForThisUser(string folder)

@@ -3355,4 +3355,10 @@ Dialeto de destino: {0}.</value>
   <data name="The access token is sent only to the official addresses of the cloud service: use the DNS name the provider gives to the server, not an IP address or a name of your own." xml:space="preserve">
     <value>O token de acesso só é enviado aos endereços oficiais do serviço de nuvem: use o nome DNS que o provedor dá ao servidor, e não um endereço IP ou um nome próprio.</value>
   </data>
+  <data name="The local database is encrypted and its key was not found in the secret store. The database was not changed." xml:space="preserve">
+    <value>O banco local está criptografado e a chave não foi encontrada no cofre de senhas. O banco não foi alterado.</value>
+  </data>
+  <data name="The local database is encrypted and the secret store of the system is not available. Unlock it and open the application again." xml:space="preserve">
+    <value>O banco local está criptografado e o cofre de senhas do sistema não está disponível. Desbloqueie-o e abra o aplicativo novamente.</value>
+  </data>
 </root>

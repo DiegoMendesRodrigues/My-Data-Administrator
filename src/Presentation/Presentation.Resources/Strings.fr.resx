@@ -7718,4 +7718,10 @@ Une restauration remplace les données actuelles.</value>
   <data name="ManualNoShortcut" xml:space="preserve">
     <value>(sans raccourci)</value>
   </data>
+  <data name="StartupNewDatabase" xml:space="preserve">
+    <value>Commencer une nouvelle base</value>
+  </data>
+  <data name="DatabaseUnprotected" xml:space="preserve">
+    <value>Base locale non chiffrée : le coffre de mots de passe n’est pas disponible</value>
+  </data>
 </root>

@@ -37,6 +37,12 @@ public sealed partial class ShellViewModel : ViewModelBase
     private SessionWorkspaceViewModel? _watched;
     private (IEditorDocument? Document, int Version, int Caret) _shownPlace;
 
+    /// <summary>The permanent warning of a local database kept without encryption (ADR-MDA-053); null when there is none.</summary>
+    public string? DatabaseNotice { get; }
+
+    /// <summary>Whether there is a warning about the local database.</summary>
+    public bool HasDatabaseNotice => DatabaseNotice is not null;
+
     /// <summary>Creates the shell with its pages, starting on the home page.</summary>
     public ShellViewModel(
         ConnectionsViewModel connections,
@@ -61,8 +67,10 @@ public sealed partial class ShellViewModel : ViewModelBase
         DebugViewModel debug,
         Projects.ProjectPanelViewModel? project = null,
         Git.GitViewModel? git = null,
-        GitHosting.GitHubViewModel? gitHub = null)
+        GitHosting.GitHubViewModel? gitHub = null,
+        IDatabaseProtectionStatus? databaseProtection = null)
     {
+        DatabaseNotice = databaseProtection?.IsUnprotected == true ? Strings.DatabaseUnprotected : null;
         ArgumentNullException.ThrowIfNull(workspaces);
         ArgumentNullException.ThrowIfNull(preferences);
         _workspaces = workspaces;

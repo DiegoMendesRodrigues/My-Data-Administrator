@@ -17,7 +17,8 @@ public static class PersistenceServiceCollectionExtensions
 
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton(options);
-        services.AddDbContext<MdaDbContext>(o => o.UseSqlite(options.ConnectionString));
+        services.TryAddSingleton<LocalDatabaseKey>();
+        services.AddDbContext<MdaDbContext>((provider, o) => o.UseSqlite(provider.GetRequiredService<LocalDatabaseKey>().ConnectionString(options)));
         services.AddScoped<IConnectionProfileRepository, ConnectionProfileRepository>();
         services.AddScoped<IQueryHistoryRepository, QueryHistoryRepository>();
         services.AddScoped<IEditorDraftRepository, EditorDraftRepository>();

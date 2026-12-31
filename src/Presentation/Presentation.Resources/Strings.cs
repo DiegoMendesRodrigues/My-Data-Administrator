@@ -51,6 +51,12 @@ public static class Strings
     /// <summary>Fechar</summary>
     public static string StartupErrorClose => Get(nameof(StartupErrorClose));
 
+    /// <summary>StartupNewDatabase</summary>
+    public static string StartupNewDatabase => Get(nameof(StartupNewDatabase));
+
+    /// <summary>DatabaseUnprotected</summary>
+    public static string DatabaseUnprotected => Get(nameof(DatabaseUnprotected));
+
     /// <summary>Nova conexão</summary>
     public static string ConnectionsNew => Get(nameof(ConnectionsNew));
 

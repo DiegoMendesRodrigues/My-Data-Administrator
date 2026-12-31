@@ -6908,4 +6908,10 @@ Restaurar substitui os dados atuais.</value>
   <data name="ManualNoShortcut" xml:space="preserve">
     <value>(sem atalho)</value>
   </data>
+  <data name="StartupNewDatabase" xml:space="preserve">
+    <value>Começar um banco novo</value>
+  </data>
+  <data name="DatabaseUnprotected" xml:space="preserve">
+    <value>Banco local sem criptografia: o cofre de senhas não está disponível</value>
+  </data>
 </root>

@@ -13,6 +13,7 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite;
 public sealed partial class LocalDatabaseInitializer(
     MdaDbContext db,
     LocalStorageOptions options,
+    LocalDatabaseKey key,
     TimeProvider timeProvider,
     ILogger<LocalDatabaseInitializer> logger)
 {
@@ -32,6 +33,7 @@ public sealed partial class LocalDatabaseInitializer(
             var pending = (await db.Database.GetPendingMigrationsAsync(cancellationToken)).ToArray();
             if (pending.Length == 0)
             {
+                RemovePlainCopies();
                 return Result.Success();
             }
 
@@ -43,6 +45,7 @@ public sealed partial class LocalDatabaseInitializer(
 
             await db.Database.MigrateAsync(cancellationToken);
             LogMigrated(logger, pending.Length, pending[^1]);
+            RemovePlainCopies();
             return Result.Success();
         }
         catch (Exception ex) when (ex is SqliteException or IOException or UnauthorizedAccessException or InvalidOperationException)
@@ -61,9 +64,21 @@ public sealed partial class LocalDatabaseInitializer(
         var stamp = timeProvider.GetUtcNow().ToString("yyyyMMdd'T'HHmmss'Z'", CultureInfo.InvariantCulture);
         var target = $"{options.DatabasePath}.{stamp}.bak";
 
-        LocalDatabaseCopy.Copy(options.DatabasePath, target);
+        LocalDatabaseCopy.Copy(options.DatabasePath, target, key.Password);
         return target;
     }
+
+    // Only after the encrypted database opened and is up to date (ADR-MDA-053).
+    private void RemovePlainCopies()
+    {
+        if (key.IsProtected && LocalDatabaseProtection.RemovePlainCopies(options.DatabasePath) is > 0 and var removed)
+        {
+            LogRemovedPlain(logger, removed);
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Removed {Count} local database copies without encryption")]
+    private static partial void LogRemovedPlain(ILogger logger, int count);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Local database backed up to {BackupPath} before migration")]
     private static partial void LogBackedUp(ILogger logger, string backupPath);

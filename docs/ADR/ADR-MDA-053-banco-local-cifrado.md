@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | **Aprovado** pelo responsável pelo produto em 2026-12-22 (cifrar o banco local). A aprovação veio antes da redação; as escolhas abaixo podem ser revistas. **Não implementado.** |
+| Status | **Aprovado** pelo responsável pelo produto em 2026-12-22 (cifrar o banco local). A aprovação veio antes da redação; as escolhas abaixo podem ser revistas. Implementado na Sprint 63 (31/12/2026); aceite manual pendente. |
 | Data | 2026-12-22 |
 | Requisitos | RNF de segurança da EFT §23; ADR-MDA-003, 006, 016 |
 | Substitui | — |
@@ -41,3 +41,13 @@ Opção 1, condicionada a uma PoC.
 2. Contrato do conector SQLite inteiro com o novo provedor.
 3. Migração interrompida no meio não perde dados.
 4. Windows e Linux, com e sem cofre.
+
+## Complemento de 31/12/2026: resultado da PoC e implementação
+
+A PoC (`poc/POC-03-banco-cifrado`, workflow `poc-banco.yml`) passou no Windows. Dois pontos mudam o desenho, sem mudar a decisão:
+
+- A API de backup não copia de um banco em claro para um cifrado. A migração copia o arquivo, cifra a cópia com `PRAGMA rekey`, confere (cabeçalho, `quick_check` e contagem de linhas por tabela) e só então troca os arquivos.
+- O `rekey` exige sair do modo WAL, que o EF Core usa. A mudança de modo também impede a cifragem enquanto outra instância usa o banco.
+
+O bundle traz o `SQLitePCLRaw.core` 3.0.2. A referência da chave fica em `mda.db.keyref` (nunca a chave). As cópias em claro são removidas depois que o banco cifrado abre e as migrações terminam. A biblioteca nova lista funções repetidas do SQLite, e o conector passou a agrupá-las.
+

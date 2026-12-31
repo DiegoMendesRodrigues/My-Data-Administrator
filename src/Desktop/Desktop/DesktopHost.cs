@@ -81,6 +81,8 @@ internal static class DesktopHost
         builder.Services.AddMdaApplication();
         builder.Services.AddMdaPersistence(new LocalStorageOptions(paths.DatabasePath));
         AddSecretStore(builder.Services);
+        builder.Services.AddSingleton<LocalDatabaseProtection>();
+        builder.Services.AddSingleton<IDatabaseProtectionStatus, DatabaseProtectionStatus>();
         builder.Services.AddMdaConnectivity();
         builder.Services.AddMdaSql();
         builder.Services.AddMdaSecurity();
