@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | **Aprovado** (27/12/2026; Fase 14); não implementado |
+| Status | **Aprovado** (27/12/2026; Fase 14); implementado (Fase 14), aceite manual pendente |
 | Data | 2026-12-27 |
 | Requisitos | RF-MDA-031, CA-MDA-006, 007 e 009; estende os ADRs 080, 081 e 084 |
 | Substitui | — |

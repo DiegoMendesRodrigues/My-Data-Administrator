@@ -1,4 +1,4 @@
-# Fase 9: consolidação e lançamento (Sprints 63 a 70)
+# Fase 9: consolidação e lançamento (Sprints 63 a 70, 126 e 127)
 
 **Estado:** plano proposto em 22/12/2026, depois do encerramento da Fase 8. Nenhuma sprint começou. As sprints foram renumeradas em 25/12/2026, porque 58 a 62 foram usadas na Fase 10, e o banco local cifrado (ADR-MDA-053) entrou como Sprint 63, antes da versão candidata. Também em 25/12/2026, o responsável decidiu executar esta fase depois da [Fase 11](Fase-11-ferramentas-de-dados.md), que entra na versão candidata.
 
@@ -8,7 +8,7 @@
 
 ## Ponto de partida
 
-- Há um executável (`MyDataAdministrator`) e um host auxiliar (`MyDataAdministrator.ConnectorHost`); versão `0.1.0` no projeto Desktop.
+- Há um executável (`MyDataAdministrator`) e um host auxiliar (`MyDataAdministrator.ConnectorHost`); versão `0.1.0` no projeto Desktop (passou a `0.9.0` em 31/12/2026, a versão da primeira release).
 - O CI faz restore travado, formato, build e testes em Windows e Ubuntu; `dependencies.yml` verifica vulnerabilidades. **Não há pipeline de release, SBOM, pacote, instalador nem assinatura.**
 - O ADR-MDA-007 já decide: publicação autocontida x86-64 sem trimming, host na mesma pasta com hash conferido, Inno Setup e ZIP no Windows, `nfpm` (DEB, RPM), tarball e AppImage no Linux, SHA-256, atestação, SignPath Foundation, atualização só por aviso opcional.
 - Os aceites manuais das Fases 3, 4, 6, 7, 8 e 11 não foram feitos; o da Fase 10 é parcial. O da Fase 5 foi concluído.
@@ -25,8 +25,52 @@
 | 68 | **Aviso de atualização** (ADR-007, opção E1): desligado por padrão, consulta só os metadados da última release, avisa e abre a página; nada é baixado nem instalado | Testes com servidor falso; sem ligar, nenhuma requisição | 64 |
 | 69 | **Endurecimento e compatibilidade.** Revisão de segurança e de licenças (inclui a Oracle FUTC e os avisos de cada pacote), matriz de versões dos SGBDs e drivers (ADR-MDA-054, a redigir), conferência de traduções e de acessibilidade que um teste alcança | Achados corrigidos ou registrados com dono; matriz publicada em `docs/connectors/` | 57 |
 | 70 | **Documentação e encerramento.** Guia de instalação por sistema, manual do usuário, diagramas de arquitetura, notas de versão `1.0.0-rc.1`, `SECURITY.md`, `docs/plano/Fase-9-aceite.md`, `CLAUDE.md` | A lista da EFT §29 está completa | 65 a 69 |
+| 126 | **Material da Microsoft Store** (envio pelo Partner Center como aplicativo EXE, sem MSIX), nos seis idiomas. Ver a seção abaixo | Todo o material está em `store/`, completo nos seis idiomas, conferido contra os requisitos vigentes do Partner Center | 65, 69, 70 |
+| 127 | **Atualização de todos os documentos `.md`** do projeto. Última sprint da fase. Ver a seção abaixo | Todos revisados, com relatório; links e testes de documentação passam | 63 a 70, 126 |
 
 Podem correr em paralelo: 65 e 66; 68 e 69.
+
+## Sprint 126: material da Microsoft Store
+
+Acrescentada em 31/12/2026 a pedido do responsável pelo produto. Todo o material fica em `store/`, que está no `.gitignore` e **não vai para o GitHub**. Só o código que gera as capturas é versionado.
+
+**Idiomas:** pt-BR, pt-PT, en-US, es-ES, de-DE e fr-FR, em `store/<idioma>/`.
+
+**Por idioma:**
+
+- Textos da página: nome, descrição, descrição curta, novidades da versão, lista de recursos, termos de pesquisa, direitos autorais e termos de licença.
+- Capturas de tela **no idioma da própria página**, em PNG, de 1366×768 ou mais, até 10 por idioma (pelo menos 4), com legenda. Geradas do aplicativo com o banco de demonstração, sem dados reais e sem logotipos de terceiros (a tela de tipo de conexão fica de fora).
+- Endereços da política de privacidade, do site e do suporte, no idioma correspondente.
+
+**Comum a todos (`store/comum/`):**
+
+- Logotipos da Store nos tamanhos exigidos.
+- Roteiro de envio pelo Partner Center, passo a passo: conta de desenvolvedor, reserva do nome, preço e mercados, propriedades (categoria e requisitos do sistema), questionário de classificação etária (respostas propostas), pacote (endereço HTTPS versionado do instalador, arquitetura x64, parâmetros de instalação silenciosa, idiomas), declaração de dependências e notas para a certificação.
+- Lista de conferência antes do envio.
+
+**Condições do pacote** (conferir na documentação da Microsoft ao executar a sprint):
+
+- O instalador EXE precisa estar **assinado (Authenticode)** pelo publicador, pois a Store não assina EXE nem MSI. **Sem certificado não há envio**: depende do SignPath ou de outro certificado, apesar da decisão 3 valer para a release no GitHub.
+- O instalador é offline, instala em silêncio e o arquivo no endereço enviado nunca muda.
+- A permissão para os nomes e logotipos dos bancos de dados precisa estar resolvida antes da publicação.
+
+Criar a conta, aceitar os termos e enviar são atos do responsável.
+
+## Sprint 127: atualização de todos os documentos `.md`
+
+Acrescentada em 31/12/2026 a pedido do responsável pelo produto. É a **última sprint da fase**: roda depois de todas as outras, inclusive a 126.
+
+**Alcance:** todos os arquivos `.md` versionados do repositório (`git ls-files "*.md"`), entre eles README, `CLAUDE.md`, `CONTRIBUTING.md`, `SECURITY.md`, `INSTALL.md`, `THIRD-PARTY-NOTICES.md`, modelos do `.github/`, `docs/` (EFT, EAS, DADS, ADRs, planos, aceites, conectores, IA, interface) e o manual nos seis idiomas. As pastas não versionadas (`Apoio/`, `store/`, `website/`) ficam de fora.
+
+**O que conferir em cada um:** situação e datas, versão, nomes de arquivos, comandos, caminhos e links, e o texto contra o que o código faz.
+
+**Regras:**
+
+- Nos ADRs e nos documentos de histórico, atualizar a situação e acrescentar complementos datados, sem reescrever a decisão registrada.
+- O manual mantém a mesma estrutura e os mesmos identificadores nos seis idiomas (`ManualTests`).
+- Não declarar como feito um aceite manual que não foi feito.
+
+**Pronto quando:** cada arquivo da lista foi revisado, com um relatório do que mudou e do que ficou igual, os links relativos funcionam e os testes que leem a documentação passam.
 
 ## Decisões de desenho
 
@@ -51,7 +95,7 @@ Podem correr em paralelo: 65 e 66; 68 e 69.
 
 ## Fora do escopo
 
-Atualização automática, MSIX, arm64, macOS, telemetria, lojas e repositórios de distribuição, Informix (reservado, ADR-MDA-041), parser e LSP por dialeto (ADR-MDA-008 continua pendente), Data Quality e Modeling Assistant.
+Atualização automática, MSIX, arm64, macOS, telemetria, repositórios de distribuição e lojas (exceto o material da Microsoft Store, Sprint 126), Informix (reservado, ADR-MDA-041), parser e LSP por dialeto (ADR-MDA-008 continua pendente), Data Quality e Modeling Assistant.
 
 ## Riscos
 

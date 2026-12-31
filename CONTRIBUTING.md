@@ -36,7 +36,7 @@ Warnings quebram o build (`TreatWarningsAsErrors`). Tipos públicos precisam de 
 - Falhas esperadas retornam `Result<T>`; I/O recebe `CancellationToken`; métodos assíncronos terminam em `Async`.
 - Tipos de driver não aparecem em Domain, Application ou Presentation.
 - Pacotes NuGet só em `Directory.Packages.props`, com o lock file atualizado e a licença registrada em `THIRD-PARTY-NOTICES.md`.
-- Textos da interface nos dois arquivos de recursos (`Strings.resx` e `Strings.en.resx`); função com item de menu ou atalho entra no `ShortcutRegistry`.
+- Textos da interface nos seis arquivos de recursos (`Strings.resx` e `Strings.{pt-PT,en,es,de,fr}.resx`); função com item de menu ou atalho entra no `ShortcutRegistry`.
 - Gravação em banco passa por prévia, confirmação, Security Engine, bloqueio em somente leitura e auditoria sem valores.
 
 ## Testes

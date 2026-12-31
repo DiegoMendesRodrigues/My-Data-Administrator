@@ -28,6 +28,6 @@ Resumen de las capacidades. "Completo" significa consultar, explorar, abrir y ed
 En todas, el editor es de solo lectura, y no hay exportación, importación, transacciones, modelo ni transferencia.
 
 - **MongoDB**: editar documentos, colecciones, bases de datos, índices, vistas, validador y usuarios; búsqueda; copia de seguridad con `mongodump`.
-- **FerretDB**: como MongoDB, sin edición de documentos, vistas, validadores ni copia de seguridad.
+- **FerretDB**: como MongoDB, sin vistas, validadores ni copia de seguridad.
 - **CouchDB, Couchbase, Cosmos DB, DynamoDB, Cassandra**: edición de un elemento cada vez y administración de contenedores e índices, según la base de datos. Sin copia de seguridad. Usuarios en CouchDB, Couchbase y Cassandra.
 - **Redis y Valkey**: editar claves, vaciar la base de datos lógica, usuarios y copia de seguridad con `redis-cli`.
