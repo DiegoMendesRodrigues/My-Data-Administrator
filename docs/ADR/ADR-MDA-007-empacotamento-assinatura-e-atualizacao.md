@@ -80,3 +80,16 @@ Aprovadas as recomendações: Inno Setup e ZIP no Windows, MSIX fora da primeira
 - A release por tag publica direto (não como rascunho), a pedido do responsável, na versão 0.9.0.
 - Não há passo de assinatura no pipeline: ele entra quando houver certificado.
 - Ferramentas fixadas por versão e hash: Inno Setup 7.1.1, nfpm 2.49.2, appimagetool 1.9.1, runtime AppImage 20251108 e CycloneDX 6.1.1.
+
+## Complemento (31/12/2026): a versão atual vem do website
+
+A pedido do responsável pelo produto, o aviso de versão nova (opção E1) deixa de consultar as releases do GitHub e lê `https://mydataadministrator.aplicativoia.online/version.php` (JSON, chave `version`). Continua anônimo, sem redirecionamento, com resposta limitada a 64 KiB e a consulta automática desligada por padrão. Versão igual à do aplicativo mostra a janela "Atualizado"; **qualquer versão diferente** mostra "Nova versão", com o botão que abre o website (endereço fixo no aplicativo, nunca lido da resposta).
+
+## Complemento (31/12/2026): MSIX para a Microsoft Store
+
+A pedido do responsável pelo produto, o aplicativo vai para a Microsoft Store como **MSIX** (produto `9P3MJMSP6B92`), o que substitui a decisão de deixar o MSIX fora da primeira versão. Motivo: a Store assina o MSIX, e o envio de EXE exigiria um certificado Authenticode que o projeto não tem. Os instaladores da release do GitHub não mudam.
+
+- `eng/packaging/windows/msix.ps1` e `AppxManifest.xml`; identidade do Partner Center; só x64 e Windows 11; capacidade `runFullTrust`.
+- A versão do pacote não pode começar em 0 na Store; o parâmetro `-PackageVersion` a separa da versão do aplicativo.
+- **Diferença de comportamento:** em um pacote MSIX o Windows redireciona as gravações em `%LOCALAPPDATA%` para a área do pacote, e desinstalar o aplicativo da Store **apaga** o banco local. No instalador EXE os dados são preservados.
+- O pacote não foi instalado em nenhuma máquina antes do envio (exigiria modo de desenvolvedor ou um certificado de teste): a certificação da Store é o primeiro teste.

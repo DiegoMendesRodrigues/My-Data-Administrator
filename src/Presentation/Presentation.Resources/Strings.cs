@@ -1525,8 +1525,20 @@ public static class Strings
     /// <summary>UpdateAvailable</summary>
     public static string UpdateAvailable => Get(nameof(UpdateAvailable));
 
-    /// <summary>UpdateNone</summary>
-    public static string UpdateNone => Get(nameof(UpdateNone));
+    /// <summary>UpdateCurrentTitle</summary>
+    public static string UpdateCurrentTitle => Get(nameof(UpdateCurrentTitle));
+
+    /// <summary>UpdateCurrentText</summary>
+    public static string UpdateCurrentText => Get(nameof(UpdateCurrentText));
+
+    /// <summary>UpdateNewTitle</summary>
+    public static string UpdateNewTitle => Get(nameof(UpdateNewTitle));
+
+    /// <summary>UpdateNewText</summary>
+    public static string UpdateNewText => Get(nameof(UpdateNewText));
+
+    /// <summary>UpdateDownload</summary>
+    public static string UpdateDownload => Get(nameof(UpdateDownload));
 
     /// <summary>UpdateCheckFailed</summary>
     public static string UpdateCheckFailed => Get(nameof(UpdateCheckFailed));

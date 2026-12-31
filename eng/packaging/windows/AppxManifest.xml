@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MSIX package for the Microsoft Store (ADR-MDA-007, supplement of 31/12/2026). The identity comes from Partner Center; the Store signs the package. -->
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap rescap">
+  <Identity Name="DiegoMendesRodrigues.MyDataAdministrator" Publisher="CN=9B7A62C5-2D2E-42C3-AEAC-C3C5FFA0E614" Version="@VERSION@" ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>My Data Administrator</DisplayName>
+    <PublisherDisplayName>Diego Mendes Rodrigues</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="pt-BR" />
+    <Resource Language="pt-PT" />
+    <Resource Language="en-US" />
+    <Resource Language="es-ES" />
+    <Resource Language="de-DE" />
+    <Resource Language="fr-FR" />
+  </Resources>
+  <Applications>
+    <Application Id="App" Executable="MyDataAdministrator.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="My Data Administrator" Description="My Data Administrator" BackgroundColor="transparent"
+                          Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png" />
+    </Application>
+  </Applications>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

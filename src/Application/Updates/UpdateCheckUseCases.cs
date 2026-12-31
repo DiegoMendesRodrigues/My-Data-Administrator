@@ -22,7 +22,7 @@ internal sealed class UpdateCheckUseCases(IPreferenceRepository preferences, IRe
     public Task<Result<Unit>> SetEnabledAsync(bool enabled, CancellationToken cancellationToken) =>
         preferences.SetAsync(EnabledKey, enabled ? "true" : "false", cancellationToken);
 
-    public async Task<Result<string?>> FindNewerAsync(string currentVersion, bool automatic, CancellationToken cancellationToken)
+    public async Task<Result<string?>> FindOtherAsync(string currentVersion, bool automatic, CancellationToken cancellationToken)
     {
         if (automatic)
         {
@@ -43,21 +43,13 @@ internal sealed class UpdateCheckUseCases(IPreferenceRepository preferences, IRe
             await preferences.SetAsync(LastCheckKey, time.GetUtcNow().ToString("O", CultureInfo.InvariantCulture), cancellationToken);
         }
 
-        var latest = await feed.GetLatestTagAsync(cancellationToken);
+        var latest = await feed.GetLatestVersionAsync(cancellationToken);
         if (latest.IsFailure)
         {
             return latest.Error!;
         }
 
-        return Result<string?>.Success(
-            Parse(latest.Value) is { } published && Parse(currentVersion) is { } current && published > current
-                ? published.ToString(3)
-                : null);
+        // Any other version is a new one: the site says which version is current.
+        return Result<string?>.Success(latest.Value == currentVersion ? null : latest.Value);
     }
-
-    // "v1.2.3" or "1.2.3"; anything else, such as a pre-release, is not offered.
-    private static Version? Parse(string? tag) =>
-        tag is not null && Version.TryParse(tag.StartsWith('v') ? tag[1..] : tag, out var version) && version.Build >= 0 && version.Revision < 0
-            ? version
-            : null;
 }

@@ -31,7 +31,7 @@ La base locale de l’application (connexions, historique, brouillons et audit) 
 ## Nouvelles versions {#atualizacoes}
 <!-- covers: checkUpdates -->
 
-**Aide** › **Rechercher des mises à jour** interroge la page des versions sur GitHub et l’indique dans la barre d’état ; rien n’est téléchargé ni installé. La recherche automatique, une fois par jour, est désactivée et s’active dans les **Préférences**.
+**Aide** › **Rechercher des mises à jour** consulte la version actuelle publiée sur le site web de My Data Administrator et répond dans une fenêtre : **À jour**, si vous utilisez déjà la version actuelle, ou **Nouvelle version**, avec le bouton **Télécharger la nouvelle version**, qui ouvre le site web. L’application ne télécharge et n’installe rien. Si la consultation échoue, la barre d’état l’indique. La recherche automatique, une fois par jour, est désactivée et s’active dans les **Préférences** ; elle ne prévient que dans la barre d’état.
 
 ## Raccourcis clavier {#atalhos}
 <!-- covers: shortcuts -->

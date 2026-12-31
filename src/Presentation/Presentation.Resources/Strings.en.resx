@@ -6917,8 +6917,21 @@ A restore replaces the current data.</value>
   <data name="UpdateAvailable" xml:space="preserve">
     <value>New version {0} available</value>
   </data>
-  <data name="UpdateNone" xml:space="preserve">
-    <value>You already use the latest version</value>
+  <data name="UpdateCurrentTitle" xml:space="preserve">
+    <value>Up to date</value>
+  </data>
+  <data name="UpdateCurrentText" xml:space="preserve">
+    <value>This is the current version of My Data Administrator.</value>
+  </data>
+  <data name="UpdateNewTitle" xml:space="preserve">
+    <value>New version</value>
+  </data>
+  <data name="UpdateNewText" xml:space="preserve">
+    <value>There is a new version of My Data Administrator,
+update as soon as possible.</value>
+  </data>
+  <data name="UpdateDownload" xml:space="preserve">
+    <value>Download the new version</value>
   </data>
   <data name="UpdateCheckFailed" xml:space="preserve">
     <value>Could not check for a new version</value>

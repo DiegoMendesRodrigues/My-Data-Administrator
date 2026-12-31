@@ -7,11 +7,14 @@ using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 
 namespace MyDataAdministrator.Presentation.ViewModels;
 
-/// <summary>The notice of a new version in the status bar (ADR-MDA-007): it says and opens the page, nothing more.</summary>
+/// <summary>The notice of a new version (ADR-MDA-007): it says and opens the website, nothing more.</summary>
 public sealed partial class UpdatesViewModel(IUseCaseRunner useCases, AppInfo app) : ViewModelBase
 {
     /// <summary>The only page the notice opens.</summary>
-    public static readonly Uri ReleasePage = new("https://github.com/DiegoMendesRodrigues/My-Data-Administrator/releases/latest");
+    public static readonly Uri DownloadPage = new("https://mydataadministrator.aplicativoia.online");
+
+    /// <summary>A check the user asked for was answered; true when there is a new version.</summary>
+    public event EventHandler<bool>? Answered;
 
     /// <summary>What to tell in the status bar; null when there is nothing.</summary>
     [ObservableProperty]
@@ -46,14 +49,19 @@ public sealed partial class UpdatesViewModel(IUseCaseRunner useCases, AppInfo ap
     private async Task CheckAsync()
     {
         var found = await FindAsync(automatic: false);
-        Notice = found.IsFailure ? Strings.UpdateCheckFailed
-            : found.Value is { } version ? Strings.Format(Strings.UpdateAvailable, version)
-            : Strings.UpdateNone;
+        if (found.IsFailure)
+        {
+            Notice = Strings.UpdateCheckFailed;
+            return;
+        }
+
+        Notice = found.Value is { } version ? Strings.Format(Strings.UpdateAvailable, version) : null;
+        Answered?.Invoke(this, found.Value is not null);
     }
 
     private Task<Result<string?>> FindAsync(bool automatic)
     {
         var current = app.Version;
-        return useCases.RunAsync<IUpdateCheckUseCases, Result<string?>>(uc => uc.FindNewerAsync(current, automatic, CancellationToken.None));
+        return useCases.RunAsync<IUpdateCheckUseCases, Result<string?>>(uc => uc.FindOtherAsync(current, automatic, CancellationToken.None));
     }
 }

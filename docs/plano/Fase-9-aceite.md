@@ -16,6 +16,7 @@
 ## Depende de uma pessoa
 
 - [ ] Instalar, atualizar e desinstalar em uma máquina Windows 11 limpa.
+- [ ] Ajuda > Verificar atualizações no aplicativo instalado: janelas Atualizado e Nova versão, botão de download e falha sem rede.
 - [ ] Instalar e abrir a interface em cada distribuição Linux da EFT, em X11 e Wayland, com o cofre do sistema.
 - [ ] Conferir a conversão do banco local já usado (com cópia prévia da pasta de dados).
 - [ ] Aceites manuais das Fases 3, 4, 6, 7, 8, 10, 11, 12, 13, 14 e 15.
@@ -23,4 +24,5 @@
 - [ ] Revisar a licença FUTC da Oracle (dono: responsável pelo produto).
 - [ ] Permissão para usar os nomes e logotipos dos bancos.
 - [ ] Certificado de assinatura (SignPath ou outro) e chave GPG dos pacotes Linux.
-- [ ] Enviar o material à Microsoft Store (exige o instalador assinado).
+- [x] Enviar o material à Microsoft Store (31/12/2026, como MSIX, produto 9P3MJMSP6B92; complemento do ADR-MDA-007).
+- [ ] Confirmar a certificação e instalar a versão da Store em uma máquina (o MSIX não foi instalado antes do envio).

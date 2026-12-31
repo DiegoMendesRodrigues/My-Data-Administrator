@@ -31,7 +31,7 @@ O banco local do aplicativo (conexões, histórico, rascunhos e auditoria) é cr
 ## Versões novas {#atualizacoes}
 <!-- covers: checkUpdates -->
 
-**Ajuda** › **Verificar atualizações** consulta a página de versões no GitHub e avisa na barra de status; nada é baixado nem instalado. A consulta automática, uma vez por dia, vem desligada e é ligada em **Preferências**.
+**Ajuda** › **Verificar atualizações** consulta a versão atual publicada no website do My Data Administrator e responde em uma janela: **Atualizado**, quando você já usa a versão atual, ou **Nova versão**, com o botão **Download da nova versão**, que abre o website. Nada é baixado nem instalado pelo aplicativo. Se a consulta falhar, o aviso aparece na barra de status. A consulta automática, uma vez por dia, vem desligada e é ligada em **Preferências**; ela só avisa na barra de status.
 
 ## Atalhos de teclado {#atalhos}
 <!-- covers: shortcuts -->

@@ -35,7 +35,7 @@ A ordem é: **Arquivo, Banco de Dados, Editor SQL, Ferramentas, Editar, Navegar,
 | Ajuda | Teclas de atalho | Janela **Teclas de atalho**: escolher, remover e restaurar o atalho de cada função | Ativo |
 | | Sobre | Janela Sobre: logotipo, versão, desenvolvedor e LinkedIn, licença, website no idioma da interface e GitHub | Ativo |
 | | Manual do usuário (F1) | Janela do manual no idioma da interface | Ativo |
-| | Verificar atualizações | Consulta a última versão publicada e avisa na barra de status; nada é baixado (ADR-MDA-007) | Ativo |
+| | Verificar atualizações | Consulta `version.php` no website e responde nas janelas Atualizado ou Nova versão; nada é baixado (ADR-MDA-007) | Ativo |
 
 Itens ainda sem função ficam desabilitados com dica "Disponível em uma versão futura". A janela abre maximizada.
 

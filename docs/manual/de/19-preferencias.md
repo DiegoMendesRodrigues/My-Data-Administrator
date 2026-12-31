@@ -31,7 +31,7 @@ Die lokale Datenbank der Anwendung (Verbindungen, Verlauf, Entwürfe und Protoko
 ## Neue Versionen {#atualizacoes}
 <!-- covers: checkUpdates -->
 
-**Hilfe** › **Nach Updates suchen** fragt die Versionsseite auf GitHub ab und meldet das Ergebnis in der Statusleiste; nichts wird heruntergeladen oder installiert. Die automatische Suche einmal am Tag ist ausgeschaltet und wird in den **Einstellungen** eingeschaltet.
+**Hilfe** › **Nach Updates suchen** liest die aktuelle Version, die auf der Website von My Data Administrator veröffentlicht ist, und antwortet in einem Fenster: **Aktuell**, wenn Sie bereits die aktuelle Version verwenden, oder **Neue Version** mit der Schaltfläche **Neue Version herunterladen**, die die Website öffnet. Die Anwendung lädt und installiert nichts. Schlägt die Abfrage fehl, steht das in der Statusleiste. Die automatische Suche einmal am Tag ist ausgeschaltet und wird in den **Einstellungen** eingeschaltet; sie meldet sich nur in der Statusleiste.
 
 ## Tastenkombinationen {#atalhos}
 <!-- covers: shortcuts -->

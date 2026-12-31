@@ -31,7 +31,7 @@ The local database of the application (connections, history, drafts and audit) i
 ## New versions {#atualizacoes}
 <!-- covers: checkUpdates -->
 
-**Help** › **Check for updates** asks the releases page on GitHub and tells you in the status bar; nothing is downloaded or installed. The automatic check, once a day, is off by default and is turned on in **Preferences**.
+**Help** › **Check for updates** reads the current version published on the My Data Administrator website and answers in a window: **Up to date**, when you already use the current version, or **New version**, with the **Download the new version** button, which opens the website. The application downloads and installs nothing. If the check fails, the status bar says so. The automatic check, once a day, is off by default and is turned on in **Preferences**; it only tells you in the status bar.
 
 ## Keyboard shortcuts {#atalhos}
 <!-- covers: shortcuts -->

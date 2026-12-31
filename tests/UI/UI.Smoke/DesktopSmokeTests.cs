@@ -205,6 +205,16 @@ public sealed partial class DesktopSmokeTests : IAsyncLifetime
             Pump();
             Snapshot(shortcuts, "01i-shortcuts");
             shortcuts.Close();
+            foreach (var hasNewVersion in new[] { false, true })
+            {
+                var update = new MyDataAdministrator.Presentation.Controls.Services.UpdateWindow(hasNewVersion);
+                update.Show();
+                Pump();
+                Assert.Equal(hasNewVersion, update.GetVisualDescendants().OfType<Button>().Any(b => b.Name == "UpdateDownload"));
+                Snapshot(update, hasNewVersion ? "01j2-new-version" : "01j1-up-to-date");
+                update.Close();
+            }
+
             return null;
         },
         Ct);

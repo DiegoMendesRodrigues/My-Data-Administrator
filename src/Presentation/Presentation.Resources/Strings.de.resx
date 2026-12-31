@@ -7727,8 +7727,21 @@ Bei einer Wiederherstellung werden die aktuellen Daten ersetzt.</value>
   <data name="UpdateAvailable" xml:space="preserve">
     <value>Neue Version {0} verfügbar</value>
   </data>
-  <data name="UpdateNone" xml:space="preserve">
-    <value>Sie verwenden bereits die neueste Version</value>
+  <data name="UpdateCurrentTitle" xml:space="preserve">
+    <value>Aktuell</value>
+  </data>
+  <data name="UpdateCurrentText" xml:space="preserve">
+    <value>Dies ist die aktuelle Version von My Data Administrator.</value>
+  </data>
+  <data name="UpdateNewTitle" xml:space="preserve">
+    <value>Neue Version</value>
+  </data>
+  <data name="UpdateNewText" xml:space="preserve">
+    <value>Es gibt eine neue Version von My Data Administrator,
+bitte aktualisieren Sie so bald wie möglich.</value>
+  </data>
+  <data name="UpdateDownload" xml:space="preserve">
+    <value>Neue Version herunterladen</value>
   </data>
   <data name="UpdateCheckFailed" xml:space="preserve">
     <value>Es konnte nicht nach einer neuen Version gesucht werden</value>

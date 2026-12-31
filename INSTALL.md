@@ -2,7 +2,7 @@
 
 Como instalar o My Data Administrator **0.9.0** no Windows 11 e no Linux.
 
-Os instaladores ficam na [página de versões](https://github.com/DiegoMendesRodrigues/My-Data-Administrator/releases/latest). Eles não são assinados e o aplicativo não está na Microsoft Store. Também é possível compilar a partir do código.
+Os instaladores ficam na [página de versões](https://github.com/DiegoMendesRodrigues/My-Data-Administrator/releases/latest). Eles não são assinados. A versão da [Microsoft Store](https://apps.microsoft.com/detail/9P3MJMSP6B92) depende da certificação da Microsoft; nela, desinstalar o aplicativo apaga também os dados locais. Também é possível compilar a partir do código.
 
 ## Instalar pelo pacote
 
@@ -93,7 +93,7 @@ Ali ficam o banco local do aplicativo (cifrado; a chave fica no cofre do sistema
 
 ## Atualizar
 
-Feche o aplicativo e instale a versão nova por cima (ou publique de novo). Ao atualizar de uma cópia compilada antes da 0.9.0, copie a pasta de dados: o banco local é convertido para cifrado na primeira abertura. Os dados são preservados. Antes de migrar o banco local, o aplicativo cria uma cópia `.bak`.
+**Ajuda > Verificar atualizações** diz se há uma versão nova. Feche o aplicativo e instale a versão nova por cima (ou publique de novo). Ao atualizar de uma cópia compilada antes da 0.9.0, copie a pasta de dados: o banco local é convertido para cifrado na primeira abertura. Os dados são preservados. Antes de migrar o banco local, o aplicativo cria uma cópia `.bak`.
 
 ## Remover
 

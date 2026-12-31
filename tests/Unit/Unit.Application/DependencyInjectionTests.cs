@@ -100,8 +100,8 @@ public sealed class DependencyInjectionTests
 
     private sealed class NoReleases : MyDataAdministrator.Application.Abstractions.Updates.IReleaseFeed
     {
-        public Task<MyDataAdministrator.BuildingBlocks.Result<string?>> GetLatestTagAsync(CancellationToken cancellationToken) =>
-            Task.FromResult(MyDataAdministrator.BuildingBlocks.Result<string?>.Success(null));
+        public Task<MyDataAdministrator.BuildingBlocks.Result<string>> GetLatestVersionAsync(CancellationToken cancellationToken) =>
+            Task.FromResult(MyDataAdministrator.BuildingBlocks.Result<string>.Success("0.9.0"));
     }
 
     private sealed class NoTasks : ISavedTaskRepository
