@@ -2,7 +2,9 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-# Situação atual (26/12/2026)
+# Situação atual (31/12/2026)
+
+Versão **0.9.0** (`src/Desktop/Desktop/Desktop.csproj`), ainda sem release publicada no GitHub. Instalação e publicação em `INSTALL.md`. O site institucional fica na pasta `website/`, que não é versionada.
 
 Projeto **My Data Administrator**: plataforma desktop open source (Apache 2.0) para administração, desenvolvimento SQL, exploração e análise de bancos de dados, em Windows 11 e Linux (Debian, MX Linux, Ubuntu, Linux Mint, Pop!_OS, Zorin OS, Fedora).
 

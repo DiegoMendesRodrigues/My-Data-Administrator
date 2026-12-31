@@ -28,6 +28,6 @@
 Bei allen ist der Editor schreibgeschützt, und es gibt weder Export, Import, Transaktion, Modell noch Übertragung.
 
 - **MongoDB**: Dokumente bearbeiten, Sammlungen, Datenbanken, Indizes, Views, Validator und Benutzer; Suche; Sicherung mit `mongodump`.
-- **FerretDB**: wie MongoDB, ohne Bearbeitung von Dokumenten, Views, Validatoren und Sicherung.
+- **FerretDB**: wie MongoDB, ohne Views, Validatoren und Sicherung.
 - **CouchDB, Couchbase, Cosmos DB, DynamoDB, Cassandra**: Bearbeitung eines Elements nach dem anderen und Verwaltung von Containern und Indizes, je nach Datenbank. Keine Sicherung. Benutzer in CouchDB, Couchbase und Cassandra.
 - **Redis und Valkey**: Schlüssel bearbeiten, logische Datenbank leeren, Benutzer und Sicherung mit `redis-cli`.

@@ -671,8 +671,8 @@ Em qualquer conector, duas colunas numéricas podem ser mostradas no mapa como l
 | Agrupamento, cálculos e gráficos (ADR-MDA-075) | Linhas carregadas: qualquer conector; tabela inteira (`GROUP BY` no servidor): relacionais | Só lê |
 | Painel Valor com imagem, JSON, XML e "Salvar como" (ADR-MDA-078) | Qualquer conector | Não há leitura de BLOB sob demanda |
 | Mapa (ADR-MDA-079) | Veja [Dados espaciais](#dados-espaciais-adr-mda-079-rf-mda-038) | Offline |
-| Edição de documento (ADR-MDA-080) | MongoDB | FerretDB não testado |
-| Edição de chave (ADR-MDA-081) | Redis | Valkey não testado |
+| Edição de documento (ADR-MDA-080, ampliada na Fase 14) | MongoDB, FerretDB, CouchDB, Couchbase, Cosmos DB, Cassandra, DynamoDB | Um item por vez; FerretDB não testado |
+| Edição de chave (ADR-MDA-081, ampliada na Fase 14) | Redis, Valkey | Uma chave por vez; Valkey não testado |
 
 O que foi e o que não foi verificado está em [Fase-11-aceite.md](../plano/Fase-11-aceite.md).
 

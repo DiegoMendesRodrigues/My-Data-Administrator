@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | **Aprovado** (27/12/2026; Fase 13); não implementado |
+| Status | **Aprovado** (27/12/2026; Fase 13); implementado (Fase 13), aceite manual pendente |
 | Data | 2026-12-27 |
 | Requisitos | EFT §11 (indicação de transação aberta), RF-MDA-031, RNF-MDA-010, CA-MDA-006 e 007 |
 | Substitui | — |

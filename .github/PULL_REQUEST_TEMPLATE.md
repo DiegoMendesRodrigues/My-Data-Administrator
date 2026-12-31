@@ -28,4 +28,4 @@
 - [ ] Migração do SQLite local
 - [ ] Nova dependência (registrada em THIRD-PARTY-NOTICES.md)
 - [ ] Documentação atualizada (incluindo a matriz de capacidades, se um manifesto mudou)
-- [ ] Textos nos dois idiomas e atalho no `ShortcutRegistry`, se houver interface nova
+- [ ] Textos nos seis idiomas e atalho no `ShortcutRegistry`, se houver interface nova
